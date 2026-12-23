@@ -90,7 +90,7 @@ static void check_post(client *c, const json_object &want,
 		EXPECT_EQ(p.text, json_string(want, "/text"));
 		EXPECT_EQ(p.complete, complete) << p.missing;
 		EXPECT_GT(p.created_at, 0);
-		EXPECT_NE(p.author.username, "");
+		EXPECT_NE(p.author.username + p.author.name, "");
 		ASSERT_EQ(p.media.size(), media.size());
 
 		options.overwrite = true;

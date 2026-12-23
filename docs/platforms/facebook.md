@@ -18,12 +18,14 @@ which Facebook uses in addresses today.
 | `/<owner>/photos/<id>`, `/<owner>/photos/<album>/<id>` | a photo |
 | `/photo/?fbid=<id>`, `/photo.php?fbid=<id>` | a photo |
 | `/<id>` | a photo, a video, or a post |
+| `/groups/<group>/posts/<id>`, `/groups/<group>/permalink/<id>` | a post in a group |
+| `/groups/<group>/?multi_permalinks=<id>` | the same |
 | `/reel/<id>`, `/watch/?v=<id>`, `/video.php?v=<id>` | a video |
 | `/<owner>/videos/<id>`, `/<owner>/videos/<title>/<id>` | a video |
 | `/permalink.php?story_fbid=<id>&id=<owner>` (also pfbid) | a post |
 | `/story.php?story_fbid=<id>&id=<owner>` (also pfbid) | a post |
 
-`<owner>` is a user name or a numeric ID. Hosts are `facebook.com` with
+`<owner>` is a user name or a numeric ID, and so is `<group>`. Hosts are `facebook.com` with
 `www`, `m`, `web` or `mbasic` before it, and `fb.com` with `www` or `m`.
 Other hosts below `facebook.com` do not show posts.
 
@@ -37,6 +39,10 @@ is a reel or not, which needs no owner. `/<owner>/posts/<id>` works for
 videos too: the page's `og:url` is that of a video then, and the module
 goes on to the page above.
 
+A post in a public group is requested as
+`https://www.facebook.com/groups/<group>/posts/<id>`. The form with
+`multi_permalinks`, which the app makes, asks for a login itself.
+
 Every other link with an owner is requested as
 `https://www.facebook.com/<owner>/posts/<id>`, which works with the
 number of the post, that of its photo, and the pfbid code. A wrong owner
@@ -44,8 +50,8 @@ does not work.
 
 ## Access
 
-Without a login, `/<owner>/posts/<id>` is the only address that shows a
-post. The others redirect to `/login/`, on the mobile hosts as well.
+Without a login, `/<owner>/posts/<id>`, its like for groups and the pages
+of videos are the only addresses that show a post. The others redirect to `/login/`, on the mobile hosts as well.
 
 For a link without an owner, the module asks the page that shows a post
 in other web sites:
@@ -98,6 +104,9 @@ attachment it has them in `videoDeliveryLegacyFields`. The album's page
 names a video without its files, which the module then gets from the
 video's own page.
 
+In a group, `og:title` is the text once more and not the author's name.
+The author has a `pfbid` code for an ID, and no address.
+
 `og:url` is in both and has the post's number, which the module then
 looks for. Look-alikes in the JSON: posts of other people, suggested
 below (`related_discussions_stories`), have the same form with another
@@ -147,7 +156,7 @@ Not known. Some 80 requests in an hour were answered.
 
 ## Not supported
 
-- `/share/...`, `fb.watch` and posts in groups: `facebook-share-links`
+- `/share/...` and `fb.watch`: `facebook-share-links`
 - posts behind a login: `cookies-login`
 
 ## Measurements

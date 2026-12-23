@@ -17,11 +17,20 @@ struct facebook_link {
 	/* A user name or numeric ID; empty when the link has none. */
 	std::string	owner;
 
+	/* The name or ID of the group that the post is in, if it is in one. */
+	std::string	group;
+
 	/* Of the post or of a photo in it: digits, or "pfbid...". */
 	std::string	id;
 
 	/* The link says that it is a video's, and "id" is the video's. */
 	bool		video = false;
+
+	/* Whether it says enough to be a permalink. */
+	bool located(void) const { return !owner.empty() || !group.empty(); }
+
+	/* The address of the post on www.facebook.com. */
+	std::string address(void) const;
 };
 
 /* False when it is not a link to a post, a photo or a video. */

@@ -134,7 +134,7 @@ error facebook_module::fetch(const fetch_context &ctx, const url &link,
 	parse_facebook_link(link, &embed.permalink);
 	if (embed.permalink.video)
 		return fetch_video(ctx, embed.permalink.id, out);
-	if (embed.permalink.owner.empty()) {
+	if (!embed.permalink.located()) {
 		const std::string id = embed.permalink.id;
 
 		if (error e = resolve(ctx, id, &embed)) {
@@ -148,8 +148,9 @@ error facebook_module::fetch(const fetch_context &ctx, const url &link,
 		}
 	}
 
-	const url address = make_url(embed.permalink.owner + "/posts/" +
-				     embed.permalink.id);
+	url address;
+
+	url::parse(embed.permalink.address(), &address);
 
 	for (int attempt = 1;; attempt++) {
 		facebook_album album;

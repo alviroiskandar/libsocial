@@ -86,6 +86,20 @@ bool parse_facebook_link(const url &u, facebook_link *out)
 			return false;
 		l.id = path[1];
 		l.video = true;
+	} else if (first == "groups") {
+		/* The group's page can be made to show a post at its top. */
+		if (path.size() == 2) {
+			if (!from_query(u, "multi_permalinks", &l))
+				return false;
+		} else if (path.size() == 4 &&
+			   (path[2] == "posts" || path[2] == "permalink")) {
+			l.id = path[3];
+		} else {
+			return false;
+		}
+		l.group = path[1];
+		if (!is_owner(l.group) || !is_id(l.id))
+			return false;
 	} else if (path.size() >= 3 && path.size() <= 4 &&
 		   path[1] == "videos") {
 		if (!is_owner(first) || !all_of(path.back(), is_digit))
@@ -105,6 +119,12 @@ bool parse_facebook_link(const url &u, facebook_link *out)
 	}
 	*out = std::move(l);
 	return true;
+}
+
+std::string facebook_link::address(void) const
+{
+	return "https://www.facebook.com/" +
+	       (group.empty() ? owner : "groups/" + group) + "/posts/" + id;
 }
 
 } /* namespace libsocial */

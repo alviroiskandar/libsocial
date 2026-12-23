@@ -94,7 +94,7 @@ plain ASCII. It prints nothing when all is well.
 
 ## Facebook
 
-- [`facebook-share-links`](todo/facebook-share-links.md): Take the links of the share button and of posts in public groups.
+- [`facebook-share-links`](todo/facebook-share-links.md): Take the links of the share button and the short links of videos.
 
 ## Instagram and Threads
 

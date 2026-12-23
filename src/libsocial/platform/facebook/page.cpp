@@ -52,7 +52,7 @@ bool read_facebook_embed(std::string_view page, facebook_embed *out)
 		if (e.permalink.id.empty() && tag.name() == "a" &&
 		    tag.attribute("href", &v) && base.resolve(v, &u) &&
 		    u.parameter("ref", &v) && v == "embed_post" &&
-		    parse_facebook_link(u, &l) && !l.owner.empty())
+		    parse_facebook_link(u, &l) && l.located())
 			e.permalink = std::move(l);
 	}
 	if (e.permalink.id.empty())
@@ -301,12 +301,14 @@ static bool is_profile_picture(const url &u)
 	       path[1].compare(path[1].size() - 2, 2, "-1") == 0;
 }
 
-static void use_preview(const preview &p, post *out)
+/* In a group, the title is the text once more, and not the author. */
+static void use_preview(const preview &p, const facebook_link &l, post *out)
 {
 	media_item item;
 	url image;
 
-	out->author.name = p.title;
+	if (l.group.empty())
+		out->author.name = p.title;
 	out->text = p.description;
 	if (url::parse(p.image, &image) && !is_profile_picture(image) &&
 	    full_size(p.image, &item.url))
@@ -334,7 +336,7 @@ error read_facebook_page(std::string_view page, post *out,
 	if (p.url.empty())
 		return no_post();
 	if (!url::parse(p.url, &u) || !parse_facebook_link(u, &l) ||
-	    l.owner.empty() || l.video ||
+	    !l.located() || l.video ||
 	    l.id.compare(0, 5, "pfbid") == 0)
 		return error(errc::layout_changed,
 			     "Facebook's page is about something else than a "
@@ -342,11 +344,13 @@ error read_facebook_page(std::string_view page, post *out,
 
 	/* Whatever ID was asked for, this is the post's. */
 	out->id = l.id;
-	out->url = kSite + l.owner + "/posts/" + l.id;
+	out->url = l.address();
 	if (find_story(page, l.id, &doc, &story))
 		read_story(story, album, out);
 	else
-		use_preview(p, out);
+		use_preview(p, l, out);
+	if (l.owner.empty())
+		return error();
 	if (l.owner.find_first_not_of("0123456789") != std::string::npos)
 		out->author.username = l.owner;
 	else if (out->author.id.empty())

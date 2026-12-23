@@ -34,7 +34,9 @@ static std::string parsed(const std::string &link)
 	url u;
 
 	EXPECT_TRUE(url::parse(link, &u)) << link;
-	return parse_facebook_link(u, &l) ? l.owner + "|" + l.id : "no";
+	if (!parse_facebook_link(u, &l))
+		return "no";
+	return (l.group.empty() ? l.owner : "group " + l.group) + "|" + l.id;
 }
 
 TEST(facebook_link, takes_every_form)
@@ -57,6 +59,10 @@ TEST(facebook_link, takes_every_form)
 		  "77|123");
 	EXPECT_EQ(parsed("https://m.facebook.com/story.php?story_fbid=pfbid0A"
 			 "&id=77"), "77|pfbid0A");
+	EXPECT_EQ(parsed(kSite + "groups/77/posts/123/"), "group 77|123");
+	EXPECT_EQ(parsed(kSite + "groups/a.b/permalink/123"), "group a.b|123");
+	EXPECT_EQ(parsed(kSite + "groups/77/?multi_permalinks=123&x=y"),
+		  "group 77|123");
 	EXPECT_EQ(parsed("https://web.facebook.com/a.b/posts/123"), named);
 	EXPECT_EQ(parsed("https://mbasic.facebook.com/a.b/posts/123"), named);
 }
@@ -84,7 +90,9 @@ TEST(facebook_link, refuses_what_is_no_post)
 		"photo.php?id=1", "permalink.php?story_fbid=1",
 		"permalink.php?story_fbid=1&id=a/b", "a.b/posts/",
 		"a.b/posts/title", "a.b/posts/x/y/1",
-		"a%2Fb/posts/123", "groups/9/posts/123", "share/p/abc",
+		"a%2Fb/posts/123", "share/p/abc", "groups/9", "groups/9/",
+		"groups/9/posts/", "groups/9/posts/x", "groups/9/members/1",
+		"groups/9/?multi_permalinks=1,2", "groups/a%2Fb/posts/1",
 		"reel/abc", "reel/", "watch/", "watch/?v=pfbid0A",
 		"a.b/videos/title", "login/?next=123",
 		"a.b/posts/pfbid%2F1",
@@ -209,6 +217,31 @@ TEST_F(facebook_test, reads_a_post_with_one_video)
 	EXPECT_TRUE(got.complete) << got.missing;
 	ASSERT_EQ(got.media.size(), 1u);
 	EXPECT_EQ(got.media[0].type, media_type::video);
+}
+
+TEST_F(facebook_test, reads_a_post_in_a_group)
+{
+	const std::string at = kSite + "groups/77/posts/2000000000000001";
+
+	on(at, "group.html");
+	EXPECT_FALSE(fetch(kSite + "groups/77/?multi_permalinks="
+			   "2000000000000001&x=recently_seen"));
+	EXPECT_EQ(http.urls(), std::vector<std::string>{ at });
+	EXPECT_EQ(got.id, "2000000000000001");
+	EXPECT_EQ(got.url, kSite + "groups/example.group/posts/"
+			   "2000000000000001");
+	EXPECT_EQ(got.author.name, "Example Owner");
+	EXPECT_EQ(got.author.id, "pfbid0Author");
+	EXPECT_EQ(got.author.username, "") << "the group is not the author";
+	EXPECT_EQ(got.author.url, "");
+	EXPECT_EQ(got.media.size(), 2u);
+	EXPECT_TRUE(got.complete) << got.missing;
+
+	http = fake_http();
+	on(at, "group_preview.html");
+	EXPECT_FALSE(fetch(kSite + "groups/77/permalink/2000000000000001/"));
+	EXPECT_EQ(got.author.name, "") << "the title is not the author";
+	EXPECT_FALSE(got.complete);
 }
 
 TEST_F(facebook_test, asks_for_the_rest_of_a_large_album)
