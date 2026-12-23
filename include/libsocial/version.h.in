@@ -1,0 +1,29 @@
+/* SPDX-License-Identifier: LGPL-2.1-or-later */
+/*
+ * Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
+ *
+ * The version of these headers, and that of the library a program runs
+ * with, which can be another one. CMake makes this file from version.h.in.
+ */
+#ifndef LIBSOCIAL__VERSION__H
+#define LIBSOCIAL__VERSION__H
+
+#include <libsocial/export.h>
+
+#define LIBSOCIAL_VERSION_MAJOR		@PROJECT_VERSION_MAJOR@
+#define LIBSOCIAL_VERSION_MINOR		@PROJECT_VERSION_MINOR@
+#define LIBSOCIAL_VERSION_PATCH		@PROJECT_VERSION_PATCH@
+#define LIBSOCIAL_VERSION_STRING	"@PROJECT_VERSION@"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* The version of the library in use, "MAJOR.MINOR.PATCH". */
+LIBSOCIAL_API const char *libsocial_version(void);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* #ifndef LIBSOCIAL__VERSION__H */

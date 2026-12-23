@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
+
+find_package(GTest REQUIRED)
+
+# libsocial_add_test(<name> LABEL <unit|network|live> SOURCES <file>...)
+#
+# The label says what a test needs: nothing, the loopback interface, or
+# the platforms (docs/design/08-development.md, Tests).
+function(libsocial_add_test name)
+	cmake_parse_arguments(ARG "" "LABEL" "SOURCES" ${ARGN})
+	add_executable(${name} ${ARG_SOURCES})
+	target_link_libraries(${name} PRIVATE
+		libsocial_objects libsocial_flags GTest::gtest_main)
+	add_test(NAME ${name} COMMAND ${name})
+	set_tests_properties(${name} PROPERTIES
+		LABELS ${ARG_LABEL} TIMEOUT 60)
+endfunction()
+
+libsocial_add_test(test_version LABEL unit SOURCES unit/test_version.cpp)

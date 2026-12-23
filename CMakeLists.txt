@@ -1,0 +1,82 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
+
+cmake_minimum_required(VERSION 3.22)
+
+# CMake writes a file "Makefile" where it builds. In the source tree that
+# would overwrite the project's own.
+if (CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR)
+	message(FATAL_ERROR
+		"Build outside the source tree: cmake -S . -B build\n"
+		"(Delete the CMakeCache.txt and CMakeFiles/ this attempt left.)")
+endif()
+
+project(libsocial
+	VERSION 0.1.0
+	DESCRIPTION "Download the content of social media posts"
+	LANGUAGES C CXX)
+
+# Changes with every release that breaks programs built before
+# (docs/design/03-api.md, Versions and the ABI).
+set(LIBSOCIAL_SOVERSION 0)
+
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+if (NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+	set(CMAKE_BUILD_TYPE RelWithDebInfo CACHE STRING "Build type" FORCE)
+endif()
+
+# Off when another project includes this one.
+if (CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
+	set(libsocial_top_level ON)
+else()
+	set(libsocial_top_level OFF)
+endif()
+
+option(LIBSOCIAL_BUILD_TESTS "Build the tests" ${libsocial_top_level})
+option(LIBSOCIAL_WERROR "Treat warnings as errors" OFF)
+option(LIBSOCIAL_ASAN "Build with AddressSanitizer" OFF)
+option(LIBSOCIAL_UBSAN "Build with UndefinedBehaviorSanitizer" OFF)
+
+list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
+include(LibsocialFlags)
+
+configure_file(include/libsocial/version.h.in
+	       "${PROJECT_BINARY_DIR}/include/libsocial/version.h" @ONLY)
+
+# The library is made of these objects, and so are the tests: what is not
+# exported is out of their reach in the shared library.
+add_library(libsocial_objects OBJECT
+	src/libsocial/version.cpp)
+target_include_directories(libsocial_objects PUBLIC
+	"${PROJECT_SOURCE_DIR}/include"
+	"${PROJECT_BINARY_DIR}/include"
+	"${PROJECT_SOURCE_DIR}/src")
+target_link_libraries(libsocial_objects PRIVATE libsocial_flags)
+set_target_properties(libsocial_objects PROPERTIES
+	POSITION_INDEPENDENT_CODE ON
+	CXX_VISIBILITY_PRESET hidden
+	VISIBILITY_INLINES_HIDDEN ON)
+
+# The target has the project's name; without OUTPUT_NAME the file would be
+# liblibsocial.so.
+add_library(libsocial SHARED $<TARGET_OBJECTS:libsocial_objects>)
+add_library(libsocial::libsocial ALIAS libsocial)
+target_include_directories(libsocial INTERFACE
+	"$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>"
+	"$<BUILD_INTERFACE:${PROJECT_BINARY_DIR}/include>")
+target_link_libraries(libsocial PRIVATE libsocial_flags)
+set_target_properties(libsocial PROPERTIES
+	OUTPUT_NAME social
+	VERSION ${PROJECT_VERSION}
+	SOVERSION ${LIBSOCIAL_SOVERSION})
+
+if (LIBSOCIAL_BUILD_TESTS)
+	enable_testing()
+	add_subdirectory(tests)
+endif()

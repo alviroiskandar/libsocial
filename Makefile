@@ -1,17 +1,62 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 # Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
 #
-# Shorthands for the usual commands.
+# Shorthands for the usual commands. CMakeLists.txt is what builds the
+# library; nothing here is needed to use it.
+
+# Where "make build" builds, and what it passes to CMake.
+BUILD ?= build
+CMAKE_ARGS ?=
 
 # The commits that "make check-commits" checks.
 RANGE ?= master..HEAD
 
+JOBS ?= $(shell nproc)
+
+# "make -j ci" runs its builds side by side; keep their output apart.
+MAKEFLAGS += --output-sync=target
+
+.PHONY: all
+all: build
+
 .PHONY: help
 help:
 	@echo "Targets:"
+	@echo "  build          build the library and its tests in $(BUILD)/ (CMAKE_ARGS=...)"
+	@echo "  test           build, and run the tests that need no internet"
+	@echo "  ci             every check; make -j ci runs them side by side"
+	@echo "  ci-gcc, ci-clang  build with that compiler, warnings as errors, and test"
+	@echo "  ci-sanitize    the same with AddressSanitizer and UndefinedBehaviorSanitizer"
 	@echo "  check-todo     check docs/TODO.md against docs/todo/"
 	@echo "  check-design   check the design's files, its index and references to it"
 	@echo "  check-commits  check the commit messages of RANGE ($(RANGE))"
+	@echo "  clean          remove what the targets above built"
+
+.PHONY: build
+build:
+	@cmake -S . -B $(BUILD) $(CMAKE_ARGS)
+	@cmake --build $(BUILD) --parallel $(JOBS)
+
+.PHONY: test
+test: build
+	@ctest --test-dir $(BUILD) --parallel $(JOBS) --output-on-failure \
+		--label-exclude live
+
+.PHONY: ci
+ci: check-todo check-design check-commits ci-gcc ci-clang ci-sanitize
+
+# The builds of "make ci", each in a directory of its own.
+CI_ARGS_gcc := -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++
+CI_ARGS_clang := -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
+CI_ARGS_sanitize := -DCMAKE_BUILD_TYPE=Debug \
+	-DLIBSOCIAL_ASAN=ON -DLIBSOCIAL_UBSAN=ON
+
+.PHONY: ci-gcc ci-clang ci-sanitize
+ci-gcc ci-clang ci-sanitize: ci-%:
+	@cmake -S . -B build-ci/$* -DLIBSOCIAL_WERROR=ON $(CI_ARGS_$*)
+	@cmake --build build-ci/$* --parallel $(JOBS)
+	@ctest --test-dir build-ci/$* --parallel $(JOBS) --output-on-failure \
+		--label-exclude live
 
 .PHONY: check-todo
 check-todo:
@@ -24,3 +69,7 @@ check-design:
 .PHONY: check-commits
 check-commits:
 	@scripts/check-commits.py $(RANGE)
+
+.PHONY: clean
+clean:
+	rm -rf $(BUILD) build-ci
