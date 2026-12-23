@@ -85,13 +85,18 @@ const platform_module *find_platform(const platform_table &table,
 const platform_module *find_platform(const platform_table &table,
 				     platform_id id);
 
-/* fetch_context::token of each platform. */
-using token_store = std::map<platform_id, std::string>;
+/* What a client remembers of a platform from call to call. */
+struct platform_state {
+	std::string	token;		/* fetch_context::token */
+	request_pacer	pacer;
+};
+
+using platform_states = std::map<platform_id, platform_state>;
 
 /* client::fetch() with a table of its own, for tests. */
 error fetch_post(const platform_table &table, http_client &http,
 		 const client_options &options, const std::string &link,
-		 post *out, token_store *tokens = nullptr);
+		 post *out, platform_states *states = nullptr);
 
 } /* namespace libsocial */
 

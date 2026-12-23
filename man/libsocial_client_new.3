@@ -2,7 +2,7 @@
 .\" Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
 .TH LIBSOCIAL_CLIENT_NEW 3 2026-12-23 "libsocial 0.1.0" "Library Functions Manual"
 .SH NAME
-libsocial_client_new, libsocial_client_free, libsocial_client_set_user_agent, libsocial_client_set_max_media_size, libsocial_client_set_largest_video, libsocial_client_error, libsocial_client_retry_after \- make and set up a client
+libsocial_client_new, libsocial_client_free, libsocial_client_set_user_agent, libsocial_client_set_max_media_size, libsocial_client_set_largest_video, libsocial_client_set_request_interval, libsocial_client_error, libsocial_client_retry_after \- make and set up a client
 .SH SYNOPSIS
 .nf
 .B #include <libsocial/libsocial.h>
@@ -19,6 +19,9 @@ libsocial_client_new, libsocial_client_free, libsocial_client_set_user_agent, li
 .PP
 .BI "int libsocial_client_set_largest_video(struct libsocial_client *" client ","
 .BI "                                       int " largest ");"
+.PP
+.BI "int libsocial_client_set_request_interval(struct libsocial_client *" client ","
+.BI "                                          unsigned int " milliseconds ");"
 .PP
 .BI "const char *libsocial_client_error(const struct libsocial_client *" client ");"
 .PP
@@ -67,6 +70,12 @@ files of their own, which
 .BR libsocial_save (3)
 joins.
 .PP
+.BR libsocial_client_set_request_interval ()
+sets the shortest time between two requests for pages of the same platform.
+Calls wait for as long as it takes.
+A post can take several requests; photos and videos do not count.
+The default is 0.
+.PP
 .BR libsocial_client_error ()
 returns the message of the client's last call that failed.
 .PP
@@ -76,9 +85,10 @@ A program should not ask that platform again before.
 .SH RETURN VALUE
 .BR libsocial_client_new (),
 .BR libsocial_client_set_user_agent (),
-.BR libsocial_client_set_max_media_size ()
-and
+.BR libsocial_client_set_max_media_size (),
 .BR libsocial_client_set_largest_video ()
+and
+.BR libsocial_client_set_request_interval ()
 return 0 on success, or an error of
 .BR libsocial_strerror (3).
 .PP

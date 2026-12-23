@@ -93,6 +93,29 @@ TEST_F(client_test, applies_its_limits)
 	EXPECT_EQ(fetch("https://example.com/1").code(), errc::too_large);
 }
 
+TEST_F(client_test, keeps_requests_apart_when_told)
+{
+	using clock = std::chrono::steady_clock;
+	const std::string link = "https://example.com/1";
+	platform_states states;
+	auto run = [&]() {
+		const clock::time_point start = clock::now();
+
+		EXPECT_FALSE(fetch_post({ &module }, http, options, link, &got,
+					&states));
+		return clock::now() - start;
+	};
+
+	http.redirect(link, "/2");
+	http.on("https://example.com/2", { 200, "text", {}, {} });
+	run();
+	options.request_interval = std::chrono::milliseconds(60);
+	/* Two requests each: after the last one, and between the two. */
+	EXPECT_GE(run(), std::chrono::milliseconds(110));
+	EXPECT_GE(run(), std::chrono::milliseconds(110));
+	EXPECT_EQ(http.requests.size(), 6u);
+}
+
 TEST_F(client_test, refuses_links_without_a_request)
 {
 	EXPECT_EQ(fetch("no link").code(), errc::invalid_url);

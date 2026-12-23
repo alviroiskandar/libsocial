@@ -25,6 +25,7 @@ struct fetch_limits {
 	std::chrono::milliseconds	stall_timeout{30000};
 	std::uint64_t			max_page_size = 16u << 20;
 	std::uint64_t			max_media_size = 1u << 30;
+	std::chrono::milliseconds	request_interval{0};
 };
 
 /*
@@ -49,10 +50,23 @@ struct page {
  */
 std::chrono::seconds time_until(std::int64_t unix_time);
 
+/* Keeps requests apart. It lives as long as the client. */
+class request_pacer {
+public:
+	/* Waits until "interval" has passed since the call before. */
+	void wait(std::chrono::milliseconds interval);
+
+private:
+	std::chrono::steady_clock::time_point	last_;
+	bool					used_ = false;
+};
+
 class fetcher {
 public:
-	fetcher(http_client &http, const fetch_limits &limits):
-		http_(http), limits_(limits)
+	/* Without a pacer, pages are asked for at once. */
+	fetcher(http_client &http, const fetch_limits &limits,
+		request_pacer *pacer = nullptr):
+		http_(http), limits_(limits), pacer_(pacer)
 	{
 	}
 
@@ -71,13 +85,14 @@ public:
 
 private:
 	error follow(url u, http_request req, const url_check &check,
-		     std::uint64_t max_size, bool errors_too, http_sink &body,
+		     std::uint64_t max_size, bool is_page, http_sink &body,
 		     http_response *res, url *last);
 	error request_page(const url &u, http_request req,
 			   const url_check &check, page *out);
 
 	http_client		&http_;
 	const fetch_limits	limits_;
+	request_pacer		*pacer_;
 };
 
 } /* namespace libsocial */

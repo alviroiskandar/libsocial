@@ -9,7 +9,7 @@ namespace libsocial {
 
 struct client::impl {
 	client_options	options;
-	token_store	tokens;
+	platform_states	states;
 
 	/* Makes the libcurl client when it is first needed. */
 	error prepare(void)
@@ -43,6 +43,7 @@ static fetch_limits limits_of(const client_options &o)
 	l.stall_timeout = o.stall_timeout;
 	l.max_page_size = o.max_page_size;
 	l.max_media_size = o.max_media_size;
+	l.request_interval = o.request_interval;
 	return l;
 }
 
@@ -57,9 +58,9 @@ static std::vector<http_header> headers_of(const platform_module &m,
 
 error fetch_post(const platform_table &table, http_client &http,
 		 const client_options &options, const std::string &link,
-		 post *out, token_store *tokens)
+		 post *out, platform_states *states)
 {
-	token_store none;
+	platform_states none;
 	post p;
 	url u;
 
@@ -74,12 +75,12 @@ error fetch_post(const platform_table &table, http_client &http,
 			     "not a link to a post of a supported platform: " +
 			     link);
 
-	fetcher f(http, limits_of(options));
+	platform_state &state = (states ? *states : none)[m->id()];
+	fetcher f(http, limits_of(options), &state.pacer);
 	const std::vector<http_header> headers = headers_of(*m, options);
 
 	if (error e = m->fetch({ f, headers, options.largest_video,
-				  options.retry_delay,
-				  (tokens ? *tokens : none)[m->id()] }, u, &p))
+				  options.retry_delay, state.token }, u, &p))
 		return e;
 	p.platform = m->id();
 	p.source_url = link;
@@ -94,7 +95,7 @@ error client::fetch(const std::string &link, post *out)
 	if (error e = impl_->prepare())
 		return e;
 	return fetch_post(all_platforms(), *impl_->options.http,
-			  impl_->options, link, out, &impl_->tokens);
+			  impl_->options, link, out, &impl_->states);
 }
 
 error client::save(const post &p, const std::string &directory,

@@ -65,8 +65,11 @@ is read, and one that does not is cut off when it passes the limit.
 
 The status 429 is `rate_limited`. If the answer says how long to wait, in
 `Retry-After` or a header of the platform's own, the error has it as
-`retry_after()`. The library does not wait and try again by itself: only
-the program knows what else it is asking the platform.
+`retry_after()`. The library does not wait and try again by itself: only the program knows what else it is asking the platform.
+
+`client_options::request_interval` keeps requests for pages of a platform
+apart. It is 0 by default: what the platforms accept is not known, and a
+default would be a guess that slows down everybody who fetches one post.
 
 ### Request headers
 

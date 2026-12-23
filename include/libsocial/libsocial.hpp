@@ -156,6 +156,14 @@ struct client_options {
 	 */
 	std::chrono::milliseconds	retry_delay{1000};
 
+	/*
+	 * The shortest time between two requests for pages of the same
+	 * platform, retries and redirects included; calls wait for it. It
+	 * holds for this client alone. Media do not count: they come from
+	 * other servers.
+	 */
+	std::chrono::milliseconds	request_interval{0};
+
 	/* The client to send requests with; libcurl without one. */
 	std::shared_ptr<http_client>	http;
 };

@@ -6,6 +6,7 @@
 #include <libsocial/util/time.hpp>
 
 #include <ctime>
+#include <thread>
 
 namespace libsocial {
 
@@ -137,8 +138,17 @@ static error check_headers(const std::vector<http_header> &headers)
 	return error();
 }
 
+void request_pacer::wait(std::chrono::milliseconds interval)
+{
+	if (used_)
+		std::this_thread::sleep_until(last_ + interval);
+	last_ = std::chrono::steady_clock::now();
+	used_ = true;
+}
+
+/* The body of an error is worth reading in a page, and is no photo. */
 error fetcher::follow(url u, http_request req, const url_check &check,
-		      std::uint64_t max_size, bool errors_too, http_sink &body,
+		      std::uint64_t max_size, bool is_page, http_sink &body,
 		      http_response *res, url *last)
 {
 	if (error e = check_headers(req.headers))
@@ -154,9 +164,11 @@ error fetcher::follow(url u, http_request req, const url_check &check,
 		*res = http_response();
 		req.url = u.str();
 
-		limited_sink sink(body, *res, max_size, errors_too,
+		limited_sink sink(body, *res, max_size, is_page,
 				  shown(u));
 
+		if (pacer_ && is_page)
+			pacer_->wait(limits_.request_interval);
 		if (error e = http_.send(req, sink, res))
 			return e;
 

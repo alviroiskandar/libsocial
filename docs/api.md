@@ -105,6 +105,10 @@ which browsers, VLC and Android play and Apple's own players may not, and
 with picture and sound apart: `media_item::sound_url` is set then, and
 `save()` joins the two into one MP4 file.
 
+`options.request_interval` keeps the requests of a client to one platform
+apart, for programs that fetch many posts. How many the platforms accept
+is not known, and a pause makes a refusal less likely, no more.
+
 With a `user_agent` of its own a program is honest about what it is, and
 gets less: [platforms.md](platforms.md) says for each platform what is
 missing then.

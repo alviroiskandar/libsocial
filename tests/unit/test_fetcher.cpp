@@ -230,6 +230,30 @@ TEST_F(fetcher_test, sends_no_header_with_a_line_break)
 	EXPECT_TRUE(http.requests.empty());
 }
 
+TEST_F(fetcher_test, media_do_not_wait_for_each_other)
+{
+	const auto start = std::chrono::steady_clock::now();
+	request_pacer pacer;
+	http_response res;
+	url u;
+
+	struct : http_sink {
+		error write(const char *, std::size_t) override
+		{
+			return error();
+		}
+	} sink;
+
+	limits.request_interval = std::chrono::seconds(20);
+	fetcher f(http, limits, &pacer);
+	http.on("https://good.example/", { 200, "photo", {}, {} });
+	ASSERT_TRUE(url::parse("https://good.example/", &u));
+	for (int i = 0; i < 3; i++)
+		EXPECT_FALSE(f.download(u, headers, check, sink, &res));
+	EXPECT_LT(std::chrono::steady_clock::now() - start,
+		  std::chrono::seconds(10));
+}
+
 TEST_F(fetcher_test, media_may_take_long_but_not_stand_still)
 {
 	http.on("https://good.example/", { 200, "photo", {}, {} });

@@ -88,7 +88,7 @@ plain ASCII. It prints nothing when all is well.
 
 ## Library
 
-- [`rate-limiting`](todo/rate-limiting.md): Find out how many requests the platforms accept, and recognize their refusals.
+- [`rate-limiting`](todo/rate-limiting.md): Recognize how the platforms refuse an address that has asked too often, once such a page turns up (optional).
 - [`cookies-login`](todo/cookies-login.md): Fetch what a logged in user may see, with the cookies of their session (optional).
 - [`fuzz-parsers`](todo/fuzz-parsers.md): Fuzz everything that reads untrusted input (optional).
 

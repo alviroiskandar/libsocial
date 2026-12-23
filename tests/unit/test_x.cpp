@@ -56,7 +56,7 @@ protected:
 	{
 		post p;
 		error e = fetch_post(all_platforms(), http, client_options(),
-				     link, &p, &tokens);
+				     link, &p, &states);
 
 		got = std::move(p);
 		return e;
@@ -66,7 +66,7 @@ protected:
 	error fetch_fixture(const std::string &name)
 	{
 		http = x_http();
-		tokens.clear();
+		states.clear();
 		SetUp();
 		on(name);
 		return fetch();
@@ -82,7 +82,7 @@ protected:
 	}
 
 	x_http		http;
-	token_store	tokens;
+	platform_states	states;
 	post		got;
 };
 
@@ -235,7 +235,7 @@ TEST_F(x_test, gets_a_new_token_once)
 	EXPECT_EQ(sent(http.requests[3], "x-guest-token"), "t2");
 
 	http = x_http();
-	tokens.clear();
+	states.clear();
 	SetUp();
 	http.on("query", { 403, expired, {}, {} });
 	EXPECT_EQ(fetch().code(), errc::http_status);

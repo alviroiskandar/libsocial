@@ -134,6 +134,17 @@ int libsocial_client_set_largest_video(struct libsocial_client *client,
 	});
 }
 
+int libsocial_client_set_request_interval(struct libsocial_client *client,
+					  unsigned int milliseconds)
+{
+	return guarded(client, [&]() {
+		client->options.request_interval =
+			std::chrono::milliseconds(milliseconds);
+		client->client.reset();
+		return error();
+	});
+}
+
 const char *libsocial_client_error(const struct libsocial_client *client)
 {
 	const error &e = client->failure;

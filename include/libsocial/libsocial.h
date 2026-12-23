@@ -85,6 +85,13 @@ LIBSOCIAL_API int libsocial_client_set_max_media_size(
 LIBSOCIAL_API int libsocial_client_set_largest_video(
 	struct libsocial_client *client, int largest);
 
+/*
+ * The shortest time in milliseconds between two requests for pages of the
+ * same platform, for which calls wait. The default is 0.
+ */
+LIBSOCIAL_API int libsocial_client_set_request_interval(
+	struct libsocial_client *client, unsigned int milliseconds);
+
 /* The message of the client's last call that failed, or "". */
 LIBSOCIAL_API const char *libsocial_client_error(
 	const struct libsocial_client *client);
