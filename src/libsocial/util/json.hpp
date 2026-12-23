@@ -38,7 +38,11 @@ private:
 	simdjson::dom::element	root_;
 };
 
-/* Each is false when the field is missing or of another type. */
+/*
+ * Each is false when the field is missing or of another type, and leaves
+ * "out" as it was. An object or array that was never set must not be used,
+ * not even to find it empty.
+ */
 bool json_get(const json_object &o, std::string_view pointer,
 	      std::string *out);
 bool json_get(const json_object &o, std::string_view pointer,

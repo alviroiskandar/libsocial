@@ -223,7 +223,8 @@ static void read_media(const json_object &m, post *out)
 		}
 	} else if (type == "video" || type == "animated_gif") {
 		item.type = media_type::video;
-		json_get(m, "/video_info/variants", &variants);
+		if (!json_get(m, "/video_info/variants", &variants))
+			return add_missing(out, "a video without an address");
 		for (const auto &v : variants) {
 			std::int64_t rate = 0;
 			json_object o;

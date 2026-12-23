@@ -1,0 +1,51 @@
+{
+ "data": {
+  "tweet_result_by_rest_id": {
+   "rest_id": "1000000000000000001",
+   "result": {
+    "__isTweetResult": "Tweet",
+    "__typename": "Tweet",
+    "core": {
+     "user_results": {
+      "rest_id": "77",
+      "result": {
+       "__typename": "User",
+       "rest_id": "77",
+       "core": {
+        "name": "Example Owner",
+        "screen_name": "example_owner"
+       }
+      }
+     }
+    },
+    "details": {
+     "created_at_ms": 1700000000000,
+     "display_text_range": [
+      0,
+      7
+     ],
+     "full_text": "A video https://t.co/zzzz"
+    },
+    "legacy": {
+     "entities": {},
+     "lang": "en"
+    },
+    "media_entities2": [
+     {
+      "id_str": "30",
+      "type": "video"
+     },
+     {
+      "id_str": "32",
+      "type": "video",
+      "video_info": {
+       "variants": []
+      }
+     }
+    ],
+    "rest_id": "1000000000000000001",
+    "url_entities": []
+   }
+  }
+ }
+}

@@ -164,6 +164,13 @@ TEST_F(x_test, reads_the_best_video)
 	EXPECT_EQ(got.media[1].width, 0);
 }
 
+TEST_F(x_test, survives_a_video_without_files)
+{
+	EXPECT_FALSE(fetch_fixture("video_empty.json"));
+	EXPECT_TRUE(got.media.empty());
+	EXPECT_FALSE(got.complete);
+}
+
 TEST_F(x_test, reads_long_texts_whole)
 {
 	EXPECT_FALSE(fetch_fixture("long.json"));
