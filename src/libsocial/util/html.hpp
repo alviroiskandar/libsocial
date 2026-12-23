@@ -36,6 +36,9 @@ public:
 	 */
 	std::string_view raw_text(void) const { return raw_text_; }
 
+	/* What follows the tag up to the next one, as it is in the page. */
+	std::string_view text(void) const;
+
 private:
 	void read_attributes(void);
 	void read_raw_text(void);

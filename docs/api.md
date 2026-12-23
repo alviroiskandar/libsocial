@@ -95,6 +95,12 @@ options.max_media_size = 50 << 20;
 libsocial::client client(options);
 ```
 
+`options.largest_video = true` takes videos of Facebook, Instagram and
+Threads in more than 720 pixels, where there are any. They come in VP9,
+which browsers, VLC and Android play and Apple's own players may not, and
+with picture and sound apart: `media_item::sound_url` is set then, and
+`save()` joins the two into one MP4 file.
+
 With a `user_agent` of its own a program is honest about what it is, and
 gets less: [platforms.md](platforms.md) says for each platform what is
 missing then.

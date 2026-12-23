@@ -71,6 +71,8 @@ int check_capi(struct libsocial_client *client, const char *directory)
 	CHECK(!strcmp(libsocial_post_media_url(post, 3), ""));
 	CHECK(libsocial_post_media_width(post, 3) == 0);
 
+	CHECK(!strcmp(libsocial_post_media_sound_url(post, 1), ""));
+	CHECK(!strcmp(libsocial_post_media_sound_url(post, 9), ""));
 	CHECK(libsocial_post_link_count(post) == 0);
 	CHECK(!strcmp(libsocial_post_link_url(post, 0), ""));
 	CHECK(!strcmp(libsocial_post_link_title(post, 0), ""));
@@ -102,6 +104,7 @@ int check_capi(struct libsocial_client *client, const char *directory)
 	CHECK(libsocial_save(client, post, directory,
 			     LIBSOCIAL_SAVE_OVERWRITE, NULL) ==
 	      LIBSOCIAL_ERR_INVALID_ARGUMENT);
+	CHECK(libsocial_client_set_largest_video(client, 1) == 0);
 	CHECK(libsocial_client_set_user_agent(client, NULL) == 0);
 	libsocial_post_free(post);
 

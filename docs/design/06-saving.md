@@ -30,6 +30,10 @@ re-encoded them and removed the camera's metadata (EXIF) long before,
 so the uploaded original cannot be had; what the served file does carry
 stays in it.
 
+A video whose sound is in a file of its own (section 5, Videos in two
+files) is joined with it into an ordinary MP4 file. The compressed
+samples are copied as they are; only the index of where they lie is new.
+
 ### Writing
 
 Each file is written under a temporary name in the same directory and

@@ -1,8 +1,8 @@
 # Instagram
 
 Public posts are fetched whole: the text, one or more photos in full
-size, and videos, reels included, with sound. Videos are at most 720
-pixels wide (see Media).
+size, and videos, reels included, with sound. Videos are at most 720 pixels wide unless the program asks for
+larger ones (see Media).
 
 ## Links
 
@@ -62,8 +62,8 @@ files are JPEG. The later candidates are smaller, or cropped.
 **Videos**: `video_versions[0].url` is an MP4 file with picture and
 sound. It is at most 720 pixels wide, though three of four videos were
 uploaded in 1080. In that size Instagram has only separate files for the
-picture and the sound, which would have to be joined
-(`video-full-quality` in [TODO.md](../TODO.md)). The size of the original
+picture and the sound, which `video_dash_manifest` names. They are taken
+with `client_options::largest_video`, and joined. The size of the original
 is not the file's, so width and height are not given. A video without
 sound may have lost its music to its license; Instagram has it no other
 way.
@@ -85,7 +85,6 @@ Not known. 45 pages in five minutes were answered.
 
 ## Not supported
 
-- videos in more than 720 pixels: `video-full-quality`
 - stories, profiles and tags, which are not posts
 
 ## Measurements

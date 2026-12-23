@@ -202,6 +202,25 @@ TEST_F(save_test, a_failure_leaves_nothing_behind)
 	EXPECT_EQ(names(), list{});
 }
 
+TEST_F(save_test, joins_picture_and_sound_or_leaves_nothing)
+{
+	const std::string dash("\0\0\0\x18" "ftypisom........", 20);
+
+	p.media.pop_back();
+	p.media[0].type = media_type::video;
+	p.media[0].url = kCdn + "picture";
+	p.media[0].sound_url = kCdn + "sound";
+	http.on(kCdn + "picture", { 200, dash, {}, {} });
+	http.on(kCdn + "sound", { 200, dash, {}, {} });
+	EXPECT_EQ(save().code(), errc::layout_changed) << "no such files";
+	EXPECT_EQ(http.requests.size(), 2u);
+	EXPECT_EQ(names(), list{});
+
+	p.media[0].sound_url = "https://evil.example/sound";
+	EXPECT_EQ(save().code(), errc::refused_host);
+	EXPECT_EQ(names(), list{});
+}
+
 TEST_F(save_test, asks_only_the_platforms_servers)
 {
 	p.media[1].url = "https://10.0.0.1/secret";

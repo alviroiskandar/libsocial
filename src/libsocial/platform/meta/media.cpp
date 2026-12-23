@@ -2,6 +2,7 @@
 /*
  * Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
  */
+#include <libsocial/platform/meta/dash.hpp>
 #include <libsocial/platform/meta/media.hpp>
 #include <libsocial/platform/platform.hpp>
 
@@ -21,7 +22,8 @@ static int get_size(const json_object &o, const char *pointer)
  * The first of the candidates is the photo in full size. A video has them
  * too, for its cover, which is not one more photo of the post.
  */
-static void add_one(const json_object &o, std::int64_t type, post *out)
+static void add_one(const json_object &o, std::int64_t type, bool largest,
+		    post *out)
 {
 	media_item item;
 
@@ -40,6 +42,9 @@ static void add_one(const json_object &o, std::int64_t type, post *out)
 		item.url = json_string(o, "/video_versions/0/url");
 		item.width = get_size(o, "/video_versions/0/width");
 		item.height = get_size(o, "/video_versions/0/height");
+		if (largest)
+			use_larger_video(json_string(o, "/video_dash_manifest"),
+					 &item);
 	}
 	if (item.url.empty())
 		return add_missing(out, type == kMetaPhoto ?
@@ -48,14 +53,14 @@ static void add_one(const json_object &o, std::int64_t type, post *out)
 	out->media.push_back(std::move(item));
 }
 
-void add_meta_media(const json_object &o, post *out)
+void add_meta_media(const json_object &o, bool largest_video, post *out)
 {
 	std::int64_t type = 0;
 	json_array items;
 
 	json_get(o, "/media_type", &type);
 	if (type == kMetaPhoto || type == kMetaVideo)
-		return add_one(o, type, out);
+		return add_one(o, type, largest_video, out);
 	if (type != kMetaSeveral || !json_get(o, "/carousel_media", &items) ||
 	    items.size() == 0)
 		return add_missing(out, "media of an unknown kind (" +
@@ -68,7 +73,7 @@ void add_meta_media(const json_object &o, post *out)
 		if (i.get(item) == simdjson::SUCCESS)
 			json_get(item, "/media_type", &type);
 		if (type == kMetaPhoto || type == kMetaVideo)
-			add_one(item, type, out);
+			add_one(item, type, largest_video, out);
 		else
 			add_missing(out, "an item of an unknown kind (" +
 				    std::to_string(type) + ")");

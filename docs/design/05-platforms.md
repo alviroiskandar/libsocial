@@ -90,6 +90,18 @@ token, and with it the post
 token for its next posts, and the module asks for another one when X
 says that it has expired. Any other refusal is final.
 
+### Videos in two files
+
+Facebook, Instagram and Threads have a complete file of each video, in
+H.264 and 720 pixels at most. What is larger they have for streaming only:
+a manifest (MPEG-DASH) names files with the picture alone and one with the
+sound. `platform/meta/dash.cpp` reads it, and `media/mp4_join.cpp` joins
+the files ([decision](decisions/2026-12-23-larger-videos.md)).
+
+The larger ones are taken only if the program asks for them
+(`client_options::largest_video`), and only if picture and sound are both
+there and the picture is larger than a complete file can be.
+
 ### Adding a platform
 
 1. Find out what the platform serves without a login: its forms of

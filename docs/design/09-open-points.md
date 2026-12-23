@@ -3,8 +3,6 @@
 - **X's changes** ([decision](decisions/2026-12-23-x-guest-token.md)):
   the query that the module sends belongs to one version of X's page. How
   often it has to be looked up again will show.
-- **Videos in full size** (`video-full-quality`): Facebook,
-  Instagram and Threads have them in more than 720 pixels only as separate files for picture and sound.
 - **A bare ID of a Facebook post** (`cookies-login`): `/<id>` works for
   a photo's ID. For a post's, the page for embedding has no answer, and
   Facebook asks for a login. Cookies that the user provides would solve

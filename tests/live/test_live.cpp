@@ -61,15 +61,36 @@ static void check_file(const std::string &file, const json_object &want)
 	}
 }
 
-static void check_post(client *c, const json_object &want,
+/* The size of a video is known only when it was taken from a manifest. */
+static void check_video(const std::string &file, const media_item &got,
+			const json_object &want)
+{
+	std::int64_t width, height;
+
+	EXPECT_NE(file.find("vide"), std::string::npos);
+	EXPECT_NE(file.find("soun"), std::string::npos);
+	if (json_get(want, "/width", &width) &&
+	    json_get(want, "/height", &height)) {
+		EXPECT_EQ(got.width, width);
+		EXPECT_EQ(got.height, height);
+		EXPECT_NE(got.sound_url, "");
+	}
+}
+
+static void check_post(client *ordinary, client *largest,
+		       const json_object &want,
 		       const fs::path &directory)
 {
 	std::vector<std::string> first;
-	bool complete = true;
+	bool complete = true, large = false;
 	json_array links, media;
 
 	if (want.at_pointer("/complete").get(complete) != simdjson::SUCCESS)
 		complete = true;
+	if (want.at_pointer("/largest_video").get(large) != simdjson::SUCCESS)
+		large = false;
+
+	client *c = large ? largest : ordinary;
 	ASSERT_TRUE(json_get(want, "/links", &links));
 	ASSERT_TRUE(json_get(want, "/media", &media));
 	for (const auto &l : links) {
@@ -104,7 +125,10 @@ static void check_post(client *c, const json_object &want,
 
 			files.push_back(read_file(saved.media[i]));
 			ASSERT_EQ(media.at(i).get(m), simdjson::SUCCESS);
-			check_file(files.back(), m);
+			if (p.media[i].type == media_type::photo)
+				check_file(files.back(), m);
+			else
+				check_video(files.back(), p.media[i], m);
 		}
 		if (first.empty())
 			first = files;
@@ -120,6 +144,7 @@ TEST(live, posts_are_as_described)
 	json_document doc;
 	json_object root;
 	json_array posts;
+	client_options options;
 	client c;
 
 	if (!path || !*path)
@@ -128,11 +153,15 @@ TEST(live, posts_are_as_described)
 	ASSERT_TRUE(doc.find([](const json_object &) { return true; }, &root));
 	ASSERT_TRUE(json_get(root, "/posts", &posts));
 	ASSERT_NE(mkdtemp(dir.data()), nullptr);
+	options.largest_video = true;
+
+	client large(options);
+
 	for (const auto &e : posts) {
 		json_object want;
 
 		ASSERT_EQ(e.get(want), simdjson::SUCCESS);
-		check_post(&c, want, dir);
+		check_post(&c, &large, want, dir);
 	}
 	fs::remove_all(dir);
 }

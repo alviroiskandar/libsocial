@@ -60,6 +60,13 @@ struct media_item {
 	/* Where it is now. Platforms sign addresses for a limited time. */
 	std::string	url;
 
+	/*
+	 * Set when the picture and the sound of a video are in files of
+	 * their own: then this is that of the sound. client::save() joins
+	 * them. Only with client_options::largest_video.
+	 */
+	std::string	sound_url;
+
 	/* In pixels; 0 when it is not known. */
 	int		width = 0;
 	int		height = 0;
@@ -133,6 +140,15 @@ struct client_options {
 
 	std::uint64_t			max_page_size = 16u << 20;
 	std::uint64_t			max_media_size = 1u << 30;
+
+	/*
+	 * Facebook, Instagram and Threads have the complete file of a video
+	 * in 720 pixels at most, in H.264, which plays everywhere. Larger
+	 * ones have picture and sound apart, and are in VP9, which not all
+	 * players know, Apple's among them. True takes those where there
+	 * are any.
+	 */
+	bool				largest_video = false;
 
 	/*
 	 * How long to wait before a page is asked for again that came

@@ -95,7 +95,3 @@ plain ASCII. It prints nothing when all is well.
 ## Facebook
 
 - [`facebook-watch-links`](todo/facebook-watch-links.md): Take the old short links of videos, `fb.watch` (optional).
-
-## Instagram and Threads
-
-- [`video-full-quality`](todo/video-full-quality.md): Fetch videos in more than 720 pixels, by joining separate files (optional).

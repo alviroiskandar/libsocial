@@ -100,4 +100,5 @@ All links of a post have to give the same post, complete, and the same
 files. The size of a photo is read from the downloaded file. Good choices
 are a post of each platform and kind that will stay, such as your own,
 with every form of link. `"complete": false` is for posts that are
-expected to lack something.
+expected to lack something, and `"largest_video": true` for videos in
+more than 720 pixels, whose size is checked too.

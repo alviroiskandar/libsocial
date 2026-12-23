@@ -93,6 +93,18 @@ TEST(html, survives_a_page_cut_off_anywhere)
 	}
 }
 
+TEST(html, gives_the_text_after_a_tag)
+{
+	html_scanner scan("<a>one &amp; <b/>two</b><c>");
+
+	ASSERT_TRUE(scan.next());
+	EXPECT_EQ(scan.text(), "one &amp; ");
+	ASSERT_TRUE(scan.next());
+	EXPECT_EQ(scan.text(), "two");
+	ASSERT_TRUE(scan.next());
+	EXPECT_EQ(scan.text(), "");
+}
+
 TEST(html, decodes_references)
 {
 	EXPECT_EQ(html_decode("&lt;&gt;&amp;&quot;&apos;&#39;"), "<>&\"''");

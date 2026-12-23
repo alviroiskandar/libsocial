@@ -78,6 +78,13 @@ LIBSOCIAL_API int libsocial_client_set_user_agent(
 LIBSOCIAL_API int libsocial_client_set_max_media_size(
 	struct libsocial_client *client, uint64_t size);
 
+/*
+ * Not 0 for videos in more than 720 pixels where a platform has them only
+ * in a form that not all players know. The default is 0.
+ */
+LIBSOCIAL_API int libsocial_client_set_largest_video(
+	struct libsocial_client *client, int largest);
+
 /* The message of the client's last call that failed, or "". */
 LIBSOCIAL_API const char *libsocial_client_error(
 	const struct libsocial_client *client);
@@ -135,6 +142,9 @@ LIBSOCIAL_API int libsocial_post_media_type(const struct libsocial_post *post,
 LIBSOCIAL_API const char *libsocial_post_media_id(
 	const struct libsocial_post *post, size_t index);
 LIBSOCIAL_API const char *libsocial_post_media_url(
+	const struct libsocial_post *post, size_t index);
+/* That of its sound, if a video has it in a file of its own, or "". */
+LIBSOCIAL_API const char *libsocial_post_media_sound_url(
 	const struct libsocial_post *post, size_t index);
 LIBSOCIAL_API int libsocial_post_media_width(
 	const struct libsocial_post *post, size_t index);

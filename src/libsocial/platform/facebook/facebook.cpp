@@ -121,7 +121,7 @@ static error fetch_video(const fetch_context &ctx, const std::string &id,
 	if (error e = ctx.http.get_page(make_url("reel/" + id), ctx.headers,
 					check_page, &p))
 		return e;
-	return read_facebook_video(p.body, id, out);
+	return read_facebook_video(p.body, id, ctx.largest_video, out);
 }
 
 /*
@@ -155,7 +155,7 @@ static void complete_videos(const fetch_context &ctx, post *out)
 				add_missing(out, "the video " + item.id);
 				continue;
 			}
-			item.url = video.media[0].url;
+			item = video.media[0];
 		}
 		media.push_back(std::move(item));
 	}
@@ -206,7 +206,8 @@ error facebook_module::fetch(const fetch_context &ctx, const url &link,
 			return e;
 		if (is_facebook_video_page(p.body, &video))
 			return fetch_video(ctx, video, out);
-		if (error e = read_facebook_page(p.body, &found, &album))
+		if (error e = read_facebook_page(p.body, ctx.largest_video,
+						 &found, &album))
 			return e;
 		if (found.created_at != 0 || attempt == kAttempts) {
 			if (found.created_at == 0)

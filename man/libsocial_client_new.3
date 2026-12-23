@@ -2,7 +2,7 @@
 .\" Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
 .TH LIBSOCIAL_CLIENT_NEW 3 2026-12-23 "libsocial 0.1.0" "Library Functions Manual"
 .SH NAME
-libsocial_client_new, libsocial_client_free, libsocial_client_set_user_agent, libsocial_client_set_max_media_size, libsocial_client_error \- make and set up a client
+libsocial_client_new, libsocial_client_free, libsocial_client_set_user_agent, libsocial_client_set_max_media_size, libsocial_client_set_largest_video, libsocial_client_error \- make and set up a client
 .SH SYNOPSIS
 .nf
 .B #include <libsocial/libsocial.h>
@@ -16,6 +16,9 @@ libsocial_client_new, libsocial_client_free, libsocial_client_set_user_agent, li
 .PP
 .BI "int libsocial_client_set_max_media_size(struct libsocial_client *" client ","
 .BI "                                        uint64_t " size ");"
+.PP
+.BI "int libsocial_client_set_largest_video(struct libsocial_client *" client ","
+.BI "                                       int " largest ");"
 .PP
 .BI "const char *libsocial_client_error(const struct libsocial_client *" client ");"
 .fi
@@ -50,13 +53,26 @@ NULL brings the default back.
 sets how many bytes a single photo or video may have.
 The default is 1 GiB.
 .PP
+.BR libsocial_client_set_largest_video ()
+decides about videos on Facebook, Instagram and Threads.
+By default, and if
+.I largest
+is 0, the complete file of a video is taken, which has 720 pixels at most on
+its shorter side, in the format H.264, which plays everywhere.
+Otherwise, a larger one is taken if there is one.
+Those are in VP9, which not all players know, and have picture and sound in
+files of their own, which
+.BR libsocial_save (3)
+joins.
+.PP
 .BR libsocial_client_error ()
 returns the message of the client's last call that failed.
 .SH RETURN VALUE
 .BR libsocial_client_new (),
-.BR libsocial_client_set_user_agent ()
-and
+.BR libsocial_client_set_user_agent (),
 .BR libsocial_client_set_max_media_size ()
+and
+.BR libsocial_client_set_largest_video ()
 return 0 on success, or an error of
 .BR libsocial_strerror (3).
 .PP

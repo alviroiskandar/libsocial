@@ -124,6 +124,16 @@ int libsocial_client_set_max_media_size(struct libsocial_client *client,
 	});
 }
 
+int libsocial_client_set_largest_video(struct libsocial_client *client,
+				       int largest)
+{
+	return guarded(client, [&]() {
+		client->options.largest_video = largest != 0;
+		client->client.reset();
+		return error();
+	});
+}
+
 const char *libsocial_client_error(const struct libsocial_client *client)
 {
 	const error &e = client->failure;
@@ -252,6 +262,14 @@ const char *libsocial_post_media_url(const struct libsocial_post *post,
 	const media_item *m = item(post, index);
 
 	return m ? m->url.c_str() : "";
+}
+
+const char *libsocial_post_media_sound_url(const struct libsocial_post *post,
+					   size_t index)
+{
+	const media_item *m = item(post, index);
+
+	return m ? m->sound_url.c_str() : "";
 }
 
 int libsocial_post_media_width(const struct libsocial_post *post, size_t index)

@@ -45,7 +45,7 @@ struct facebook_album {
  * incomplete post, from the tags of the link preview. If the album is cut,
  * the post does not say so yet. A video can come without an address.
  */
-error read_facebook_page(std::string_view page, post *out,
+error read_facebook_page(std::string_view page, bool largest_video, post *out,
 			 facebook_album *album);
 
 /*
@@ -63,7 +63,7 @@ bool is_facebook_video_page(std::string_view page, std::string *id);
 
 /* Reads the page "/reel/<id>", which Facebook has for every video. */
 error read_facebook_video(std::string_view page, const std::string &id,
-			  post *out);
+			  bool largest_video, post *out);
 
 } /* namespace libsocial */
 

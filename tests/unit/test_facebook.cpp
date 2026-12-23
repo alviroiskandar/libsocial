@@ -193,6 +193,25 @@ TEST_F(facebook_test, reads_videos_among_photos)
 	EXPECT_EQ(http.requests.size(), 1u);
 }
 
+TEST_F(facebook_test, takes_a_larger_video_only_when_told)
+{
+	const std::string big = "https://video.example.fbcdn.net/big.mp4"
+				"?a=1&oh=s";
+
+	options.largest_video = true;
+	on(kPost, "album_mixed.html");
+	EXPECT_FALSE(fetch(kPost));
+	EXPECT_EQ(got.media[0].url, big);
+	EXPECT_EQ(got.media[0].width, 1080);
+	EXPECT_NE(got.media[0].sound_url, "");
+	EXPECT_EQ(got.media[1].sound_url, "") << "a photo";
+
+	on(kSite + "reel/4000000000000001", "reel.html");
+	EXPECT_FALSE(fetch(kSite + "reel/4000000000000001"));
+	EXPECT_EQ(got.media[0].url, big);
+	EXPECT_NE(got.media[0].sound_url, "");
+}
+
 TEST_F(facebook_test, looks_for_the_file_of_a_video_on_its_page)
 {
 	std::string reel = fixture("facebook/reel_sd.html");

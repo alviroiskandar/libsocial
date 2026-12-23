@@ -58,7 +58,7 @@ static error check_page(const url &u)
 }
 
 static void read_post(const json_object &o, const std::string &code,
-		      post *out)
+		      bool largest_video, post *out)
 {
 	out->id = code;
 	out->url = kSite + ("p/" + code + "/");
@@ -69,7 +69,7 @@ static void read_post(const json_object &o, const std::string &code,
 		out->author.url = kSite + out->author.username + "/";
 	out->text = json_string(o, "/caption/text");
 	json_get(o, "/taken_at", &out->created_at);
-	add_meta_media(o, out);
+	add_meta_media(o, largest_video, out);
 }
 
 /*
@@ -77,7 +77,7 @@ static void read_post(const json_object &o, const std::string &code,
  * posts are in it, and may have the same post once more, without media.
  */
 static error read_page(std::string_view page, const std::string &code,
-		       post *out)
+		       bool largest_video, post *out)
 {
 	static const char kPost[] =
 		"/xig_polaris_media/if_not_gated_logged_out";
@@ -100,7 +100,7 @@ static error read_page(std::string_view page, const std::string &code,
 				return error(errc::login_required,
 					     "Instagram does not show this "
 					     "post to everyone");
-			read_post(o, code, out);
+			read_post(o, code, largest_video, out);
 			return error();
 		}
 		gone = gone || doc.find([](const json_object &c) {
@@ -129,7 +129,7 @@ error instagram_module::fetch(const fetch_context &ctx, const url &link,
 	url::parse(kSite + ("p/" + code + "/"), &u);
 	if (error e = ctx.http.get_page(u, ctx.headers, check_page, &p))
 		return e;
-	return read_page(p.body, code, out);
+	return read_page(p.body, code, ctx.largest_video, out);
 }
 
 } /* namespace libsocial */

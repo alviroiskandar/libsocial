@@ -2,6 +2,7 @@
 /*
  * Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
  */
+#include <libsocial/media/mp4_join.hpp>
 #include <libsocial/save.hpp>
 #include <libsocial/util/file_type.hpp>
 #include <libsocial/util/json_writer.hpp>
@@ -60,6 +61,7 @@ public:
 	error finish(std::int64_t modified);
 	error publish(const std::string &path, bool overwrite);
 
+	const std::string &path(void) const { return path_; }
 	const std::string &start(void) const { return start_; }
 	std::uint64_t size(void) const { return size_; }
 
@@ -211,31 +213,60 @@ static bool is_safe_id(const std::string &id)
 	});
 }
 
+/* Downloads into a new temporary file. */
+static error download_file(const platform_module &m, fetcher &http,
+			   const std::vector<http_header> &headers,
+			   const std::string &address, std::int64_t *modified,
+			   temporary_file *out)
+{
+	http_response res;
+	url u;
+
+	if (!url::parse(address, &u))
+		return error(errc::invalid_argument,
+			     "a media item without a valid address");
+	if (error e = out->open())
+		return e;
+	if (error e = http.download(u, headers, [&](const url &to) {
+		return m.check_media(to);
+	}, *out, &res))
+		return e;
+	if (!detect_file_type(out->start()))
+		return error(errc::layout_changed, "https://" + u.host() +
+			     u.path() + " is neither a photo nor a video");
+	if (const std::string *date = res.header("Last-Modified"))
+		parse_http_date(*date, modified);
+	return error();
+}
+
 static error download(const platform_module &m, fetcher &http,
 		      const std::vector<http_header> &headers,
 		      const media_item &item, const std::string &directory,
 		      media_file *out)
 {
-	http_response res;
-	std::int64_t modified = 0;
-	url u;
+	std::int64_t modified = 0, ignored = 0;
 
-	if (!url::parse(item.url, &u))
-		return error(errc::invalid_argument,
-			     "a media item without a valid address");
 	out->file = std::make_unique<temporary_file>(directory);
-	if (error e = out->file->open())
-		return e;
-	if (error e = http.download(u, headers, [&](const url &to) {
-		return m.check_media(to);
-	}, *out->file, &res))
-		return e;
+	if (item.sound_url.empty()) {
+		if (error e = download_file(m, http, headers, item.url,
+					    &modified, out->file.get()))
+			return e;
+	} else {
+		temporary_file picture(directory), sound(directory);
+
+		if (error e = download_file(m, http, headers, item.url,
+					    &modified, &picture))
+			return e;
+		if (error e = download_file(m, http, headers, item.sound_url,
+					    &ignored, &sound))
+			return e;
+		if (error e = out->file->open())
+			return e;
+		if (error e = join_mp4(picture.path(), sound.path(),
+				       *out->file))
+			return e;
+	}
 	out->type = detect_file_type(out->file->start());
-	if (!out->type)
-		return error(errc::layout_changed, "https://" + u.host() +
-			     u.path() + " is neither a photo nor a video");
-	if (const std::string *date = res.header("Last-Modified"))
-		parse_http_date(*date, &modified);
 	return out->file->finish(modified);
 }
 

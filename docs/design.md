@@ -77,6 +77,7 @@ changes when the platform does, and is in
 | 5 | Instagram | [design/05-platforms.md](design/05-platforms.md) |
 | 5 | Threads | [design/05-platforms.md](design/05-platforms.md) |
 | 5 | X | [design/05-platforms.md](design/05-platforms.md) |
+| 5 | Videos in two files | [design/05-platforms.md](design/05-platforms.md) |
 | 5 | Adding a platform | [design/05-platforms.md](design/05-platforms.md) |
 | 6 | Saving | [design/06-saving.md](design/06-saving.md) |
 | 6 | Files and names | [design/06-saving.md](design/06-saving.md) |

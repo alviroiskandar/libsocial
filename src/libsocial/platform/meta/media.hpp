@@ -22,7 +22,7 @@ constexpr std::int64_t kMetaSeveral = 8;
  * Adds the photo or the video of an object, or each of the several that
  * it holds. What cannot be read makes the post incomplete.
  */
-void add_meta_media(const json_object &o, post *out);
+void add_meta_media(const json_object &o, bool largest_video, post *out);
 
 /* Shortcodes: letters, digits, "-" and "_". */
 bool is_meta_shortcode(const std::string &s);

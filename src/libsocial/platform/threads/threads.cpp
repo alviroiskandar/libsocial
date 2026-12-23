@@ -108,7 +108,8 @@ static bool is_set(const json_object &o, const char *pointer)
 }
 
 /* What a post can hold beside its text and its own media. */
-static void read_attachments(const json_object &o, post *out)
+static void read_attachments(const json_object &o, bool largest_video,
+			     post *out)
 {
 	static const char kInfo[] = "/text_post_app_info";
 	static const char kForeign[] =
@@ -124,7 +125,7 @@ static void read_attachments(const json_object &o, post *out)
 	 * that came with them is not.
 	 */
 	if (json_get(o, kForeign, &foreign))
-		add_meta_media(foreign, out);
+		add_meta_media(foreign, largest_video, out);
 	if (o.at_pointer(kGone).get(gone) == simdjson::SUCCESS && gone)
 		add_missing(out, "an attached post that is not available");
 	if (is_set(o, "/text_post_app_info/share_info/quoted_post"))
@@ -159,7 +160,7 @@ static void read_attachments(const json_object &o, post *out)
 }
 
 static void read_post(const json_object &o, const std::string &code,
-		      post *out)
+		      bool largest_video, post *out)
 {
 	std::int64_t type = 0;
 
@@ -173,8 +174,8 @@ static void read_post(const json_object &o, const std::string &code,
 	json_get(o, "/taken_at", &out->created_at);
 	json_get(o, "/media_type", &type);
 	if (type != kText)
-		add_meta_media(o, out);
-	read_attachments(o, out);
+		add_meta_media(o, largest_video, out);
+	read_attachments(o, largest_video, out);
 	if (json_string(o, "/product_type") == "carousel_item")
 		add_missing(out, "the post that this is an item of");
 }
@@ -185,7 +186,7 @@ static void read_post(const json_object &o, const std::string &code,
  * suggested posts are whole posts as well, of other codes.
  */
 static error read_page(std::string_view page, const std::string &code,
-		       post *out)
+		       bool largest_video, post *out)
 {
 	html_scanner tag(page);
 	json_document doc;
@@ -203,7 +204,7 @@ static error read_page(std::string_view page, const std::string &code,
 			       json_get(c, "/data/media/taken_at", &t);
 		    }, &found) || !json_get(found, "/data/media", &o))
 			continue;
-		read_post(o, code, out);
+		read_post(o, code, largest_video, out);
 		return error();
 	}
 	return error(errc::layout_changed,
@@ -226,7 +227,7 @@ error threads_module::fetch(const fetch_context &ctx, const url &link,
 	if (error e = ctx.http.get_page(u, ctx.headers, check_page, &p))
 		return e;
 
-	const error e = read_page(p.body, l.code, out);
+	const error e = read_page(p.body, l.code, ctx.largest_video, out);
 
 	/* The address by the code alone leads on if there is such a post. */
 	if (e && parse_link(p.address, &l) && l.user.empty())

@@ -152,7 +152,9 @@ to (`s640x640`). Without it the photo comes in the size that
 `browser_native_sd_url` for a smaller one. `width` and `height` of the
 player are those of the original: a video of 1080 by 1080 came in 720 by
 720, so no size is given. Larger ones exist as separate files for picture
-and sound (`video-full-quality`).
+and sound, which `dash_manifest_xml_string` names and
+`client_options::largest_video` takes. Not every video has one: those of
+some posts end at 720 there too, in AV1.
 
 The photos carry no EXIF data, only a mark of Facebook's own. The preview
 of a post without a photo shows the author's picture; its path has a

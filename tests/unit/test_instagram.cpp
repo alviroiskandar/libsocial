@@ -32,14 +32,14 @@ protected:
 		http.on(kPost, { 200, fixture("instagram/" + fixture_name),
 				 {}, {} });
 
-		error e = fetch_post(all_platforms(), http, client_options(),
-				     link, &p);
+		error e = fetch_post(all_platforms(), http, options, link, &p);
 
 		got = std::move(p);
 		urls = http.urls();
 		return e;
 	}
 
+	client_options			options;
 	post				got;
 	std::vector<std::string>	urls;
 };
@@ -110,6 +110,20 @@ TEST_F(instagram_test, reads_a_single_photo_or_video)
 	ASSERT_EQ(got.media.size(), 1u);
 	EXPECT_EQ(got.media[0].type, media_type::video);
 	EXPECT_TRUE(got.complete);
+}
+
+TEST_F(instagram_test, takes_a_larger_video_only_when_told)
+{
+	EXPECT_FALSE(fetch("video.html"));
+	EXPECT_EQ(got.media[0].sound_url, "");
+	options.largest_video = true;
+	EXPECT_FALSE(fetch("video.html"));
+	ASSERT_EQ(got.media.size(), 1u);
+	EXPECT_EQ(got.media[0].url, "https://video.example.cdninstagram.com/"
+				    "big.mp4?a=1&oh=s");
+	EXPECT_EQ(got.media[0].sound_url, "https://video.example."
+		  "cdninstagram.com/sound.mp4?a=1&oh=s");
+	EXPECT_EQ(got.media[0].height, 1920);
 }
 
 TEST_F(instagram_test, says_what_it_leaves_out)

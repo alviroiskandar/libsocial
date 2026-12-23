@@ -3,6 +3,7 @@
  * Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
  */
 #include <libsocial/platform/facebook/page.hpp>
+#include <libsocial/platform/meta/dash.hpp>
 #include <libsocial/platform/platform.hpp>
 #include <libsocial/util/html.hpp>
 #include <libsocial/util/json.hpp>
@@ -175,11 +176,23 @@ static bool read_photo(const json_object &m, const char *address,
 }
 
 /*
- * A video that a post lists, with its files. Both have picture and sound.
- * The size that comes with them is that of the original, which can be
- * larger than either, so it is left out.
+ * The files of a video. Both of these have picture and sound. The size that
+ * comes with them is that of the original, which can be larger than either,
+ * so it is left out.
  */
-static bool read_video(const json_object &m, media_item *out)
+static void read_files(const json_object &files, bool largest, media_item *out)
+{
+	out->url = json_string(files, "/browser_native_hd_url");
+	if (out->url.empty())
+		out->url = json_string(files, "/browser_native_sd_url");
+	if (largest)
+		use_larger_video(json_string(files,
+					     "/dash_manifest_xml_string"),
+				 out);
+}
+
+/* A video that a post lists. */
+static bool read_video(const json_object &m, bool largest, media_item *out)
 {
 	static const char *const kPlaces[] = {
 		"/videoDeliveryLegacyFields",
@@ -191,12 +204,10 @@ static bool read_video(const json_object &m, media_item *out)
 	out->type = media_type::video;
 	out->id = json_string(m, "/id");
 	for (const char *place : kPlaces) {
-		for (const char *file : { "/browser_native_hd_url",
-					  "/browser_native_sd_url" }) {
-			if (out->url.empty())
-				out->url = json_string(
-					m, std::string(place) + file);
-		}
+		json_object files;
+
+		if (out->url.empty() && json_get(m, place, &files))
+			read_files(files, largest, out);
 	}
 	/* Without a file, the video's own page has it. */
 	return !out->url.empty() || !out->id.empty();
@@ -235,7 +246,7 @@ static std::string unreadable(const std::string &kind)
 }
 
 static void read_album(const json_object &a, const json_array &items,
-		       facebook_album *album, post *out)
+		       bool largest, facebook_album *album, post *out)
 {
 	album->set = json_string(a, "/mediaset_token");
 	for (const auto &i : items) {
@@ -250,7 +261,7 @@ static void read_album(const json_object &a, const json_array &items,
 		}
 		album->listed.push_back(json_string(m, "/id"));
 		if (read_photo(m, "/viewer_image/uri", &item) ||
-		    read_video(m, &item))
+		    read_video(m, largest, &item))
 			out->media.push_back(std::move(item));
 		else
 			add_missing(out, unreadable(
@@ -261,8 +272,8 @@ static void read_album(const json_object &a, const json_array &items,
 			    "count");
 }
 
-static void read_attachment(const json_object &a, facebook_album *album,
-			    post *out)
+static void read_attachment(const json_object &a, bool largest,
+			    facebook_album *album, post *out)
 {
 	json_object m, inner;
 	json_array items;
@@ -272,10 +283,10 @@ static void read_attachment(const json_object &a, facebook_album *album,
 	if (json_get(a, "/styles/attachment", &inner) &&
 	    json_get(inner, "/all_subattachments/nodes", &items) &&
 	    items.size() > 0)
-		return read_album(inner, items, album, out);
+		return read_album(inner, items, largest, album, out);
 	if (json_get(a, "/styles/attachment/media", &m) &&
 	    (read_photo(m, "/photo_image/uri", &item) ||
-	     read_video(m, &item))) {
+	     read_video(m, largest, &item))) {
 		out->media.push_back(std::move(item));
 		return;
 	}
@@ -289,8 +300,8 @@ static void read_attachment(const json_object &a, facebook_album *album,
 	add_missing(out, unreadable(kind));
 }
 
-static void read_story(const json_object &story, facebook_album *album,
-		       post *out)
+static void read_story(const json_object &story, bool largest,
+		       facebook_album *album, post *out)
 {
 	json_object content, shared;
 	json_array attachments;
@@ -307,7 +318,7 @@ static void read_story(const json_object &story, facebook_album *album,
 		json_object o;
 
 		if (a.get(o) == simdjson::SUCCESS)
-			read_attachment(o, album, out);
+			read_attachment(o, largest, album, out);
 		else
 			add_missing(out, "an attachment");
 	}
@@ -357,7 +368,7 @@ static error no_post(void)
 		     "deleted, private, or never was");
 }
 
-error read_facebook_page(std::string_view page, post *out,
+error read_facebook_page(std::string_view page, bool largest_video, post *out,
 			 facebook_album *album)
 {
 	const preview p = read_preview(page);
@@ -379,7 +390,7 @@ error read_facebook_page(std::string_view page, post *out,
 	out->id = l.id;
 	out->url = l.address();
 	if (find_story(page, l.id, &doc, &story))
-		read_story(story, album, out);
+		read_story(story, largest_video, album, out);
 	else
 		use_preview(p, l, out);
 	if (l.owner.empty())
@@ -452,7 +463,7 @@ void add_facebook_album(std::string_view page, const facebook_album &album,
 				continue;
 			have++;
 			if (read_photo(m, "/image/uri", &item) ||
-			    read_video(m, &item))
+			    read_video(m, false, &item))
 				out->media.push_back(std::move(item));
 			else
 				add_missing(out, unreadable(json_string(
@@ -507,7 +518,7 @@ static bool find_video(std::string_view page, const std::string &id,
 }
 
 error read_facebook_video(std::string_view page, const std::string &id,
-			  post *out)
+			  bool largest_video, post *out)
 {
 	static const char kContext[] =
 		"/creation_story/short_form_video_context";
@@ -535,15 +546,9 @@ error read_facebook_video(std::string_view page, const std::string &id,
 	    u.segments()[0] != "profile.php")
 		out->author.username = u.segments()[0];
 
-	if (json_get(context, "/playback_video", &video)) {
-		for (const char *file : { "hd", "sd" }) {
-			if (item.url.empty())
-				item.url = json_string(
-					video, "/videoDeliveryLegacyFields/"
-					"browser_native_" +
-					std::string(file) + "_url");
-		}
-	}
+	if (json_get(context, "/playback_video/videoDeliveryLegacyFields",
+		     &video))
+		read_files(video, largest_video, &item);
 	item.type = media_type::video;
 	item.id = id;
 	if (item.url.empty())

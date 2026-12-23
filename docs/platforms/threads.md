@@ -1,7 +1,8 @@
 # Threads
 
 Public posts are fetched whole: the text, photos in full size, and
-videos with sound, at most 720 pixels wide. A post that quotes another
+videos with sound, at most 720 pixels wide unless the program asks for
+larger ones. A post that quotes another
 one, or has a poll, a voice note or an animated picture, comes back
 incomplete.
 
@@ -67,8 +68,8 @@ What else a post can hold is in `text_post_app_info`:
 As on Instagram ([instagram.md](instagram.md), Media), on hosts below
 `cdninstagram.com`. Photos are JPEG or WebP. Videos have their size
 beside the address, sometimes. Seven of 13 videos were uploaded in more
-than the 720 pixels of the complete file (`video-full-quality` in
-[TODO.md](../TODO.md)).
+than the 720 pixels of the complete file, and can be had with
+`client_options::largest_video`.
 
 ## Missing posts
 
@@ -84,7 +85,6 @@ Not known. 47 pages in seven minutes were answered.
 ## Not supported
 
 - polls, voice notes, animated pictures and quoted posts
-- videos in more than 720 pixels: `video-full-quality`
 
 ## Measurements
 

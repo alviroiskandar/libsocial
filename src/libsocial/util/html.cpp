@@ -151,6 +151,13 @@ void html_scanner::read_raw_text(void)
 	raw_text_ = page_.substr(start, at_ - start);
 }
 
+std::string_view html_scanner::text(void) const
+{
+	const std::string_view rest = page_.substr(at_);
+
+	return rest.substr(0, rest.find('<'));
+}
+
 bool html_scanner::attribute(std::string_view name, std::string *out) const
 {
 	for (const auto &a : attributes_) {

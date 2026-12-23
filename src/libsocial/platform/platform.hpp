@@ -25,6 +25,9 @@ struct fetch_context {
 	/* Sent with every request. */
 	const std::vector<http_header>	&headers;
 
+	/* client_options::largest_video */
+	bool				largest_video;
+
 	/* Before a page is asked for again. */
 	std::chrono::milliseconds	retry_delay;
 

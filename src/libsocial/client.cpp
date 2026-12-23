@@ -77,7 +77,8 @@ error fetch_post(const platform_table &table, http_client &http,
 	fetcher f(http, limits_of(options));
 	const std::vector<http_header> headers = headers_of(*m, options);
 
-	if (error e = m->fetch({ f, headers, options.retry_delay,
+	if (error e = m->fetch({ f, headers, options.largest_video,
+				  options.retry_delay,
 				  (tokens ? *tokens : none)[m->id()] }, u, &p))
 		return e;
 	p.platform = m->id();
