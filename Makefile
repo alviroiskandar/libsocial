@@ -55,7 +55,8 @@ CI_ARGS_sanitize := -DCMAKE_BUILD_TYPE=Debug \
 
 .PHONY: ci-gcc ci-clang ci-sanitize
 ci-gcc ci-clang ci-sanitize: ci-%:
-	@cmake -S . -B build-ci/$* -DLIBSOCIAL_WERROR=ON $(CI_ARGS_$*)
+	@cmake -S . -B build-ci/$* -DLIBSOCIAL_WERROR=ON $(CI_ARGS_$*) \
+		-DLIBSOCIAL_SIMDJSON_DIR=$(CURDIR)/build-ci/simdjson
 	@cmake --build build-ci/$* --parallel $(JOBS)
 	@ctest --test-dir build-ci/$* --parallel $(JOBS) --output-on-failure \
 		--label-exclude live

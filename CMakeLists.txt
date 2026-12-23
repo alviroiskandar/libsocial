@@ -45,6 +45,7 @@ option(LIBSOCIAL_UBSAN "Build with UndefinedBehaviorSanitizer" OFF)
 
 list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
 include(LibsocialFlags)
+include(LibsocialSimdjson)
 
 configure_file(include/libsocial/version.h.in
 	       "${PROJECT_BINARY_DIR}/include/libsocial/version.h" @ONLY)
@@ -53,12 +54,15 @@ configure_file(include/libsocial/version.h.in
 # exported is out of their reach in the shared library.
 add_library(libsocial_objects OBJECT
 	src/libsocial/util/html.cpp
+	src/libsocial/util/json.cpp
 	src/libsocial/util/url.cpp
 	src/libsocial/version.cpp)
 target_include_directories(libsocial_objects PUBLIC
 	"${PROJECT_SOURCE_DIR}/include"
 	"${PROJECT_BINARY_DIR}/include"
 	"${PROJECT_SOURCE_DIR}/src")
+target_include_directories(libsocial_objects SYSTEM PUBLIC
+	"${LIBSOCIAL_SIMDJSON_DIR}")
 target_link_libraries(libsocial_objects PRIVATE libsocial_flags)
 set_target_properties(libsocial_objects PROPERTIES
 	POSITION_INDEPENDENT_CODE ON
@@ -67,7 +71,9 @@ set_target_properties(libsocial_objects PROPERTIES
 
 # The target has the project's name; without OUTPUT_NAME the file would be
 # liblibsocial.so.
-add_library(libsocial SHARED $<TARGET_OBJECTS:libsocial_objects>)
+add_library(libsocial SHARED
+	$<TARGET_OBJECTS:libsocial_objects>
+	$<TARGET_OBJECTS:libsocial_simdjson>)
 add_library(libsocial::libsocial ALIAS libsocial)
 target_include_directories(libsocial INTERFACE
 	"$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>"

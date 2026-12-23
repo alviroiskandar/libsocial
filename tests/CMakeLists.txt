@@ -11,7 +11,8 @@ function(libsocial_add_test name)
 	cmake_parse_arguments(ARG "" "LABEL" "SOURCES" ${ARGN})
 	add_executable(${name} ${ARG_SOURCES})
 	target_link_libraries(${name} PRIVATE
-		libsocial_objects libsocial_flags GTest::gtest_main)
+		libsocial_objects libsocial_simdjson libsocial_flags
+		GTest::gtest_main)
 	add_test(NAME ${name} COMMAND ${name})
 	set_tests_properties(${name} PROPERTIES
 		LABELS ${ARG_LABEL} TIMEOUT 60)
@@ -20,3 +21,4 @@ endfunction()
 libsocial_add_test(test_version LABEL unit SOURCES unit/test_version.cpp)
 libsocial_add_test(test_url LABEL unit SOURCES unit/test_url.cpp)
 libsocial_add_test(test_html LABEL unit SOURCES unit/test_html.cpp)
+libsocial_add_test(test_json LABEL unit SOURCES unit/test_json.cpp)

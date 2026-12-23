@@ -19,6 +19,12 @@ On Debian and Ubuntu:
 sudo apt install build-essential cmake libgtest-dev pkg-config python3
 ```
 
+The first build downloads two files of
+[simdjson](https://github.com/simdjson/simdjson) and checks their
+SHA-256 sums. To build without a network, put them into a directory and
+name it with `LIBSOCIAL_SIMDJSON_DIR`; the version is in
+`cmake/LibsocialSimdjson.cmake`.
+
 ## Building
 
 `make build` builds in `build/`, `make test` builds and tests. They are
@@ -36,6 +42,7 @@ CMAKE_ARGS=-DLIBSOCIAL_ASAN=ON`:
 | Option | Default | Effect |
 |---|---|---|
 | `LIBSOCIAL_BUILD_TESTS` | on, off within another project | build the tests |
+| `LIBSOCIAL_SIMDJSON_DIR` | `simdjson/` in the build directory | where simdjson's files are, or are downloaded to |
 | `LIBSOCIAL_WERROR` | off | treat warnings as errors |
 | `LIBSOCIAL_ASAN` | off | build with AddressSanitizer |
 | `LIBSOCIAL_UBSAN` | off | build with UndefinedBehaviorSanitizer |
