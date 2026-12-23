@@ -1,6 +1,6 @@
 # video-full-quality
 
-Fetch videos of Instagram and Threads in the size they were uploaded in.
+Fetch videos of Facebook, Instagram and Threads in the size they were uploaded in.
 
 ## Why
 

@@ -59,6 +59,10 @@ varies from request to request. The module asks again, a few times, for
 the first one. If it never comes, it takes the caption and the photo of
 the preview and marks the post incomplete.
 
+Videos have a page of their own form, which needs no owner. Every link to
+a video leads there, and a permalink whose page turns out to be that of a
+video as well.
+
 The page lists at most five photos of a post with more. The page of the
 album has the others, for one more request.
 

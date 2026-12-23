@@ -12,7 +12,7 @@ in the same series as the module.
 
 ## Files
 
-- [Facebook](platforms/facebook.md): text and photo posts.
+- [Facebook](platforms/facebook.md): text, photo and video posts.
 - [Instagram](platforms/instagram.md): photo and video posts.
 - [Threads](platforms/threads.md): text, photo and video posts.
 - [X](platforms/x.md): text, photo and video posts.

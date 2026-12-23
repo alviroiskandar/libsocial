@@ -285,6 +285,13 @@ static void use_preview(const preview &p, post *out)
 		    "at most, may shorten the text and has no time");
 }
 
+/* Facebook answers with status 200 for posts that are not there. */
+static error no_post(void)
+{
+	return error(errc::unavailable, "Facebook shows no post there: it is "
+		     "deleted, private, or never was");
+}
+
 error read_facebook_page(std::string_view page, post *out,
 			 facebook_album *album)
 {
@@ -294,12 +301,11 @@ error read_facebook_page(std::string_view page, post *out,
 	facebook_link l;
 	url u;
 
-	/* Facebook answers with status 200 for posts that are not there. */
 	if (p.url.empty())
-		return error(errc::unavailable, "Facebook shows no post there: "
-			     "it is deleted, private, or never was");
+		return no_post();
 	if (!url::parse(p.url, &u) || !parse_facebook_link(u, &l) ||
-	    l.owner.empty() || l.id.compare(0, 5, "pfbid") == 0)
+	    l.owner.empty() || l.video ||
+	    l.id.compare(0, 5, "pfbid") == 0)
 		return error(errc::layout_changed,
 			     "Facebook's page is about something else than a "
 			     "post: " + p.url);
@@ -389,6 +395,96 @@ void add_facebook_album(std::string_view page, const facebook_album &album,
 		add_missing(out, std::to_string(album.count - have) +
 			    " of its " + std::to_string(album.count) +
 			    " photos and videos");
+}
+
+bool is_facebook_video_page(std::string_view page, std::string *id)
+{
+	facebook_link l;
+	url u;
+
+	if (!url::parse(read_preview(page).url, &u) ||
+	    !parse_facebook_link(u, &l) || !l.video)
+		return false;
+	*id = l.id;
+	return true;
+}
+
+/*
+ * The page goes on to other videos, whose files may come first. The one
+ * asked for is known by its ID, at the video and at its player.
+ */
+static bool find_video(std::string_view page, const std::string &id,
+		       json_document *doc, json_object *out)
+{
+	const auto is_video = [&](const json_object &o) {
+		std::int64_t t;
+
+		return json_string(o, "/id") == id &&
+		       json_get(o, "/creation_story/creation_time", &t) &&
+		       json_string(o, "/creation_story/short_form_video_context"
+				   "/playback_video/id") == id;
+	};
+	html_scanner tag(page);
+
+	while (tag.next()) {
+		std::string type;
+
+		if (tag.name() == "script" && tag.attribute("type", &type) &&
+		    type == "application/json" &&
+		    tag.raw_text().find(id) != std::string_view::npos &&
+		    doc->parse(tag.raw_text()) && doc->find(is_video, out))
+			return true;
+	}
+	return false;
+}
+
+error read_facebook_video(std::string_view page, const std::string &id,
+			  post *out)
+{
+	static const char kContext[] =
+		"/creation_story/short_form_video_context";
+	json_object video, context;
+	json_document doc;
+	media_item item;
+	url u;
+
+	if (read_preview(page).url.empty())
+		return no_post();
+	if (!find_video(page, id, &doc, &video) ||
+	    !json_get(video, kContext, &context))
+		return error(errc::layout_changed,
+			     "Facebook's page of the video " + id +
+			     " came without its data");
+
+	out->id = id;
+	out->url = kSite + ("reel/" + id);
+	out->text = json_string(video, "/creation_story/message/text");
+	json_get(video, "/creation_story/creation_time", &out->created_at);
+	out->author.id = json_string(context, "/video_owner/id");
+	out->author.name = json_string(context, "/video_owner/name");
+	out->author.url = json_string(context, "/video_owner/url");
+	if (url::parse(out->author.url, &u) && u.segments().size() == 1 &&
+	    u.segments()[0] != "profile.php")
+		out->author.username = u.segments()[0];
+
+	/*
+	 * Both files have picture and sound. The size that the page gives is
+	 * that of the original, which can be larger than either.
+	 */
+	item.type = media_type::video;
+	item.id = id;
+	for (const char *file : { "browser_native_hd_url",
+				  "browser_native_sd_url" }) {
+		if (item.url.empty())
+			item.url = json_string(
+				context, std::string("/playback_video/"
+				"videoDeliveryLegacyFields/") + file);
+	}
+	if (item.url.empty())
+		add_missing(out, "the video, which has no address");
+	else
+		out->media.push_back(std::move(item));
+	return error();
 }
 
 } /* namespace libsocial */

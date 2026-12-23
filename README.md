@@ -8,7 +8,7 @@ the time and the media, and saves them to a directory.
 
 Before its first release. From C and C++, the library fetches and saves
 
-- Facebook: public posts with a text and photos;
+- Facebook: public posts with a text and photos, and videos;
 - Instagram: public posts with photos and videos;
 - Threads: public posts with a text, photos and videos;
 - X: public posts with a text, photos and videos.

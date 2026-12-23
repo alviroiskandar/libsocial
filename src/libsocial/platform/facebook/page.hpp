@@ -55,6 +55,16 @@ error read_facebook_page(std::string_view page, post *out,
 void add_facebook_album(std::string_view page, const facebook_album &album,
 			post *out);
 
+/*
+ * Whether the page of a permalink is that of a video, which has another
+ * form, and the ID of the video.
+ */
+bool is_facebook_video_page(std::string_view page, std::string *id);
+
+/* Reads the page "/reel/<id>", which Facebook has for every video. */
+error read_facebook_video(std::string_view page, const std::string &id,
+			  post *out);
+
 } /* namespace libsocial */
 
 #endif /* #ifndef LIBSOCIAL__PLATFORM__FACEBOOK__PAGE__HPP */

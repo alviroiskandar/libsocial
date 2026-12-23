@@ -13,6 +13,7 @@ people paste most. They fail with `unsupported_url`.
 - `/share/p/<code>/`, `/share/r/<code>/`, `/share/v/<code>/` and
   `/share/<code>/`: whether they redirect to the permalink without a
   login.
+- `fb.watch/<code>/`, the short links of videos.
 - `/groups/<group>/posts/<id>/` and `/groups/<group>/permalink/<id>/`.
 
 ## Depends on

@@ -1,8 +1,10 @@
 # Facebook
 
-Public posts with a text and any number of photos are fetched whole. A
-post with a video, a shared post or another kind of attachment comes back
-incomplete, with the text and what could be read.
+Public posts with a text and any number of photos, and videos, reels
+included, are fetched whole. Videos come with sound, but not always in
+the size they were uploaded in (see Media). A post that shares another
+one, or has another kind of attachment, comes back incomplete, with the
+text and what could be read.
 
 ## Links
 
@@ -15,7 +17,9 @@ which Facebook uses in addresses today.
 | `/<owner>/posts/<title>/<id>` | the same |
 | `/<owner>/photos/<id>`, `/<owner>/photos/<album>/<id>` | a photo |
 | `/photo/?fbid=<id>`, `/photo.php?fbid=<id>` | a photo |
-| `/<id>` | a photo, or a post |
+| `/<id>` | a photo, a video, or a post |
+| `/reel/<id>`, `/watch/?v=<id>`, `/video.php?v=<id>` | a video |
+| `/<owner>/videos/<id>`, `/<owner>/videos/<title>/<id>` | a video |
 | `/permalink.php?story_fbid=<id>&id=<owner>` (also pfbid) | a post |
 | `/story.php?story_fbid=<id>&id=<owner>` (also pfbid) | a post |
 
@@ -25,9 +29,15 @@ Other hosts below `facebook.com` do not show posts.
 
 A photo has an ID of its own, which differs from that of its post by
 little. Links with either lead to the same post, and `post.id` is always
-the post's.
+the post's. For a video it is the video's: Facebook has another number
+for its post, but uses that of the video in the address.
 
-Every link with an owner is requested as
+A video is requested as `https://www.facebook.com/reel/<id>`, whether it
+is a reel or not, which needs no owner. `/<owner>/posts/<id>` works for
+videos too: the page's `og:url` is that of a video then, and the module
+goes on to the page above.
+
+Every other link with an owner is requested as
 `https://www.facebook.com/<owner>/posts/<id>`, which works with the
 number of the post, that of its photo, and the pfbid code. A wrong owner
 does not work.
@@ -44,8 +54,8 @@ in other web sites:
 
 Its links with the parameter `ref=embed_post` lead to the permalink, and
 its `abbr` element has the time in `data-utime`. It answers only when
-`href` has the form of a photo's address, and only for a photo's ID. The
-bare ID of a post therefore ends in `login_required`.
+`href` has the form of a photo's address, and only for a photo's ID. When it does not, the module tries the ID as a
+video's. The bare ID of a post therefore ends in `login_required`.
 
 Request headers: with a browser's `User-Agent` alone Facebook answers
 with status 400; it wants the `Sec-Fetch-*` headers with it. With another
@@ -91,6 +101,13 @@ says `video.other` for a post with a photo, and means nothing.
 The module asks up to four times, with `retry_delay` in between, until
 the page has the data, and falls back to the preview.
 
+The page of a video, `/reel/<id>`, came with its data every time. The
+video is an object with its number in `id` and a `creation_story`, which
+has `creation_time`, `message.text` and `short_form_video_context` with
+the `video_owner` and the `playback_video`. The page goes on to other
+videos, whose files can come first, so the number has to be right both at
+the object and at the player.
+
 ## Media
 
 Photos are JPEG files on hosts below `fbcdn.net`. Their addresses are
@@ -99,7 +116,14 @@ to (`s640x640`). Without it the photo comes in the size that
 `viewer_image` says, which is also in `cstp` (`mx2048x1365`). Leaving out
 `stp` or `cstp` ends in status 403.
 
-The files carry no EXIF data, only a mark of Facebook's own. The preview
+**Videos** are MP4 files with picture and sound, in
+`playback_video.videoDeliveryLegacyFields`: `browser_native_hd_url`, and
+`browser_native_sd_url` for a smaller one. `width` and `height` of the
+player are those of the original: a video of 1080 by 1080 came in 720 by
+720, so no size is given. Larger ones exist as separate files for picture
+and sound (`video-full-quality`).
+
+The photos carry no EXIF data, only a mark of Facebook's own. The preview
 of a post without a photo shows the author's picture; its path has a
 directory that ends in `-1`, photos have `-6`.
 
@@ -117,8 +141,8 @@ Not known. Some 80 requests in an hour were answered.
 
 ## Not supported
 
-- videos and reels, `fb.watch`: `facebook-video`
-- `/share/...` and posts in groups: `facebook-share-links`
+- videos among the photos of a post: `facebook-mixed-posts`
+- `/share/...`, `fb.watch` and posts in groups: `facebook-share-links`
 - posts behind a login: `cookies-login`
 
 ## Measurements
@@ -129,4 +153,6 @@ one post that has a text and a photo. The variant with the data came in
 4 and 10 photos were added the same day; the album's page came with its
 list in 6 of 6 requests, for albums of 1, 2 and 10. No album that needs a
 second page was seen. Attachments of other kinds have not been seen; the
-module recognizes them by what they lack.
+module recognizes them by what they lack. The page of a video was asked
+for 6 times for two videos, one of them from 2014, and had the data each
+time.

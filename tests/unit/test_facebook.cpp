@@ -61,15 +61,32 @@ TEST(facebook_link, takes_every_form)
 	EXPECT_EQ(parsed("https://mbasic.facebook.com/a.b/posts/123"), named);
 }
 
+TEST(facebook_link, knows_the_links_of_videos)
+{
+	for (const char *path : { "reel/123", "reel/123/?s=x", "reels/123/",
+				  "watch/?v=123", "watch?ref=a&v=123",
+				  "video.php?v=123", "a.b/videos/123/",
+				  "a.b/videos/some-title/123/" }) {
+		facebook_link l;
+		url u;
+
+		ASSERT_TRUE(url::parse(kSite + path, &u));
+		EXPECT_TRUE(parse_facebook_link(u, &l)) << path;
+		EXPECT_TRUE(l.video) << path;
+		EXPECT_EQ(l.id, "123") << path;
+	}
+}
+
 TEST(facebook_link, refuses_what_is_no_post)
 {
 	const char *const kOthers[] = {
 		"", "a.b", "photo/", "photo/?fbid=", "photo/?fbid=1/../x",
 		"photo.php?id=1", "permalink.php?story_fbid=1",
 		"permalink.php?story_fbid=1&id=a/b", "a.b/posts/",
-		"a.b/posts/title", "a.b/posts/x/y/1", "a.b/videos/123",
+		"a.b/posts/title", "a.b/posts/x/y/1",
 		"a%2Fb/posts/123", "groups/9/posts/123", "share/p/abc",
-		"reel/123", "watch/?v=123", "login/?next=123",
+		"reel/abc", "reel/", "watch/", "watch/?v=pfbid0A",
+		"a.b/videos/title", "login/?next=123",
 		"a.b/posts/pfbid%2F1",
 	};
 
@@ -284,14 +301,83 @@ TEST_F(facebook_test, says_what_it_leaves_out)
 	EXPECT_NE(got.missing.find("shares"), std::string::npos);
 }
 
+TEST_F(facebook_test, reads_a_video_by_every_link)
+{
+	const std::string id = "4000000000000001";
+	const std::string reel = kSite + "reel/" + id;
+	const std::string embed = kSite + "plugins/post.php?href=https%3A%2F"
+		"%2Fwww.facebook.com%2Fphoto.php%3Ffbid%3D" + id +
+		"&show_text=true";
+	const std::string named = kSite + "example.owner/posts/" + id;
+	const struct {
+		std::string			link;
+		std::vector<std::string>	asked;
+	} kLinks[] = {
+		{ reel + "/?x=1", { reel } },
+		{ kSite + "watch/?v=" + id, { reel } },
+		{ kSite + "example.owner/videos/a-title/" + id, { reel } },
+		{ named, { named, reel } },
+		{ kSite + id, { embed, reel } },
+	};
+
+	on(reel, "reel.html");
+	on(named, "video_permalink.html");
+	on(embed, "embed_missing.html");
+	for (const auto &l : kLinks) {
+		http.requests.clear();
+
+		const error e = fetch(l.link);
+
+		ASSERT_FALSE(e) << l.link << ": " << e.message();
+		EXPECT_EQ(http.urls(), l.asked);
+		EXPECT_EQ(got.id, id);
+		EXPECT_EQ(got.url, reel);
+		EXPECT_EQ(got.text, "A \"video\" \xf0\x9f\x98\xbb");
+		EXPECT_EQ(got.created_at, 1700000000);
+		EXPECT_EQ(got.author.id, "3000000000000001");
+		EXPECT_EQ(got.author.name, "Example Owner");
+		EXPECT_EQ(got.author.username, "example.owner");
+		EXPECT_TRUE(got.complete) << got.missing;
+		ASSERT_EQ(got.media.size(), 1u);
+		EXPECT_EQ(got.media[0].type, media_type::video);
+		EXPECT_EQ(got.media[0].url, "https://video.example.fbcdn.net/"
+			  "o1/v/4000000000000001_hd.mp4?oh=signature");
+		EXPECT_EQ(got.media[0].width, 0) << "the original's";
+	}
+}
+
+TEST_F(facebook_test, tells_the_failures_of_videos_apart)
+{
+	const std::string reel = kSite + "reel/4000000000000001";
+
+	on(reel, "reel_sd.html");
+	on(reel, "reel_no_file.html");
+	on(reel, "reel_no_data.html");
+	on(reel, "missing.html");
+	EXPECT_FALSE(fetch(reel));
+	EXPECT_EQ(fetch(reel).code(), errc::ok);
+	EXPECT_TRUE(got.media.empty());
+	EXPECT_FALSE(got.complete);
+	EXPECT_EQ(fetch(reel).code(), errc::layout_changed);
+	EXPECT_EQ(fetch(reel).code(), errc::unavailable);
+}
+
 TEST_F(facebook_test, tells_missing_posts_from_hidden_ones)
 {
 	on(kPost, "missing.html");
 	EXPECT_EQ(fetch(kPost).code(), errc::unavailable);
 
 	on(kEmbed, "embed_missing.html");
+	on(kSite + "reel/1000000000000001", "missing.html");
 	EXPECT_EQ(fetch("https://fb.com/1000000000000001").code(),
 		  errc::login_required);
+
+	/* What went wrong while looking for a video is not hidden. */
+	http = fake_http();
+	on(kEmbed, "embed_missing.html");
+	http.on(kSite + "reel/1000000000000001", { 429, "", {}, {} });
+	EXPECT_EQ(fetch("https://fb.com/1000000000000001").code(),
+		  errc::rate_limited);
 
 	http.redirect(kPost + "9", kSite + "login/?next=x");
 	http.requests.clear();

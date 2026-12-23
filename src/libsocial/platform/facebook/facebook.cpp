@@ -72,9 +72,20 @@ static error resolve(const fetch_context &ctx, const std::string &id,
 	if (!read_facebook_embed(p.body, out))
 		return error(errc::login_required,
 			     "Facebook shows " + id + " only after a login, "
-			     "unless it is the ID of a public photo; a link "
+			     "unless it is the ID of a public photo or video; a link "
 			     "to the post that names its author works");
 	return error();
+}
+
+static error fetch_video(const fetch_context &ctx, const std::string &id,
+			 post *out)
+{
+	page p;
+
+	if (error e = ctx.http.get_page(make_url("reel/" + id), ctx.headers,
+					check_page, &p))
+		return e;
+	return read_facebook_video(p.body, id, out);
 }
 
 /*
@@ -100,9 +111,20 @@ error facebook_module::fetch(const fetch_context &ctx, const url &link,
 	facebook_embed embed;
 
 	parse_facebook_link(link, &embed.permalink);
+	if (embed.permalink.video)
+		return fetch_video(ctx, embed.permalink.id, out);
 	if (embed.permalink.owner.empty()) {
-		if (error e = resolve(ctx, embed.permalink.id, &embed))
-			return e;
+		const std::string id = embed.permalink.id;
+
+		if (error e = resolve(ctx, id, &embed)) {
+			/* An ID that is no photo's may be a video's. */
+			if (e.code() != errc::login_required)
+				return e;
+
+			error v = fetch_video(ctx, id, out);
+
+			return v.code() == errc::unavailable ? e : v;
+		}
 	}
 
 	const url address = make_url(embed.permalink.owner + "/posts/" +
@@ -110,12 +132,15 @@ error facebook_module::fetch(const fetch_context &ctx, const url &link,
 
 	for (int attempt = 1;; attempt++) {
 		facebook_album album;
+		std::string video;
 		post found;
 		page p;
 
 		if (error e = ctx.http.get_page(address, ctx.headers,
 						check_page, &p))
 			return e;
+		if (is_facebook_video_page(p.body, &video))
+			return fetch_video(ctx, video, out);
 		if (error e = read_facebook_page(p.body, &found, &album))
 			return e;
 		if (found.created_at != 0 || attempt == kAttempts) {

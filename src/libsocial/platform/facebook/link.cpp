@@ -72,11 +72,27 @@ bool parse_facebook_link(const url &u, facebook_link *out)
 			if (!from_query(u, "story_fbid", &l) ||
 			    !u.parameter("id", &l.owner) || !is_owner(l.owner))
 				return false;
+		} else if (first == "watch" || first == "video.php") {
+			if (!from_query(u, "v", &l) || !all_of(l.id, is_digit))
+				return false;
+			l.video = true;
 		} else if (all_of(first, is_digit)) {
 			l.id = first;
 		} else {
 			return false;
 		}
+	} else if (path.size() == 2 && (first == "reel" || first == "reels")) {
+		if (!all_of(path[1], is_digit))
+			return false;
+		l.id = path[1];
+		l.video = true;
+	} else if (path.size() >= 3 && path.size() <= 4 &&
+		   path[1] == "videos") {
+		if (!is_owner(first) || !all_of(path.back(), is_digit))
+			return false;
+		l.owner = first;
+		l.id = path.back();
+		l.video = true;
 	} else if (path.size() >= 3 && path.size() <= 4 &&
 		   (path[1] == "posts" || path[1] == "photos")) {
 		/* A title of the post or an album may come before the ID. */

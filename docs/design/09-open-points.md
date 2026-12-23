@@ -3,11 +3,8 @@
 - **X's changes** ([decision](decisions/2026-12-23-x-guest-token.md)):
   the query that the module sends belongs to one version of X's page. How
   often it has to be looked up again will show.
-- **Facebook's videos** (`facebook-video`): which addresses the pages
-  name, and whether sound and picture come in one file. Until then a
-  post with a video comes back incomplete.
-- **Videos in full size** (`video-full-quality`): Instagram has them in
-  more than 720 pixels only as separate files for picture and sound.
+- **Videos in full size** (`video-full-quality`): Facebook,
+  Instagram and Threads have them in more than 720 pixels only as separate files for picture and sound.
 - **Facebook's share links** (`facebook-share-links`): `/share/p/...`
   names no ID at all, only a code that Facebook redirects.
 - **A bare ID of a Facebook post** (`cookies-login`): `/<id>` works for

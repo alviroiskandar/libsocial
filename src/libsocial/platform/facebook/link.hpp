@@ -19,9 +19,12 @@ struct facebook_link {
 
 	/* Of the post or of a photo in it: digits, or "pfbid...". */
 	std::string	id;
+
+	/* The link says that it is a video's, and "id" is the video's. */
+	bool		video = false;
 };
 
-/* False when it is not a link to a post or a photo. */
+/* False when it is not a link to a post, a photo or a video. */
 bool parse_facebook_link(const url &u, facebook_link *out);
 
 } /* namespace libsocial */

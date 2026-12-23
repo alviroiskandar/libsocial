@@ -94,7 +94,7 @@ plain ASCII. It prints nothing when all is well.
 
 ## Facebook
 
-- [`facebook-video`](todo/facebook-video.md): Fetch videos and reels.
+- [`facebook-mixed-posts`](todo/facebook-mixed-posts.md): Fetch the videos of posts that have photos and videos.
 - [`facebook-share-links`](todo/facebook-share-links.md): Take the links of the share button and of posts in public groups.
 
 ## Instagram and Threads
