@@ -21,7 +21,7 @@ A post with a video comes back incomplete, without the video.
 
 ## Depends on
 
-- `facebook-photo-posts`
+Nothing.
 
 ## Done when
 

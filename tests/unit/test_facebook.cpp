@@ -1,0 +1,260 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+/*
+ * Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
+ *
+ * The fixtures have the structure of Facebook's pages, with made-up
+ * names, IDs and texts.
+ */
+#include <libsocial/platform/facebook/facebook.hpp>
+#include <libsocial/platform/facebook/link.hpp>
+
+#include "../support/fake_http.hpp"
+#include "../support/fixture.hpp"
+
+#include <gtest/gtest.h>
+
+using namespace libsocial;
+
+static const std::string kSite = "https://www.facebook.com/";
+static const std::string kPost = kSite + "example.owner/posts/2000000000000001";
+static const std::string kEmbed = kSite + "plugins/post.php?href="
+	"https%3A%2F%2Fwww.facebook.com%2Fphoto.php%3Ffbid%3D1000000000000001"
+	"&show_text=true";
+static const std::string kText =
+	"First line: \"quoted\" & <b>\n\nSecond \xf0\x9f\x98\xb3";
+static const std::string kPhoto =
+	"https://scontent.example.fbcdn.net/v/t39.30808-6/1000000000000001_n"
+	".jpg?stp=dst-jpg_tt6&cstp=mx800x600&_nc_cat=1&oh=signature"
+	"&oe=00000000";
+
+/* "owner|id", or "no". */
+static std::string parsed(const std::string &link)
+{
+	facebook_link l;
+	url u;
+
+	EXPECT_TRUE(url::parse(link, &u)) << link;
+	return parse_facebook_link(u, &l) ? l.owner + "|" + l.id : "no";
+}
+
+TEST(facebook_link, takes_every_form)
+{
+	const std::string named = "a.b|123", bare = "|123";
+
+	EXPECT_EQ(parsed("https://fb.com/123"), bare);
+	EXPECT_EQ(parsed(kSite + "123"), bare);
+	EXPECT_EQ(parsed(kSite + "123/"), bare);
+	EXPECT_EQ(parsed(kSite + "photo/?fbid=123&set=a.9"), bare);
+	EXPECT_EQ(parsed(kSite + "photo?fbid=123"), bare);
+	EXPECT_EQ(parsed(kSite + "photo.php?set=a.9&fbid=123"), bare);
+	EXPECT_EQ(parsed(kSite + "a.b/posts/123"), named);
+	EXPECT_EQ(parsed(kSite + "a.b/posts/some-title/123/?x=1"), named);
+	EXPECT_EQ(parsed(kSite + "a.b/posts/pfbid0Ab"), "a.b|pfbid0Ab");
+	EXPECT_EQ(parsed(kSite + "a.b/photos/123"), named);
+	EXPECT_EQ(parsed(kSite + "a.b/photos/a.9/123/"), named);
+	EXPECT_EQ(parsed(kSite + "77/posts/123"), "77|123");
+	EXPECT_EQ(parsed(kSite + "permalink.php?story_fbid=123&id=77"),
+		  "77|123");
+	EXPECT_EQ(parsed("https://m.facebook.com/story.php?story_fbid=pfbid0A"
+			 "&id=77"), "77|pfbid0A");
+	EXPECT_EQ(parsed("https://web.facebook.com/a.b/posts/123"), named);
+	EXPECT_EQ(parsed("https://mbasic.facebook.com/a.b/posts/123"), named);
+}
+
+TEST(facebook_link, refuses_what_is_no_post)
+{
+	const char *const kOthers[] = {
+		"", "a.b", "photo/", "photo/?fbid=", "photo/?fbid=1/../x",
+		"photo.php?id=1", "permalink.php?story_fbid=1",
+		"permalink.php?story_fbid=1&id=a/b", "a.b/posts/",
+		"a.b/posts/title", "a.b/posts/x/y/1", "a.b/videos/123",
+		"a%2Fb/posts/123", "groups/9/posts/123", "share/p/abc",
+		"reel/123", "watch/?v=123", "login/?next=123",
+		"a.b/posts/pfbid%2F1",
+	};
+
+	for (const char *other : kOthers)
+		EXPECT_EQ(parsed(kSite + other), "no") << other;
+	EXPECT_EQ(parsed("https://l.facebook.com/123"), "no");
+	EXPECT_EQ(parsed("https://facebook.com.evil.example/123"), "no");
+	EXPECT_EQ(parsed("https://notfb.com/123"), "no");
+}
+
+namespace {
+
+class facebook_test : public testing::Test {
+protected:
+	void SetUp(void) override
+	{
+		options.retry_delay = std::chrono::milliseconds(0);
+	}
+
+	void on(const std::string &url, const std::string &name)
+	{
+		http.on(url, { 200, fixture("facebook/" + name), {}, {} });
+	}
+
+	error fetch(const std::string &link)
+	{
+		got = post();
+		return fetch_post(all_platforms(), http, options, link, &got);
+	}
+
+	fake_http	http;
+	client_options	options;
+	post		got;
+};
+
+} /* namespace */
+
+TEST_F(facebook_test, reads_the_post_and_not_its_neighbors)
+{
+	on(kPost, "full.html");
+
+	const error e = fetch(kPost);
+
+	ASSERT_FALSE(e) << e.message();
+	EXPECT_EQ(got.platform, platform_id::facebook);
+	EXPECT_EQ(got.id, "2000000000000001");
+	EXPECT_EQ(got.url, kPost);
+	EXPECT_EQ(got.text, kText);
+	EXPECT_EQ(got.created_at, 1700000000);
+	EXPECT_EQ(got.author.id, "3000000000000001");
+	EXPECT_EQ(got.author.name, "Example Owner");
+	EXPECT_EQ(got.author.username, "example.owner");
+	EXPECT_EQ(got.author.url, kSite + "example.owner");
+	EXPECT_TRUE(got.complete) << got.missing;
+	ASSERT_EQ(got.media.size(), 1u);
+	EXPECT_EQ(got.media[0].type, media_type::photo);
+	EXPECT_EQ(got.media[0].id, "1000000000000001");
+	EXPECT_EQ(got.media[0].url, kPhoto) << "in full size";
+	EXPECT_EQ(got.media[0].width, 800);
+	EXPECT_EQ(got.media[0].height, 600);
+	EXPECT_EQ(got.media[0].description, "May be an image of a cat");
+	EXPECT_EQ(http.requests.size(), 1u);
+}
+
+TEST_F(facebook_test, resolves_a_photo_id)
+{
+	const char *const kLinks[] = {
+		"https://fb.com/1000000000000001",
+		"https://www.facebook.com/1000000000000001",
+		"https://www.facebook.com/photo/?fbid=1000000000000001&set=a.1",
+	};
+
+	on(kEmbed, "embed.html");
+	on(kPost, "full.html");
+	for (const char *link : kLinks) {
+		http.requests.clear();
+		EXPECT_FALSE(fetch(link)) << link;
+		EXPECT_EQ(got.id, "2000000000000001");
+		EXPECT_EQ(got.source_url, link);
+		EXPECT_EQ(http.urls(),
+			  (std::vector<std::string>{ kEmbed, kPost }));
+	}
+}
+
+TEST_F(facebook_test, asks_again_for_a_page_without_the_data)
+{
+	on(kPost, "preview.html");
+	on(kPost, "preview.html");
+	on(kPost, "full.html");
+	EXPECT_FALSE(fetch(kPost));
+	EXPECT_TRUE(got.complete) << got.missing;
+	EXPECT_EQ(http.requests.size(), 3u);
+}
+
+TEST_F(facebook_test, makes_do_with_the_preview)
+{
+	on(kEmbed, "embed.html");
+	on(kPost, "preview.html");
+	EXPECT_FALSE(fetch("https://fb.com/1000000000000001"));
+	EXPECT_EQ(http.requests.size(), 5u);
+	EXPECT_FALSE(got.complete);
+	EXPECT_NE(got.missing, "");
+	EXPECT_EQ(got.id, "2000000000000001");
+	EXPECT_EQ(got.text, kText);
+	EXPECT_EQ(got.author.name, "Example Owner");
+	EXPECT_EQ(got.created_at, 1700000000) << "from the page to embed";
+	ASSERT_EQ(got.media.size(), 1u);
+	EXPECT_EQ(got.media[0].url, kPhoto);
+}
+
+TEST_F(facebook_test, reads_posts_without_a_photo)
+{
+	on(kPost, "text.html");
+	EXPECT_FALSE(fetch(kPost));
+	EXPECT_EQ(got.text, "Only text");
+	EXPECT_TRUE(got.media.empty());
+	EXPECT_TRUE(got.complete) << got.missing;
+}
+
+TEST_F(facebook_test, does_not_take_the_authors_picture_for_a_photo)
+{
+	on(kPost, "text_preview.html");
+	EXPECT_FALSE(fetch(kPost));
+	EXPECT_TRUE(got.media.empty());
+	EXPECT_FALSE(got.complete);
+}
+
+TEST_F(facebook_test, says_what_it_leaves_out)
+{
+	on(kPost + "1", "album.html");
+	EXPECT_FALSE(fetch(kPost + "1"));
+	EXPECT_FALSE(got.complete);
+	EXPECT_NE(got.missing.find("photos"), std::string::npos);
+
+	on(kPost + "2", "video.html");
+	EXPECT_FALSE(fetch(kPost + "2"));
+	EXPECT_FALSE(got.complete);
+	EXPECT_NE(got.missing.find("Video"), std::string::npos);
+	EXPECT_EQ(got.text, "A video");
+
+	on(kPost + "3", "shared.html");
+	EXPECT_FALSE(fetch(kPost + "3"));
+	EXPECT_FALSE(got.complete);
+	EXPECT_NE(got.missing.find("shares"), std::string::npos);
+}
+
+TEST_F(facebook_test, tells_missing_posts_from_hidden_ones)
+{
+	on(kPost, "missing.html");
+	EXPECT_EQ(fetch(kPost).code(), errc::unavailable);
+
+	on(kEmbed, "embed_missing.html");
+	EXPECT_EQ(fetch("https://fb.com/1000000000000001").code(),
+		  errc::login_required);
+
+	http.redirect(kPost + "9", kSite + "login/?next=x");
+	http.requests.clear();
+	EXPECT_EQ(fetch(kPost + "9").code(), errc::login_required);
+	EXPECT_EQ(http.requests.size(), 1u) << "asked for the login page";
+}
+
+TEST_F(facebook_test, survives_pages_cut_off)
+{
+	const std::string whole = fixture("facebook/full.html");
+
+	for (std::size_t n = 0; n < whole.size(); n += 97) {
+		fake_http cut;
+
+		cut.on(kPost, { 200, whole.substr(0, n), {}, {} });
+		post p;
+		const error e = fetch_post(all_platforms(), cut, options,
+					   kPost, &p);
+
+		/* All of the post, or it says so. */
+		EXPECT_TRUE(e || !p.complete || p.text == kText) << n;
+	}
+}
+
+TEST(facebook, media_come_from_its_servers_only)
+{
+	facebook_module m;
+	url u;
+
+	ASSERT_TRUE(url::parse(kPhoto, &u));
+	EXPECT_FALSE(m.check_media(u));
+	ASSERT_TRUE(url::parse("https://fbcdn.net.evil.example/x", &u));
+	EXPECT_EQ(m.check_media(u).code(), errc::refused_host);
+}

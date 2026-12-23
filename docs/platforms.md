@@ -12,8 +12,9 @@ in the same series as the module.
 
 ## Files
 
-None yet. The items `facebook-photo-posts` and `instagram-photo-posts`
-in [TODO.md](TODO.md) add the first two.
+- [Facebook](platforms/facebook.md): text and photo posts.
+
+Instagram is next (`instagram-photo-posts` in [TODO.md](TODO.md)).
 
 ## Template
 

@@ -31,6 +31,7 @@ namespace libsocial {
 /* The C API has the same numbers, which never change. */
 enum class platform_id {
 	unknown = 0,
+	facebook = 1,
 };
 
 /* In lower case, as file names begin with it: "facebook". */

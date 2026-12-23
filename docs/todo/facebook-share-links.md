@@ -17,7 +17,7 @@ people paste most. They fail with `unsupported_url`.
 
 ## Depends on
 
-- `facebook-photo-posts`
+Nothing.
 
 ## Done when
 

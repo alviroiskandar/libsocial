@@ -2,6 +2,7 @@
 /*
  * Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
  */
+#include <libsocial/platform/facebook/facebook.hpp>
 #include <libsocial/platform/platform.hpp>
 
 namespace libsocial {
@@ -14,7 +15,8 @@ platform_module::~platform_module(void) = default;
  */
 const platform_table &all_platforms(void)
 {
-	static const platform_table table = {};
+	static const facebook_module facebook;
+	static const platform_table table = { &facebook };
 
 	return table;
 }

@@ -13,6 +13,8 @@ function(libsocial_add_test name)
 	target_link_libraries(${name} PRIVATE
 		libsocial_objects libsocial_simdjson libsocial_flags
 		GTest::gtest_main)
+	target_compile_definitions(${name} PRIVATE
+		LIBSOCIAL_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures")
 	add_test(NAME ${name} COMMAND ${name})
 	set_tests_properties(${name} PROPERTIES
 		LABELS ${ARG_LABEL} TIMEOUT 60)
@@ -27,3 +29,4 @@ libsocial_add_test(test_file_type LABEL unit SOURCES unit/test_file_type.cpp)
 libsocial_add_test(test_fetcher LABEL unit SOURCES unit/test_fetcher.cpp)
 libsocial_add_test(test_curl_client LABEL network SOURCES network/test_curl_client.cpp)
 libsocial_add_test(test_client LABEL unit SOURCES unit/test_client.cpp)
+libsocial_add_test(test_facebook LABEL unit SOURCES unit/test_facebook.cpp)

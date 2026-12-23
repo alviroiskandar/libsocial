@@ -21,7 +21,7 @@ recognizes.
 
 ## Depends on
 
-- `facebook-photo-posts`
+Nothing.
 
 ## Done when
 
