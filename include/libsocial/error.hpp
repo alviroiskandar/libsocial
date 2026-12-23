@@ -27,7 +27,7 @@ enum class errc {
 	unsupported_url = 3,	/* not a link to a post known here */
 
 	/* What the platform says. */
-	login_required = 4,	/* it shows the post only after a login */
+	login_required = 4,	/* it asks for a login, perhaps for a while */
 	unavailable = 5,	/* no such post, or not for everyone */
 	layout_changed = 6,	/* libsocial does not understand the page */
 	rate_limited = 7,	/* it asks to slow down */

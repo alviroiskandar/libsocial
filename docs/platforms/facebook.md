@@ -170,7 +170,10 @@ is there.
 
 ## Rate limits
 
-Not known. Some 80 requests in an hour were answered.
+Not known. Some hundred requests for posts in an hour were answered. Of
+20 pages of profiles, asked for within a minute, 12 were redirected to the
+login page, while posts went on to be shown; whether that was a limit or
+is how those pages always answer has not been found out.
 
 ## Not supported
 

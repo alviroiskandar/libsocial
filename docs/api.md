@@ -70,7 +70,7 @@ something did. `code()` is for the program, `message()` for people:
 ```cpp
 switch (e.code()) {
 case libsocial::errc::unavailable:	/* deleted or not public */
-case libsocial::errc::login_required:	/* only for logged in people */
+case libsocial::errc::login_required:	/* not public, or refused for now */
 	break;
 case libsocial::errc::rate_limited:	/* wait before the next one */
 case libsocial::errc::timed_out:	/* may work the next time */

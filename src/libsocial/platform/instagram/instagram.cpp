@@ -52,8 +52,7 @@ static error check_page(const url &u)
 		return error(errc::refused_host,
 			     u.host() + " is not Instagram's");
 	if (path.size() >= 2 && path[0] == "accounts" && path[1] == "login")
-		return error(errc::login_required,
-			     "Instagram shows this only after a login");
+		return login_wanted("Instagram");
 	return error();
 }
 

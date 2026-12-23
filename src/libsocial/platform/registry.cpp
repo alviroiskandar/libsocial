@@ -73,6 +73,13 @@ std::vector<http_header> platform_module::headers(void) const
 	return browser_headers();
 }
 
+error login_wanted(const std::string &platform)
+{
+	return error(errc::login_required, platform + " asks for a login. The "
+		     "post may not be public, or " + platform + " refuses this "
+		     "address for a while because of too many requests");
+}
+
 void add_missing(post *p, const std::string &what)
 {
 	p->complete = false;

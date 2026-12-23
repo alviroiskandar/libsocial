@@ -63,6 +63,12 @@ public:
 	virtual std::vector<http_header> headers(void) const;
 };
 
+/*
+ * For a page that asks for a login. That is no proof that the post is not
+ * public: an address that has asked for much may get such pages too.
+ */
+error login_wanted(const std::string &platform);
+
 /* Marks a post incomplete and adds what it lacks to post::missing. */
 void add_missing(post *p, const std::string &what);
 

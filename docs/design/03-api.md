@@ -64,7 +64,7 @@ people. The codes tell apart what a program can do about them:
 | `invalid_argument` | a call that makes no sense, such as saving an empty post |
 | `invalid_url` | the link is not an `http` or `https` URL |
 | `unsupported_url` | no platform takes it, or it is not a post's |
-| `login_required` | the platform shows it only after a login |
+| `login_required` | the platform asks for a login: always, or for a while |
 | `unavailable` | the platform says there is no such post, or not for everyone |
 | `layout_changed` | the page came, but not as libsocial knows it |
 | `rate_limited` | the platform asks to slow down |
@@ -78,6 +78,11 @@ people. The codes tell apart what a program can do about them:
 | `io_failed` | the file system refused |
 | `out_of_memory` | only from the C API |
 | `internal` | a bug in libsocial |
+
+`login_required` is no proof that a post is not public. A platform may
+send an address that has asked for much to its login page, and that looks
+the same. A program should not note a post as private because of one such
+answer; if public posts fail with it too, it is the address.
 
 `layout_changed` is the one that means libsocial needs an update. It is
 kept apart from `unavailable` so that a program does not report a post

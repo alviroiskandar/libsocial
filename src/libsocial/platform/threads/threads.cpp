@@ -94,8 +94,7 @@ static error check_page(const url &u)
 	if (parse_link(u, &l))
 		return error();
 	if (!path.empty() && path[0] == "login")
-		return error(errc::login_required,
-			     "Threads shows this only after a login");
+		return login_wanted("Threads");
 	return no_post();
 }
 

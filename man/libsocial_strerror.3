@@ -26,7 +26,9 @@ The link is not an http or https URL.
 The link does not lead to a post of a supported platform.
 .TP
 .B LIBSOCIAL_ERR_LOGIN_REQUIRED
-The platform shows the post only after a login.
+The platform asks for a login.
+The post may not be public, or the platform may refuse the address for a
+while because of too many requests.
 .TP
 .B LIBSOCIAL_ERR_UNAVAILABLE
 The post does not exist, or is not public.

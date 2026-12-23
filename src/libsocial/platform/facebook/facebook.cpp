@@ -32,8 +32,7 @@ static error check_page(const url &u)
 			     u.host() + " is not Facebook's");
 	if (!path.empty() && (path[0] == "login" || path[0] == "login.php" ||
 			      path[0] == "checkpoint"))
-		return error(errc::login_required,
-			     "Facebook shows this only after a login");
+		return login_wanted("Facebook");
 	return error();
 }
 
