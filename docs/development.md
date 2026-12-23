@@ -65,3 +65,34 @@ themselves. To run some of them:
 ctest --test-dir build --label-regex unit
 ctest --test-dir build --tests-regex version --verbose
 ```
+
+## Live tests
+
+`make test-live` fetches real posts. Only it notices when a platform has
+changed, so run it before a release and when somebody reports
+`layout_changed`. It sends some requests per link, a second apart.
+
+The posts are described in a JSON file of your own, which should not go
+into the repository, since a post is somebody's:
+
+```json
+[
+  {
+    "links": ["https://www.instagram.com/p/<code>/", "..."],
+    "id": "<code>",
+    "text": "<the whole text>",
+    "media": [
+      { "mime_type": "image/jpeg", "width": 3000, "height": 4000 },
+      { "mime_type": "video/mp4" }
+    ]
+  }
+]
+```
+
+    make test-live LIBSOCIAL_LIVE_POSTS=~/posts.json
+
+All links of a post have to give the same post, complete, and the same
+files. The size of a photo is read from the downloaded file. Good choices
+are a post of each platform and kind that will stay, such as your own,
+with every form of link. `"complete": false` is for posts that are
+expected to lack something.

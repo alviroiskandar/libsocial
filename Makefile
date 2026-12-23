@@ -24,6 +24,7 @@ help:
 	@echo "Targets:"
 	@echo "  build          build the library and its tests in $(BUILD)/ (CMAKE_ARGS=...)"
 	@echo "  test           build, and run the tests that need no internet"
+	@echo "  test-live      fetch the posts described in the file LIBSOCIAL_LIVE_POSTS"
 	@echo "  ci             every check; make -j ci runs them side by side"
 	@echo "  ci-gcc, ci-clang  build with that compiler, warnings as errors, and test"
 	@echo "  ci-sanitize    the same with AddressSanitizer and UndefinedBehaviorSanitizer"
@@ -44,6 +45,14 @@ build:
 test: build
 	@ctest --test-dir $(BUILD) --parallel $(JOBS) --output-on-failure \
 		--label-exclude live
+
+# Talks to the platforms (docs/development.md, Live tests).
+.PHONY: test-live
+test-live: build
+	@test -n "$(LIBSOCIAL_LIVE_POSTS)" || \
+		{ echo "set LIBSOCIAL_LIVE_POSTS to a file" >&2; exit 1; }
+	@LIBSOCIAL_LIVE_POSTS="$(abspath $(LIBSOCIAL_LIVE_POSTS))" \
+		ctest --test-dir $(BUILD) --label-regex live --verbose
 
 .PHONY: ci
 ci: check-todo check-design check-commits ci-gcc ci-clang ci-sanitize \

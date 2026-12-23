@@ -34,3 +34,7 @@ libsocial_add_test(test_save LABEL unit SOURCES unit/test_save.cpp)
 libsocial_add_test(test_instagram LABEL unit SOURCES unit/test_instagram.cpp)
 libsocial_add_test(test_threads LABEL unit SOURCES unit/test_threads.cpp)
 libsocial_add_test(test_capi LABEL unit SOURCES unit/test_capi.cpp unit/test_capi.c)
+
+# Skipped without LIBSOCIAL_LIVE_POSTS (docs/development.md, Live tests).
+libsocial_add_test(test_live LABEL live SOURCES live/test_live.cpp)
+set_tests_properties(test_live PROPERTIES TIMEOUT 600)
