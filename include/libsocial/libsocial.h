@@ -89,6 +89,13 @@ LIBSOCIAL_API int libsocial_client_set_largest_video(
 LIBSOCIAL_API const char *libsocial_client_error(
 	const struct libsocial_client *client);
 
+/*
+ * How many seconds the platform asked to wait when that call failed, or 0
+ * when it did not say.
+ */
+LIBSOCIAL_API int64_t libsocial_client_retry_after(
+	const struct libsocial_client *client);
+
 struct libsocial_post;
 
 /* On success *post is to be freed with libsocial_post_free(). */

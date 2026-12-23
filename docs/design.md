@@ -68,6 +68,7 @@ changes when the platform does, and is in
 | 4 | Redirects | [design/04-http.md](design/04-http.md) |
 | 4 | Hosts | [design/04-http.md](design/04-http.md) |
 | 4 | Limits | [design/04-http.md](design/04-http.md) |
+| 4 | When a platform has had enough | [design/04-http.md](design/04-http.md) |
 | 4 | Request headers | [design/04-http.md](design/04-http.md) |
 | 4 | The libcurl backend | [design/04-http.md](design/04-http.md) |
 | 5 | Platforms | [design/05-platforms.md](design/05-platforms.md) |

@@ -39,9 +39,15 @@ using url_check = std::function<error(const url &)>;
  */
 struct page {
 	url		address;	/* after redirects */
-	int		status = 0;
+	http_response	answer;
 	std::string	body;
 };
+
+/*
+ * The seconds from now to a time that a server names, which is not beyond
+ * reason: 0 when it is past or more than a week away.
+ */
+std::chrono::seconds time_until(std::int64_t unix_time);
 
 class fetcher {
 public:

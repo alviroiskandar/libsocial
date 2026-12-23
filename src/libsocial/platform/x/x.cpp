@@ -345,6 +345,18 @@ static error get_token(const fetch_context &ctx,
 	return error();
 }
 
+/* X says when its limit ends in a header of its own. */
+static error with_reset(const error &e, const page &p)
+{
+	const std::string *reset = p.answer.header("x-rate-limit-reset");
+
+	if (e.code() != errc::rate_limited || e.retry_after().count() != 0 ||
+	    !reset || reset->empty() || reset->size() > 12 ||
+	    reset->find_first_not_of("0123456789") != std::string::npos)
+		return e;
+	return error(e.code(), e.message(), time_until(std::stoll(*reset)));
+}
+
 /*
  * The two answers after which X's own page asks for a new token. Every
  * other refusal is one, and is taken as such.
@@ -354,13 +366,13 @@ static bool is_token_expired(const page &p)
 	json_document doc;
 	json_object o;
 
-	if ((p.status != 401 && p.status != 403) || !doc.parse(p.body))
+	if ((p.answer.status != 401 && p.answer.status != 403) || !doc.parse(p.body))
 		return false;
 	return doc.find([&](const json_object &c) {
 		std::int64_t code = 0;
 
 		return json_get(c, "/code", &code) &&
-		       code == (p.status == 401 ? 32 : 239);
+		       code == (p.answer.status == 401 ? 32 : 239);
 	}, &o);
 }
 
@@ -408,11 +420,12 @@ error x_module::fetch(const fetch_context &ctx, const url &link,
 				continue;
 		}
 		/* The query has gone, or wants other switches. */
-		if (p.status == 400 || p.status == 404 || p.status == 422)
+		if (p.answer.status == 400 || p.answer.status == 404 ||
+		    p.answer.status == 422)
 			return error(errc::layout_changed, "X does not know "
 				     "libsocial's query any more: " +
 				     e.message());
-		return e;
+		return with_reset(e, p);
 	}
 }
 

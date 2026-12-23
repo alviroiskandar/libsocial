@@ -12,6 +12,8 @@
 
 #include <gtest/gtest.h>
 
+#include <ctime>
+
 using namespace libsocial;
 
 static const std::string kId = "1000000000000000001";
@@ -238,6 +240,19 @@ TEST_F(x_test, gets_a_new_token_once)
 	http.on("query", { 403, expired, {}, {} });
 	EXPECT_EQ(fetch().code(), errc::http_status);
 	EXPECT_EQ(http.requests.size(), 4u);
+}
+
+TEST_F(x_test, says_when_the_limit_ends)
+{
+	const std::string reset = std::to_string(std::time(nullptr) + 300);
+
+	http.on("query", { 429, "", {{"x-rate-limit-reset", reset}}, {} });
+
+	const error e = fetch();
+
+	EXPECT_EQ(e.code(), errc::rate_limited);
+	EXPECT_GT(e.retry_after().count(), 290);
+	EXPECT_LE(e.retry_after().count(), 300);
 }
 
 TEST_F(x_test, takes_a_refusal_as_one)

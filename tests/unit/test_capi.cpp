@@ -57,6 +57,21 @@ struct throwing_http : libsocial::http_client {
 
 } /* namespace */
 
+TEST(capi, tells_how_long_to_wait)
+{
+	auto http = std::make_shared<fake_http>();
+	libsocial_client client;
+	libsocial_post *post = nullptr;
+
+	client.options.http = http;
+	http->on("https://www.instagram.com/p/a/",
+		 { 429, "", {{"Retry-After", "60"}}, {} });
+	EXPECT_EQ(libsocial_client_retry_after(&client), 0);
+	EXPECT_EQ(libsocial_fetch(&client, "https://www.instagram.com/p/a/",
+				  &post), LIBSOCIAL_ERR_RATE_LIMITED);
+	EXPECT_EQ(libsocial_client_retry_after(&client), 60);
+}
+
 TEST(capi, lets_no_exception_out)
 {
 	auto http = std::make_shared<throwing_http>();

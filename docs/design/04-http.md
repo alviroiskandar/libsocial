@@ -61,6 +61,13 @@ takes as long as it takes, but a transfer that stands still ends. A
 server that announces a body over the limit is refused before the body
 is read, and one that does not is cut off when it passes the limit.
 
+### When a platform has had enough
+
+The status 429 is `rate_limited`. If the answer says how long to wait, in
+`Retry-After` or a header of the platform's own, the error has it as
+`retry_after()`. The library does not wait and try again by itself: only
+the program knows what else it is asking the platform.
+
 ### Request headers
 
 Platforms decide by the request headers what they serve. A module

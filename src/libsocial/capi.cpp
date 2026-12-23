@@ -142,6 +142,11 @@ const char *libsocial_client_error(const struct libsocial_client *client)
 		e.message().c_str();
 }
 
+int64_t libsocial_client_retry_after(const struct libsocial_client *client)
+{
+	return client->failure.retry_after().count();
+}
+
 static client &get(libsocial_client *c)
 {
 	if (!c->client)

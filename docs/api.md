@@ -82,6 +82,10 @@ default:
 }
 ```
 
+`retry_after()` says how many seconds the platform asked to wait, or 0 if
+it did not say. Wait that long before the next request to that platform,
+for all posts and all clients of the program.
+
 design.md section 3, Errors, lists all codes.
 
 ### Options

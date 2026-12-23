@@ -9,6 +9,7 @@
 
 #include <libsocial/export.h>
 
+#include <chrono>
 #include <string>
 #include <utility>
 
@@ -59,8 +60,10 @@ public:
 	error(void) = default;
 
 	/* The message is for people; it says what happened to what. */
-	error(errc c, std::string message):
-		code_(c), message_(std::move(message))
+	error(errc c, std::string message,
+	      std::chrono::seconds retry_after = std::chrono::seconds(0)):
+		code_(c), message_(std::move(message)),
+		retry_after_(retry_after)
 	{
 	}
 
@@ -73,9 +76,19 @@ public:
 	errc code(void) const noexcept { return code_; }
 	const std::string &message(void) const noexcept { return message_; }
 
+	/*
+	 * How long the platform asks to wait before the next request to it;
+	 * 0 when it does not say. Mostly with errc::rate_limited.
+	 */
+	std::chrono::seconds retry_after(void) const noexcept
+	{
+		return retry_after_;
+	}
+
 private:
-	errc		code_ = errc::ok;
-	std::string	message_;
+	errc			code_ = errc::ok;
+	std::string		message_;
+	std::chrono::seconds	retry_after_{0};
 };
 
 } /* namespace libsocial */

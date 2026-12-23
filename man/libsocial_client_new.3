@@ -2,7 +2,7 @@
 .\" Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
 .TH LIBSOCIAL_CLIENT_NEW 3 2026-12-23 "libsocial 0.1.0" "Library Functions Manual"
 .SH NAME
-libsocial_client_new, libsocial_client_free, libsocial_client_set_user_agent, libsocial_client_set_max_media_size, libsocial_client_set_largest_video, libsocial_client_error \- make and set up a client
+libsocial_client_new, libsocial_client_free, libsocial_client_set_user_agent, libsocial_client_set_max_media_size, libsocial_client_set_largest_video, libsocial_client_error, libsocial_client_retry_after \- make and set up a client
 .SH SYNOPSIS
 .nf
 .B #include <libsocial/libsocial.h>
@@ -21,6 +21,8 @@ libsocial_client_new, libsocial_client_free, libsocial_client_set_user_agent, li
 .BI "                                       int " largest ");"
 .PP
 .BI "const char *libsocial_client_error(const struct libsocial_client *" client ");"
+.PP
+.BI "int64_t libsocial_client_retry_after(const struct libsocial_client *" client ");"
 .fi
 .SH DESCRIPTION
 .BR libsocial_client_new ()
@@ -67,6 +69,10 @@ joins.
 .PP
 .BR libsocial_client_error ()
 returns the message of the client's last call that failed.
+.PP
+.BR libsocial_client_retry_after ()
+returns how many seconds the platform asked to wait when that call failed.
+A program should not ask that platform again before.
 .SH RETURN VALUE
 .BR libsocial_client_new (),
 .BR libsocial_client_set_user_agent (),
@@ -79,6 +85,9 @@ return 0 on success, or an error of
 .BR libsocial_client_error ()
 returns a string that is valid until the next call with the client; it is
 empty when no call has failed.
+.PP
+.BR libsocial_client_retry_after ()
+returns 0 when the platform did not say, or no call has failed.
 .SH SEE ALSO
 .BR libsocial (3),
 .BR libsocial_fetch (3),

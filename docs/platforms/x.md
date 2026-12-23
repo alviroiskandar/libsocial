@@ -70,7 +70,7 @@ One of a private account has the type `TweetUnavailable` with the reason
 
 X says in its headers that a token may ask for 500 posts in 15 minutes.
 The page keeps a token for 9000 seconds. The status 429 becomes
-`rate_limited`.
+`rate_limited`, and the time in `x-rate-limit-reset` its `retry_after()`.
 
 ## Not supported
 

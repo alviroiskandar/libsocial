@@ -3,6 +3,9 @@
  * Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
  */
 #include <libsocial/http/fetcher.hpp>
+#include <libsocial/util/time.hpp>
+
+#include <ctime>
 
 namespace libsocial {
 
@@ -177,6 +180,34 @@ error fetcher::follow(url u, http_request req, const url_check &check,
 		     " is one redirect too many");
 }
 
+static const std::int64_t kLongestWait = 7 * 24 * 3600;
+
+std::chrono::seconds time_until(std::int64_t unix_time)
+{
+	const std::int64_t now = std::time(nullptr);
+
+	if (unix_time <= now || unix_time - now > kLongestWait)
+		return std::chrono::seconds(0);
+	return std::chrono::seconds(unix_time - now);
+}
+
+/* "Retry-After" is a number of seconds or a date. */
+static std::chrono::seconds retry_after(const http_response &res)
+{
+	const std::string *v = res.header("Retry-After");
+	std::int64_t t = 0;
+
+	if (!v)
+		return std::chrono::seconds(0);
+	if (parse_http_date(*v, &t))
+		return time_until(t);
+	if (v->empty() || v->size() > 9 ||
+	    v->find_first_not_of("0123456789") != std::string::npos)
+		return std::chrono::seconds(0);
+	t = std::stol(*v);
+	return std::chrono::seconds(t > kLongestWait ? 0 : t);
+}
+
 static error check_status(const http_response &res, const url &u)
 {
 	if (res.status >= 200 && res.status <= 299)
@@ -186,7 +217,7 @@ static error check_status(const http_response &res, const url &u)
 		std::to_string(res.status);
 
 	return error(res.status == 429 ? errc::rate_limited :
-		     errc::http_status, what);
+		     errc::http_status, what, retry_after(res));
 }
 
 error fetcher::request_page(const url &u, http_request req,
@@ -203,7 +234,7 @@ error fetcher::request_page(const url &u, http_request req,
 	if (error e = follow(u, std::move(req), check, limits_.max_page_size,
 			     true, sink, &res, &out->address))
 		return e;
-	out->status = res.status;
+	out->answer = res;
 	if (res.status == 404 || res.status == 410)
 		return error(errc::unavailable, shown(out->address) +
 			     " does not exist");

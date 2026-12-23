@@ -8,6 +8,8 @@
 
 #include <gtest/gtest.h>
 
+#include <ctime>
+
 using namespace libsocial;
 
 class fetcher_test : public testing::Test {
@@ -164,7 +166,7 @@ TEST_F(fetcher_test, posts_and_follows_no_redirect_then)
 	http.redirect(at, "/other");
 	EXPECT_EQ(f.post_page(u, headers, "body", check, &got).code(),
 		  errc::http_status);
-	EXPECT_EQ(got.status, 302);
+	EXPECT_EQ(got.answer.status, 302);
 	EXPECT_EQ(got.body, "");
 	ASSERT_EQ(http.requests.size(), 1u);
 	EXPECT_EQ(http.requests[0].method, http_method::post);
@@ -175,8 +177,42 @@ TEST_F(fetcher_test, tells_what_a_failed_page_says)
 {
 	http.on("https://good.example/", { 403, "the reason", {}, {} });
 	EXPECT_EQ(get("https://good.example/").code(), errc::http_status);
-	EXPECT_EQ(got.status, 403);
+	EXPECT_EQ(got.answer.status, 403);
 	EXPECT_EQ(got.body, "the reason");
+}
+
+TEST_F(fetcher_test, tells_how_long_to_wait)
+{
+	const std::int64_t now = std::time(nullptr);
+	const struct {
+		std::string	value;
+		long		least, most;
+	} kValues[] = {
+		{ "120", 120, 120 }, { "0", 0, 0 }, { "", 0, 0 },
+		{ "-5", 0, 0 }, { "soon", 0, 0 }, { "99999999999", 0, 0 },
+		{ "604801", 0, 0 }, { "Tue, 09 Jun 2026 12:30:56 GMT", 0, 0 },
+	};
+	int n = 0;
+
+	for (const auto &v : kValues) {
+		const std::string at = "https://good.example/" +
+			std::to_string(n++);
+
+		http.on(at, { 429, "", {{"Retry-After", v.value}}, {} });
+
+		const error e = get(at);
+
+		EXPECT_EQ(e.code(), errc::rate_limited);
+		EXPECT_GE(e.retry_after().count(), v.least) << v.value;
+		EXPECT_LE(e.retry_after().count(), v.most) << v.value;
+	}
+	http.on("https://good.example/503",
+		{ 503, "", {{"retry-after", "7"}}, {} });
+	EXPECT_EQ(get("https://good.example/503").retry_after().count(), 7);
+	EXPECT_EQ(time_until(now - 1).count(), 0);
+	EXPECT_GT(time_until(now + 100).count(), 90);
+	EXPECT_LE(time_until(now + 100).count(), 100);
+	EXPECT_EQ(time_until(now + 30 * 24 * 3600).count(), 0);
 }
 
 TEST_F(fetcher_test, passes_on_what_failed)
