@@ -17,4 +17,4 @@ text is written from them, and its commit deletes them.
 
 ## Releases
 
-None yet.
+- [v0.1.0 (2026-12-24)](changelog/v0.1.0.md)

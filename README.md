@@ -6,7 +6,8 @@ the time and the media, and saves them to a directory.
 
 ## State
 
-Before its first release. From C and C++, the library fetches and saves
+libsocial is young: until 1.0, its APIs may change between minor
+versions. From C and C++, it fetches and saves
 
 - Facebook: public posts with a text, photos and videos, also in groups;
 - Instagram: public posts with photos and videos;
@@ -20,19 +21,24 @@ what is left to build is in [docs/TODO.md](docs/TODO.md).
 
 Facebook's `robots.txt` prohibits collecting data through automated
 means without Meta's written permission, and that of X disallows all
-pages to programs. libsocial cannot give you a permission. Make sure that you
-may download a post before you do, and expect that a platform may block
-an address or an account that it takes for a program.
+pages to programs. libsocial cannot give you a permission. Make sure
+that you may download a post before you do, and expect that a platform
+may block an address that it takes for a program.
 
 libsocial fetches single posts that anybody can see without a login. It
 does not log in, and does not crawl.
 
 ## Quick start
 
-With a C++17 compiler, CMake 3.22, libcurl and GoogleTest installed:
+With a C++17 compiler, CMake 3.22 and libcurl installed:
 
-    make test
-    cmake --install build --prefix /usr/local
+    cmake -S . -B build -DLIBSOCIAL_BUILD_TESTS=OFF
+    cmake --build build --parallel
+    sudo cmake --install build
+    sudo ldconfig
+
+`make test` builds the tests as well, which take GoogleTest, and runs
+them.
 
 A program then finds it with `pkg-config --cflags --libs libsocial`, or
 in CMake:

@@ -1,8 +1,7 @@
 # libsocial design
 
-Status: 2026-12-23, being built. What is not implemented yet is tracked
-in [TODO.md](TODO.md); this document records what we are building and
-why. When an implementation changes a decision made
+This document records what libsocial is made of and why. What is still
+to be done is tracked in [TODO.md](TODO.md). When an implementation changes a decision made
 here, update its files in the same series.
 
 ## How the design is kept
