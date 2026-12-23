@@ -1,0 +1,75 @@
+.\" SPDX-License-Identifier: LGPL-2.1-or-later
+.\" Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
+.TH LIBSOCIAL_FETCH 3 2026-12-23 "libsocial 0.1.0" "Library Functions Manual"
+.SH NAME
+libsocial_fetch, libsocial_post_free, libsocial_platform_of, libsocial_platform_name \- fetch the post that a link leads to
+.SH SYNOPSIS
+.nf
+.B #include <libsocial/libsocial.h>
+.PP
+.BI "int libsocial_fetch(struct libsocial_client *" client ", const char *" link ","
+.BI "                    struct libsocial_post **" post ");"
+.PP
+.BI "void libsocial_post_free(struct libsocial_post *" post ");"
+.PP
+.BI "int libsocial_platform_of(const char *" link ");"
+.PP
+.BI "const char *libsocial_platform_name(int " platform ");"
+.fi
+.SH DESCRIPTION
+.BR libsocial_fetch ()
+fetches the public post that
+.I link
+leads to, and stores it in
+.IR *post .
+It waits until the post is there or cannot be had.
+Any form of link that names the post works.
+The photos and videos are not downloaded, but named by their addresses;
+.BR libsocial_save (3)
+downloads them.
+.PP
+A platform may not serve all of a post, or the post may have something that
+libsocial does not know.
+.BR libsocial_post_is_complete (3)
+tells.
+.PP
+.BR libsocial_post_free ()
+frees a post, and does nothing when
+.I post
+is NULL.
+.PP
+.BR libsocial_platform_of ()
+tells which platform's post a link leads to, without a request:
+.BR LIBSOCIAL_PLATFORM_FACEBOOK ,
+.BR LIBSOCIAL_PLATFORM_INSTAGRAM ,
+.BR LIBSOCIAL_PLATFORM_THREADS ,
+or
+.B LIBSOCIAL_PLATFORM_UNKNOWN
+when
+.BR libsocial_fetch ()
+does not take the link.
+.PP
+.BR libsocial_platform_name ()
+returns the name of a platform in lower case.
+.SH RETURN VALUE
+.BR libsocial_fetch ()
+returns 0 on success.
+Otherwise it returns an error of
+.BR libsocial_strerror (3),
+sets
+.I *post
+to NULL if
+.I link
+and
+.I post
+are not NULL, and
+.BR libsocial_client_error (3)
+has the message.
+.PP
+.BR libsocial_platform_name ()
+returns "unknown" for a number that is no platform's.
+.SH SEE ALSO
+.BR libsocial (3),
+.BR libsocial_client_new (3),
+.BR libsocial_post (3),
+.BR libsocial_save (3)

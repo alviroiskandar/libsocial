@@ -1,0 +1,70 @@
+.\" SPDX-License-Identifier: LGPL-2.1-or-later
+.\" Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
+.TH LIBSOCIAL_CLIENT_NEW 3 2026-12-23 "libsocial 0.1.0" "Library Functions Manual"
+.SH NAME
+libsocial_client_new, libsocial_client_free, libsocial_client_set_user_agent, libsocial_client_set_max_media_size, libsocial_client_error \- make and set up a client
+.SH SYNOPSIS
+.nf
+.B #include <libsocial/libsocial.h>
+.PP
+.BI "int libsocial_client_new(struct libsocial_client **" client ");"
+.PP
+.BI "void libsocial_client_free(struct libsocial_client *" client ");"
+.PP
+.BI "int libsocial_client_set_user_agent(struct libsocial_client *" client ","
+.BI "                                    const char *" user_agent ");"
+.PP
+.BI "int libsocial_client_set_max_media_size(struct libsocial_client *" client ","
+.BI "                                        uint64_t " size ");"
+.PP
+.BI "const char *libsocial_client_error(const struct libsocial_client *" client ");"
+.fi
+.SH DESCRIPTION
+.BR libsocial_client_new ()
+makes a client and stores it in
+.IR *client .
+It keeps its connections open for the next call, so a program should use one
+client for many posts.
+.PP
+.BR libsocial_client_free ()
+closes the connections and frees the client.
+It does nothing when
+.I client
+is NULL.
+Posts that were fetched with it stay valid.
+.PP
+.BR libsocial_client_set_user_agent ()
+makes the client send
+.I user_agent
+as its
+.B User\-Agent
+header.
+By default, requests carry the headers of a browser.
+With a name of its own a program is honest about what it is, but the
+platforms serve less: Facebook posts are incomplete then, and Instagram and
+Threads posts fail with
+.BR LIBSOCIAL_ERR_LAYOUT_CHANGED .
+NULL brings the default back.
+.PP
+.BR libsocial_client_set_max_media_size ()
+sets how many bytes a single photo or video may have.
+The default is 1 GiB.
+.PP
+.BR libsocial_client_error ()
+returns the message of the client's last call that failed.
+.SH RETURN VALUE
+.BR libsocial_client_new (),
+.BR libsocial_client_set_user_agent ()
+and
+.BR libsocial_client_set_max_media_size ()
+return 0 on success, or an error of
+.BR libsocial_strerror (3).
+.PP
+.BR libsocial_client_error ()
+returns a string that is valid until the next call with the client; it is
+empty when no call has failed.
+.SH SEE ALSO
+.BR libsocial (3),
+.BR libsocial_fetch (3),
+.BR libsocial_save (3),
+.BR libsocial_strerror (3)

@@ -39,6 +39,7 @@ else()
 endif()
 
 option(LIBSOCIAL_BUILD_TESTS "Build the tests" ${libsocial_top_level})
+option(LIBSOCIAL_BUILD_EXAMPLES "Build the examples" ${libsocial_top_level})
 option(LIBSOCIAL_WERROR "Treat warnings as errors" OFF)
 option(LIBSOCIAL_ASAN "Build with AddressSanitizer" OFF)
 option(LIBSOCIAL_UBSAN "Build with UndefinedBehaviorSanitizer" OFF)
@@ -55,6 +56,7 @@ configure_file(include/libsocial/version.h.in
 # The library is made of these objects, and so are the tests: what is not
 # exported is out of their reach in the shared library.
 add_library(libsocial_objects OBJECT
+	src/libsocial/capi.cpp
 	src/libsocial/client.cpp
 	src/libsocial/error.cpp
 	src/libsocial/http/curl_client.cpp
@@ -108,4 +110,8 @@ include(LibsocialInstall)
 if (LIBSOCIAL_BUILD_TESTS)
 	enable_testing()
 	add_subdirectory(tests)
+endif()
+
+if (LIBSOCIAL_BUILD_EXAMPLES)
+	add_subdirectory(examples)
 endif()

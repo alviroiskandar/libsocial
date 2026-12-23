@@ -1,0 +1,78 @@
+.\" SPDX-License-Identifier: LGPL-2.1-or-later
+.\" Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
+.TH LIBSOCIAL 3 2026-12-23 "libsocial 0.1.0" "Library Functions Manual"
+.SH NAME
+libsocial \- fetch and save social media posts
+.SH SYNOPSIS
+.nf
+.B #include <libsocial/libsocial.h>
+.PP
+.BI "cc " program.c " $(pkg\-config \-\-cflags \-\-libs libsocial)"
+.fi
+.SH DESCRIPTION
+libsocial fetches the public post that a link leads to, with its text,
+author, time, photos and videos, and saves it to a directory.
+It works with links to Facebook, Instagram and Threads.
+.PP
+A program makes a client with
+.BR libsocial_client_new (3),
+fetches a post with
+.BR libsocial_fetch (3),
+reads it with the functions in
+.BR libsocial_post (3),
+and may save it with
+.BR libsocial_save (3).
+.PP
+Clients, posts and lists of files are opaque objects, each with a function
+that frees it.
+Strings are encoded in UTF\-8.
+A string that a function returns belongs to the object it was asked of, and
+must be neither changed nor freed.
+.SS Threads
+A client may be used by one thread at a time, and any number of clients side
+by side.
+A post is not changed by the functions that read it, so several threads may
+read one.
+.SS Rules of the platforms
+Facebook prohibits collecting data through automated means without Meta's
+written permission, and other platforms have rules of their own.
+Whether a post may be downloaded is for the user of the program to know.
+libsocial fetches what everybody can see without a login, one post per call.
+.SH RETURN VALUE
+Functions that return an
+.I int
+status return 0
+.RB ( LIBSOCIAL_OK )
+on success, and otherwise an error of
+.BR libsocial_strerror (3).
+.SH EXAMPLES
+.EX
+#include <libsocial/libsocial.h>
+#include <stdio.h>
+
+int main(int argc, char **argv)
+{
+	struct libsocial_client *client;
+	struct libsocial_post *post;
+	int ret = 1;
+
+	if (argc != 2 || libsocial_client_new(&client))
+		return 1;
+	if (libsocial_fetch(client, argv[1], &post)) {
+		fprintf(stderr, "%s\en", libsocial_client_error(client));
+	} else {
+		puts(libsocial_post_text(post));
+		ret = libsocial_save(client, post, ".", 0, NULL) != 0;
+		libsocial_post_free(post);
+	}
+	libsocial_client_free(client);
+	return ret;
+}
+.EE
+.SH SEE ALSO
+.BR libsocial_client_new (3),
+.BR libsocial_fetch (3),
+.BR libsocial_post (3),
+.BR libsocial_save (3),
+.BR libsocial_strerror (3),
+.BR libsocial_version (3)

@@ -1,0 +1,77 @@
+.\" SPDX-License-Identifier: LGPL-2.1-or-later
+.\" Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
+.TH LIBSOCIAL_STRERROR 3 2026-12-23 "libsocial 0.1.0" "Library Functions Manual"
+.SH NAME
+libsocial_strerror \- describe an error of libsocial
+.SH SYNOPSIS
+.nf
+.B #include <libsocial/libsocial.h>
+.PP
+.BI "const char *libsocial_strerror(int " err ");"
+.fi
+.SH DESCRIPTION
+.BR libsocial_strerror ()
+returns what an error means, in a few words.
+What happened in a particular call is told by
+.BR libsocial_client_error (3).
+.SH ERRORS
+.TP
+.B LIBSOCIAL_ERR_INVALID_ARGUMENT
+The call makes no sense, for example with a NULL pointer.
+.TP
+.B LIBSOCIAL_ERR_INVALID_URL
+The link is not an http or https URL.
+.TP
+.B LIBSOCIAL_ERR_UNSUPPORTED_URL
+The link does not lead to a post of a supported platform.
+.TP
+.B LIBSOCIAL_ERR_LOGIN_REQUIRED
+The platform shows the post only after a login.
+.TP
+.B LIBSOCIAL_ERR_UNAVAILABLE
+The post does not exist, or is not public.
+.TP
+.B LIBSOCIAL_ERR_LAYOUT_CHANGED
+The platform answered in a way that this version does not understand. A newer version may.
+.TP
+.B LIBSOCIAL_ERR_RATE_LIMITED
+The platform asks to slow down.
+.TP
+.B LIBSOCIAL_ERR_HTTP_STATUS
+The platform answered with another HTTP status than expected.
+.TP
+.B LIBSOCIAL_ERR_REFUSED_HOST
+A redirect or the address of a photo or video leads away from the platform, and was not followed.
+.TP
+.B LIBSOCIAL_ERR_NETWORK_FAILED
+There was no connection, or it broke.
+.TP
+.B LIBSOCIAL_ERR_TLS_FAILED
+There was no secure connection, for example because of the server's certificate.
+.TP
+.B LIBSOCIAL_ERR_TIMED_OUT
+The platform took too long.
+.TP
+.B LIBSOCIAL_ERR_TOO_LARGE
+A page or a file is larger than allowed.
+.TP
+.B LIBSOCIAL_ERR_ALREADY_EXISTS
+A file would be overwritten.
+.TP
+.B LIBSOCIAL_ERR_IO_FAILED
+A file could not be written.
+.TP
+.B LIBSOCIAL_ERR_OUT_OF_MEMORY
+There is not enough memory.
+.TP
+.B LIBSOCIAL_ERR_INTERNAL
+There is a bug in libsocial.
+.PP
+The numbers of these errors do not change.
+Later versions may add others, so a program should be ready for an error it
+does not know.
+.SH RETURN VALUE
+A string that is never NULL, and stays valid.
+.SH SEE ALSO
+.BR libsocial (3),
+.BR libsocial_client_error (3)

@@ -11,3 +11,9 @@ find_package(libsocial 0.1 REQUIRED CONFIG)
 
 add_executable(version version.c)
 target_link_libraries(version PRIVATE libsocial::libsocial)
+
+set(examples "${CMAKE_CURRENT_SOURCE_DIR}/../../examples")
+add_executable(fetch_c "${examples}/fetch.c")
+target_link_libraries(fetch_c PRIVATE libsocial::libsocial)
+add_executable(fetch_cpp "${examples}/fetch.cpp")
+target_link_libraries(fetch_cpp PRIVATE libsocial::libsocial)

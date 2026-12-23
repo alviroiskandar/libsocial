@@ -1,0 +1,24 @@
+.\" SPDX-License-Identifier: LGPL-2.1-or-later
+.\" Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
+.TH LIBSOCIAL_VERSION 3 2026-12-23 "libsocial 0.1.0" "Library Functions Manual"
+.SH NAME
+libsocial_version \- the version of the library
+.SH SYNOPSIS
+.nf
+.B #include <libsocial/libsocial.h>
+.PP
+.BI "const char *libsocial_version(void);"
+.fi
+.SH DESCRIPTION
+.BR libsocial_version ()
+returns the version of the library that the program runs with, as
+.IR MAJOR . MINOR . PATCH .
+It can differ from the one that the program was built with, which is in the
+macros
+.BR LIBSOCIAL_VERSION_STRING ,
+.BR LIBSOCIAL_VERSION_MAJOR ,
+.B LIBSOCIAL_VERSION_MINOR
+and
+.BR LIBSOCIAL_VERSION_PATCH .
+.SH SEE ALSO
+.BR libsocial (3)

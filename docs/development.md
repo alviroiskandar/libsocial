@@ -13,12 +13,12 @@ How to build and test libsocial. The design and its conventions are in
 | libcurl with its headers | 7.81 |
 | GoogleTest, for the tests | 1.11 |
 | the `openssl` program, for a test that is skipped without it | 3.0 |
-| Python 3, for the checks of the documentation | 3.10 |
+| Python 3, groff and man, for the checks | 3.10, 1.22, 2.10 |
 
 On Debian and Ubuntu:
 
 ```bash
-sudo apt install build-essential cmake libcurl4-openssl-dev libgtest-dev openssl pkg-config python3
+sudo apt install build-essential cmake groff libcurl4-openssl-dev libgtest-dev man-db openssl pkg-config python3
 ```
 
 The first build downloads two files of
@@ -44,6 +44,7 @@ CMAKE_ARGS=-DLIBSOCIAL_ASAN=ON`:
 | Option | Default | Effect |
 |---|---|---|
 | `LIBSOCIAL_BUILD_TESTS` | on, off within another project | build the tests |
+| `LIBSOCIAL_BUILD_EXAMPLES` | on, off within another project | build `examples/` |
 | `LIBSOCIAL_SIMDJSON_DIR` | `simdjson/` in the build directory | where simdjson's files are, or are downloaded to |
 | `LIBSOCIAL_WERROR` | off | treat warnings as errors |
 | `LIBSOCIAL_ASAN` | off | build with AddressSanitizer |

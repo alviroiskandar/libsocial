@@ -1,0 +1,76 @@
+.\" SPDX-License-Identifier: LGPL-2.1-or-later
+.\" Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
+.TH LIBSOCIAL_SAVE 3 2026-12-23 "libsocial 0.1.0" "Library Functions Manual"
+.SH NAME
+libsocial_save, libsocial_files_free, libsocial_files_count, libsocial_files_path \- save a post to a directory
+.SH SYNOPSIS
+.nf
+.B #include <libsocial/libsocial.h>
+.PP
+.BI "int libsocial_save(struct libsocial_client *" client ","
+.BI "                   const struct libsocial_post *" post ","
+.BI "                   const char *" directory ", unsigned int " flags ","
+.BI "                   struct libsocial_files **" files ");"
+.PP
+.BI "void libsocial_files_free(struct libsocial_files *" files ");"
+.PP
+.BI "size_t libsocial_files_count(const struct libsocial_files *" files ");"
+.PP
+.BI "const char *libsocial_files_path(const struct libsocial_files *" files ","
+.BI "                                 size_t " index ");"
+.fi
+.SH DESCRIPTION
+.BR libsocial_save ()
+downloads the photos and videos of
+.I post
+into
+.IR directory ,
+which has to exist, and writes the rest of the post beside them:
+.TP
+.IR platform \- id \- n . ext
+the photos and videos, as the platform serves them, counted from 1;
+.TP
+.IR platform \- id .txt
+the text, if there is any;
+.TP
+.IR platform \- id .json
+what else is known of the post.
+.PP
+The files appear when all of them are complete.
+When the call fails, it leaves none behind.
+.PP
+.I flags
+is 0 or
+.BR LIBSOCIAL_SAVE_OVERWRITE ,
+which allows to replace files of the same names.
+Without it, the call fails if the directory has files of the post.
+.PP
+If
+.I files
+is not NULL, a list of the files is stored in
+.IR *files .
+.BR libsocial_files_count ()
+returns how many there are, and
+.BR libsocial_files_path ()
+the path of one, counted from 0: the photos and videos in their order, then
+the text, and the metadata last.
+.BR libsocial_files_free ()
+frees the list, and does nothing when
+.I files
+is NULL.
+.SH RETURN VALUE
+.BR libsocial_save ()
+returns 0 on success, or an error of
+.BR libsocial_strerror (3),
+whose message
+.BR libsocial_client_error (3)
+has.
+.PP
+.BR libsocial_files_path ()
+returns an empty string for an
+.I index
+past the last file.
+.SH SEE ALSO
+.BR libsocial (3),
+.BR libsocial_client_new (3),
+.BR libsocial_fetch (3)

@@ -109,3 +109,31 @@ A class derived from `http_client` (`<libsocial/http.hpp>`) and passed in
 `client_options::http` sends all requests. It makes one GET request per
 call and passes on the answer; redirects, checks of the hosts and limits
 of size are the library's.
+
+## C
+
+`#include <libsocial/libsocial.h>`. The manual pages describe every
+function: start with `man libsocial`, or `man -l man/libsocial.3` in the
+source tree. `examples/fetch.c` is a whole program.
+
+```c
+struct libsocial_client *client;
+struct libsocial_post *post;
+
+if (libsocial_client_new(&client))
+	return 1;
+if (libsocial_fetch(client, link, &post)) {
+	fprintf(stderr, "%s\n", libsocial_client_error(client));
+} else {
+	puts(libsocial_post_text(post));
+	libsocial_save(client, post, "downloads", 0, NULL);
+	libsocial_post_free(post);
+}
+libsocial_client_free(client);
+```
+
+- Functions that can fail return 0 or a `LIBSOCIAL_ERR_*` code with the
+  same meaning as in C++.
+- What a function returns as a `const char *` belongs to the post, the
+  client or the list it was asked of.
+- A client belongs to one thread at a time.

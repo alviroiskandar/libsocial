@@ -1,0 +1,116 @@
+.\" SPDX-License-Identifier: LGPL-2.1-or-later
+.\" Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
+.TH LIBSOCIAL_POST 3 2026-12-23 "libsocial 0.1.0" "Library Functions Manual"
+.SH NAME
+libsocial_post_id, libsocial_post_url, libsocial_post_source_url, libsocial_post_text, libsocial_post_created_at, libsocial_post_platform, libsocial_post_author_id, libsocial_post_author_username, libsocial_post_author_name, libsocial_post_author_url, libsocial_post_is_complete, libsocial_post_missing, libsocial_post_media_count, libsocial_post_media_type, libsocial_post_media_id, libsocial_post_media_url, libsocial_post_media_width, libsocial_post_media_height, libsocial_post_media_description \- read a post
+.SH SYNOPSIS
+.nf
+.B #include <libsocial/libsocial.h>
+.PP
+.BI "const char *libsocial_post_id(const struct libsocial_post *" post ");"
+.BI "const char *libsocial_post_url(const struct libsocial_post *" post ");"
+.BI "const char *libsocial_post_source_url(const struct libsocial_post *" post ");"
+.BI "const char *libsocial_post_text(const struct libsocial_post *" post ");"
+.BI "int64_t libsocial_post_created_at(const struct libsocial_post *" post ");"
+.BI "int libsocial_post_platform(const struct libsocial_post *" post ");"
+.BI "const char *libsocial_post_author_id(const struct libsocial_post *" post ");"
+.BI "const char *libsocial_post_author_username(const struct libsocial_post *" post ");"
+.BI "const char *libsocial_post_author_name(const struct libsocial_post *" post ");"
+.BI "const char *libsocial_post_author_url(const struct libsocial_post *" post ");"
+.BI "int libsocial_post_is_complete(const struct libsocial_post *" post ");"
+.BI "const char *libsocial_post_missing(const struct libsocial_post *" post ");"
+.BI "size_t libsocial_post_media_count(const struct libsocial_post *" post ");"
+.PP
+.BI "int libsocial_post_media_type(const struct libsocial_post *" post ","
+.BI "                                size_t " index ");"
+.BI "const char *libsocial_post_media_id(const struct libsocial_post *" post ","
+.BI "                                size_t " index ");"
+.BI "const char *libsocial_post_media_url(const struct libsocial_post *" post ","
+.BI "                                size_t " index ");"
+.BI "int libsocial_post_media_width(const struct libsocial_post *" post ","
+.BI "                                size_t " index ");"
+.BI "int libsocial_post_media_height(const struct libsocial_post *" post ","
+.BI "                                size_t " index ");"
+.BI "const char *libsocial_post_media_description(const struct libsocial_post *" post ","
+.BI "                                size_t " index ");"
+.fi
+.SH DESCRIPTION
+These functions read a post that
+.BR libsocial_fetch (3)
+returned.
+.SS The post
+.TP
+.BR libsocial_post_id ()
+The platform's ID of the post, whatever ID the link had.
+.TP
+.BR libsocial_post_url ()
+The address of the post.
+.TP
+.BR libsocial_post_source_url ()
+The link that it was fetched by.
+.TP
+.BR libsocial_post_text ()
+The text, which may have several lines.
+.TP
+.BR libsocial_post_created_at ()
+When it was published, in seconds since the Epoch.
+.TP
+.BR libsocial_post_platform ()
+Its platform, as
+.BR libsocial_platform_of (3)
+returns it.
+.SS The author
+.TP
+.BR libsocial_post_author_id "(), " libsocial_post_author_username ()
+The author's ID and user name on the platform.
+.TP
+.BR libsocial_post_author_name ()
+The name that is shown.
+.TP
+.BR libsocial_post_author_url ()
+The address of the author's page.
+.SS Completeness
+.TP
+.BR libsocial_post_is_complete ()
+0 when a part of the post is missing or may be.
+.TP
+.BR libsocial_post_missing ()
+What is missing, in words.
+.SS Photos and videos
+The post has
+.BR libsocial_post_media_count ()
+of them.
+The other functions take the
+.I index
+of one, which counts from 0 in the order of the post.
+.TP
+.BR libsocial_post_media_type ()
+.B LIBSOCIAL_MEDIA_PHOTO
+or
+.BR LIBSOCIAL_MEDIA_VIDEO .
+.TP
+.BR libsocial_post_media_id ()
+The platform's ID of it.
+.TP
+.BR libsocial_post_media_url ()
+Its address, which works for a limited time only, in the order of days.
+.TP
+.BR libsocial_post_media_width "(), " libsocial_post_media_height ()
+Its size in pixels.
+.TP
+.BR libsocial_post_media_description ()
+What the platform says that it shows.
+.SH RETURN VALUE
+What is not known is an empty string or 0.
+For an
+.I index
+past the last photo or video, the functions return
+.BR LIBSOCIAL_MEDIA_NONE ,
+0 or an empty string.
+Strings are valid until
+.I post
+is freed.
+.SH SEE ALSO
+.BR libsocial (3),
+.BR libsocial_fetch (3),
+.BR libsocial_save (3)

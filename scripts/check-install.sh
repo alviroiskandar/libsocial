@@ -6,8 +6,8 @@
 #
 # Installs the build into a scratch directory below it, moves that, since
 # an installed tree should not depend on where it was installed to, and
-# builds and runs a program against it through pkg-config and through
-# CMake's find_package.
+# builds and runs programs, the examples among them, against it through
+# pkg-config and through CMake's find_package.
 set -eu
 
 build=$(cd "$1" && pwd)
@@ -39,13 +39,38 @@ check() {
 	fi
 }
 
-# shellcheck disable=SC2046 # the flags are several words
-cc -Wall -Wextra -Werror -o "$work/version" "$root/tests/install/version.c" \
-	$(pkg-config --cflags --libs libsocial)
+# An example works when it refuses what is no link, without a network.
+check_example() {
+	local said status=0
+	said=$("$1" nonsense 2>&1) || status=$?
+	if [ "$status" != 1 ] || [[ $said != "not a valid"* ]]; then
+		echo "check-install: $1 exited with $status: $said" >&2
+		exit 1
+	fi
+}
+
+read -ra flags <<<"$(pkg-config --cflags --libs libsocial)"
+cc -std=c99 -pedantic -Wall -Wextra -Werror -o "$work/version" \
+	"$root/tests/install/version.c" "${flags[@]}"
+cc -std=c99 -pedantic -Wall -Wextra -Werror -o "$work/fetch_c" \
+	"$root/examples/fetch.c" "${flags[@]}"
+c++ -std=c++17 -pedantic -Wall -Wextra -Werror -o "$work/fetch_cpp" \
+	"$root/examples/fetch.cpp" "${flags[@]}"
 check "$work/version"
+check_example "$work/fetch_c"
+check_example "$work/fetch_cpp"
+
+# An alias leads to the page it names.
+if ! man -M "$work/prefix/share/man" -P cat libsocial_post_text 2>/dev/null |
+	grep -q libsocial_post_text; then
+	echo "check-install: man does not find libsocial_post_text(3)" >&2
+	exit 1
+fi
 
 cmake -S "$root/tests/install" -B "$work/cmake" \
 	-DCMAKE_PREFIX_PATH="$work/prefix" >"$work/cmake.log"
 cmake --build "$work/cmake" >>"$work/cmake.log"
 unset LD_LIBRARY_PATH
 check "$work/cmake/version"
+check_example "$work/cmake/fetch_c"
+check_example "$work/cmake/fetch_cpp"

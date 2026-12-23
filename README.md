@@ -6,13 +6,13 @@ the time and the media, and saves them to a directory.
 
 ## State
 
-Under construction. From C++, the library fetches and saves
+Before its first release. From C and C++, the library fetches and saves
 
 - Facebook: public posts with a text and a photo;
 - Instagram: public posts with photos and videos;
 - Threads: public posts with a text, photos and videos.
 
-The C API and X come next.
+X comes next.
 
 How libsocial is built and why is in [docs/design.md](docs/design.md);
 what is left to build is in [docs/TODO.md](docs/TODO.md).
@@ -41,11 +41,17 @@ in CMake:
     find_package(libsocial REQUIRED)
     target_link_libraries(program PRIVATE libsocial::libsocial)
 
+`examples/` has the same small program in C and in C++, which shows a
+post and saves it:
+
+    build/examples/fetch_c <link> <directory>
+
 ## Documentation
 
 - [docs/development.md](docs/development.md): building, the options and
   the tests.
-- [docs/api.md](docs/api.md): how to use the library from a program.
+- [docs/api.md](docs/api.md): how to use the library from a program; the
+  C API has manual pages, `man libsocial`.
 - [docs/platforms.md](docs/platforms.md): what libsocial knows of each
   platform.
 - [docs/changelog.md](docs/changelog.md): the releases.

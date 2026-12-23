@@ -16,6 +16,9 @@ install(DIRECTORY include/libsocial "${PROJECT_BINARY_DIR}/include/libsocial"
 	DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
 	FILES_MATCHING PATTERN "*.h" PATTERN "*.hpp")
 
+install(DIRECTORY man/ DESTINATION "${CMAKE_INSTALL_MANDIR}/man3"
+	FILES_MATCHING PATTERN "*.3")
+
 install(EXPORT libsocial
 	FILE libsocialTargets.cmake
 	NAMESPACE libsocial::

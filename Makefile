@@ -28,6 +28,8 @@ help:
 	@echo "  ci-gcc, ci-clang  build with that compiler, warnings as errors, and test"
 	@echo "  ci-sanitize    the same with AddressSanitizer and UndefinedBehaviorSanitizer"
 	@echo "  check-install  install into a scratch directory and build programs against it"
+	@echo "  check-symbols  check what the library exports against its headers"
+	@echo "  check-man      check the manual pages against the C headers, and with groff"
 	@echo "  check-todo     check docs/TODO.md against docs/todo/"
 	@echo "  check-design   check the design's files, its index and references to it"
 	@echo "  check-commits  check the commit messages of RANGE ($(RANGE))"
@@ -45,7 +47,7 @@ test: build
 
 .PHONY: ci
 ci: check-todo check-design check-commits ci-gcc ci-clang ci-sanitize \
-	check-install
+	check-install check-symbols check-man
 
 # The builds of "make ci", each in a directory of its own.
 CI_ARGS_gcc := -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++
@@ -65,6 +67,14 @@ ci-gcc ci-clang ci-sanitize: ci-%:
 .PHONY: check-install
 check-install: ci-gcc
 	@scripts/check-install.sh build-ci/gcc
+
+.PHONY: check-symbols
+check-symbols: ci-gcc
+	@scripts/check-symbols.py build-ci/gcc/libsocial.so
+
+.PHONY: check-man
+check-man:
+	@scripts/check-man.py
 
 .PHONY: check-todo
 check-todo:
