@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
+#
+# Runs "make ci", and nothing that it does not run, so that a failure is
+# reproduced with the same command. The platforms are not asked: the live
+# tests stay with the developers (docs/development.md, Live tests).
+name: ci
+
+on:
+  push:
+    branches: [master, dev]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest supported and the newest.
+        os: [ubuntu-22.04, ubuntu-26.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      # Actions are pinned by commit; the comment names the release.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # For the commit messages.
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The files are checked against their SHA-256 sums on every use.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build-ci/simdjson
+          key: simdjson-${{ hashFiles('cmake/LibsocialSimdjson.cmake') }}
+
+      # The list of docs/development.md.
+      - name: Install packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential clang cmake git groff \
+            libcurl4-openssl-dev libgtest-dev man-db openssl pkg-config \
+            python3
+
+      - name: make ci
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # The commits to check the messages of: those of the pull request
+          # or the push. A new branch has none before, and after a forced
+          # push it is gone: then those that master lacks.
+          if [ -n "$PR_BASE" ]; then
+            range=$PR_BASE..$PR_HEAD
+          elif git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            range=$BEFORE..HEAD
+          else
+            range=origin/master..HEAD
+          fi
+          make -j ci RANGE="$range"

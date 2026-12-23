@@ -39,7 +39,11 @@ directory that has them already, for builds without a network.
 runs them again with AddressSanitizer and UndefinedBehaviorSanitizer,
 installs the library and builds the examples against it, and checks the
 documentation, the manual pages, the exported symbols and the commit
-messages.
+messages. GitHub Actions run the same command for every push and pull
+request, on the oldest and the newest supported Ubuntu, so that what
+fails there fails anywhere. The live tests are not part of it: the
+platforms would see a data center's requests, and a change of theirs
+would fail an unrelated commit.
 
 ### Fixtures
 

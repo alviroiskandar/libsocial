@@ -8,9 +8,9 @@ How to build and test libsocial. The design and its conventions are in
 
 | | Tested with |
 |---|---|
-| a C++17 compiler | GCC 11.4, Clang 23 |
-| CMake, at least 3.22 | 3.22.1 |
-| libcurl with its headers | 7.81 |
+| a C++17 compiler | GCC 11 to 15, Clang 14 to 23 |
+| CMake, at least 3.22 | 3.22 to 4.2 |
+| libcurl with its headers | 7.81 to 8.18 |
 | GoogleTest, for the tests | 1.11 |
 | the `openssl` program, for a test that is skipped without it | 3.0 |
 | Python 3, groff and man, for the checks | 3.10, 1.22, 2.10 |
@@ -18,7 +18,8 @@ How to build and test libsocial. The design and its conventions are in
 On Debian and Ubuntu:
 
 ```bash
-sudo apt install build-essential cmake groff libcurl4-openssl-dev libgtest-dev man-db openssl pkg-config python3
+sudo apt install build-essential clang cmake git groff \
+	libcurl4-openssl-dev libgtest-dev man-db openssl pkg-config python3
 ```
 
 The first build downloads two files of
@@ -54,6 +55,10 @@ CMAKE_ARGS=-DLIBSOCIAL_ASAN=ON`:
 
 `make ci` runs all of them, and `make -j ci` side by side. `make help`
 lists the targets. A commit should not go in before it passes.
+
+GitHub runs `make ci` for every push to `master` and `dev` and for every
+pull request, on the oldest and the newest Ubuntu that libsocial is tested
+on (`.github/workflows/ci.yml`).
 
 ## Tests
 
