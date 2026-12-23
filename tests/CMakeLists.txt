@@ -18,3 +18,4 @@ function(libsocial_add_test name)
 endfunction()
 
 libsocial_add_test(test_version LABEL unit SOURCES unit/test_version.cpp)
+libsocial_add_test(test_url LABEL unit SOURCES unit/test_url.cpp)
