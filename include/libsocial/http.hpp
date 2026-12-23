@@ -72,6 +72,13 @@ public:
 			  http_response *res) = 0;
 };
 
+/*
+ * The client that is used when a program brings none, made with libcurl.
+ * It takes a proxy from the environment, as curl does. nullptr when
+ * libcurl cannot be set up.
+ */
+LIBSOCIAL_API std::unique_ptr<http_client> make_curl_http_client(void);
+
 } /* namespace libsocial */
 
 #endif /* #ifndef LIBSOCIAL__HTTP__HPP */

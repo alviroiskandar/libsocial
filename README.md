@@ -25,7 +25,7 @@ does not log in, and does not crawl.
 
 ## Quick start
 
-With a C++17 compiler, CMake 3.22 and GoogleTest installed:
+With a C++17 compiler, CMake 3.22, libcurl and GoogleTest installed:
 
     make test
     cmake --install build --prefix /usr/local

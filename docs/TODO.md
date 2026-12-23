@@ -88,7 +88,6 @@ plain ASCII. It prints nothing when all is well.
 
 ## Library
 
-- [`http-client`](todo/http-client.md): The replaceable HTTP client, its libcurl backend, and the rules for redirects, hosts and limits.
 - [`client-core`](todo/client-core.md): The C++ API's types, errors and client, and the table of platform modules.
 - [`save-post`](todo/save-post.md): Save a post's media, text and metadata as files.
 - [`c-api`](todo/c-api.md): The C API with its manual pages, and examples in C and C++.

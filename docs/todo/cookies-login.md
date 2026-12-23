@@ -27,7 +27,7 @@ group, and Facebook links with the bare ID of a post cannot be fetched
 
 ## Depends on
 
-- `http-client`
+Nothing.
 
 ## Done when
 

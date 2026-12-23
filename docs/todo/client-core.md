@@ -16,7 +16,7 @@ It is what the platform modules plug into and what programs see.
 
 ## Depends on
 
-- `http-client`
+Nothing.
 
 ## Done when
 

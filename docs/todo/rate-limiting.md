@@ -24,7 +24,7 @@ everyone behind it. How many is many is not known.
 
 ## Depends on
 
-- `http-client`
+Nothing.
 
 ## Done when
 

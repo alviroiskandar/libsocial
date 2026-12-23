@@ -10,13 +10,15 @@ How to build and test libsocial. The design and its conventions are in
 |---|---|
 | a C++17 compiler | GCC 11.4, Clang 23 |
 | CMake, at least 3.22 | 3.22.1 |
+| libcurl with its headers | 7.81 |
 | GoogleTest, for the tests | 1.11 |
+| the `openssl` program, for a test that is skipped without it | 3.0 |
 | Python 3, for the checks of the documentation | 3.10 |
 
 On Debian and Ubuntu:
 
 ```bash
-sudo apt install build-essential cmake libgtest-dev pkg-config python3
+sudo apt install build-essential cmake libcurl4-openssl-dev libgtest-dev openssl pkg-config python3
 ```
 
 The first build downloads two files of

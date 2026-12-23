@@ -47,6 +47,8 @@ list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
 include(LibsocialFlags)
 include(LibsocialSimdjson)
 
+find_package(CURL REQUIRED)
+
 configure_file(include/libsocial/version.h.in
 	       "${PROJECT_BINARY_DIR}/include/libsocial/version.h" @ONLY)
 
@@ -54,6 +56,7 @@ configure_file(include/libsocial/version.h.in
 # exported is out of their reach in the shared library.
 add_library(libsocial_objects OBJECT
 	src/libsocial/error.cpp
+	src/libsocial/http/curl_client.cpp
 	src/libsocial/http/fetcher.cpp
 	src/libsocial/util/file_type.cpp
 	src/libsocial/util/html.cpp
@@ -67,7 +70,9 @@ target_include_directories(libsocial_objects PUBLIC
 	"${PROJECT_SOURCE_DIR}/src")
 target_include_directories(libsocial_objects SYSTEM PUBLIC
 	"${LIBSOCIAL_SIMDJSON_DIR}")
-target_link_libraries(libsocial_objects PRIVATE libsocial_flags)
+target_link_libraries(libsocial_objects
+	PUBLIC CURL::libcurl
+	PRIVATE libsocial_flags)
 set_target_properties(libsocial_objects PROPERTIES
 	POSITION_INDEPENDENT_CODE ON
 	CXX_VISIBILITY_PRESET hidden
@@ -82,7 +87,7 @@ add_library(libsocial::libsocial ALIAS libsocial)
 target_include_directories(libsocial INTERFACE
 	"$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>"
 	"$<BUILD_INTERFACE:${PROJECT_BINARY_DIR}/include>")
-target_link_libraries(libsocial PRIVATE libsocial_flags)
+target_link_libraries(libsocial PRIVATE libsocial_flags CURL::libcurl)
 set_target_properties(libsocial PROPERTIES
 	OUTPUT_NAME social
 	VERSION ${PROJECT_VERSION}
