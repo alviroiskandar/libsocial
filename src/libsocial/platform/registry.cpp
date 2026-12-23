@@ -5,6 +5,7 @@
 #include <libsocial/platform/facebook/facebook.hpp>
 #include <libsocial/platform/instagram/instagram.hpp>
 #include <libsocial/platform/platform.hpp>
+#include <libsocial/platform/threads/threads.hpp>
 
 namespace libsocial {
 
@@ -18,7 +19,10 @@ const platform_table &all_platforms(void)
 {
 	static const facebook_module facebook;
 	static const instagram_module instagram;
-	static const platform_table table = { &facebook, &instagram };
+	static const threads_module threads;
+	static const platform_table table = {
+		&facebook, &instagram, &threads,
+	};
 
 	return table;
 }

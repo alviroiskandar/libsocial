@@ -105,7 +105,6 @@ plain ASCII. It prints nothing when all is well.
 
 ## Other platforms
 
-- [`platform-threads`](todo/platform-threads.md): Fetch public posts from Threads.
 - [`platform-x`](todo/platform-x.md): Fetch public posts from X, formerly Twitter.
 
 ## Project

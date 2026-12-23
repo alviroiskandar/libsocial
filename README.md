@@ -9,9 +9,10 @@ the time and the media, and saves them to a directory.
 Under construction. From C++, the library fetches and saves
 
 - Facebook: public posts with a text and a photo;
-- Instagram: public posts with photos and videos.
+- Instagram: public posts with photos and videos;
+- Threads: public posts with a text, photos and videos.
 
-Threads, X and the C API come next.
+The C API and X come next.
 
 How libsocial is built and why is in [docs/design.md](docs/design.md);
 what is left to build is in [docs/TODO.md](docs/TODO.md).

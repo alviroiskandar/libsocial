@@ -1,9 +1,8 @@
 # 9. Open points
 
-- **X and Threads** (`platform-x`, `platform-threads`): what they serve
-  without a login has not been looked at. X may need a guest token,
-  which would be the first request that depends on an earlier one's
-  answer.
+- **X** (`platform-x`): the page of a post is empty until its scripts
+  have run. They ask for the post with a guest token, which would be the
+  first request that depends on an earlier one's answer.
 - **Facebook posts with several photos** (`facebook-multi-photo`): how
   the page's JSON lists them is not known. Until it is, such a post
   comes back incomplete.

@@ -50,7 +50,8 @@ a shortened text, and does not say so.
 something is left out, and `post.missing` says what. The rule for the
 modules is that doubt means incomplete: a post is complete only when
 the platform's own data on it was read, and every part of it was
-understood. When what is left would mislead more than it helps, such as
+understood. A post that quotes or shares another one is incomplete as
+well, since the other post is not returned. When what is left would mislead more than it helps, such as
 a cropped thumbnail, the call fails instead.
 
 ### Errors

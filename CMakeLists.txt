@@ -65,6 +65,7 @@ add_library(libsocial_objects OBJECT
 	src/libsocial/platform/instagram/instagram.cpp
 	src/libsocial/platform/meta/media.cpp
 	src/libsocial/platform/registry.cpp
+	src/libsocial/platform/threads/threads.cpp
 	src/libsocial/save.cpp
 	src/libsocial/util/file_type.cpp
 	src/libsocial/util/html.cpp
