@@ -116,3 +116,6 @@ plain ASCII. It prints nothing when all is well.
 - [`platform-x`](todo/platform-x.md): Fetch public posts from X, formerly Twitter.
 
 ## Project
+
+- [`live-tests`](todo/live-tests.md): Tests that fetch real posts, on request.
+- [`ci-pipeline`](todo/ci-pipeline.md): Run every check for each push and pull request.
