@@ -106,8 +106,8 @@ looks for links in a text can ask it which ones to fetch.
 ### Another HTTP client
 
 A class derived from `http_client` (`<libsocial/http.hpp>`) and passed in
-`client_options::http` sends all requests. It makes one GET request per
-call and passes on the answer; redirects, checks of the hosts and limits
+`client_options::http` sends all requests. It makes one request, a GET or
+a POST, per call and passes on the answer; redirects, checks of the hosts and limits
 of size are the library's.
 
 ## C

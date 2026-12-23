@@ -38,9 +38,9 @@ public:
 		on(url, { 302, "a redirect's body", {{"location", to}}, {} });
 	}
 
-	libsocial::error get(const libsocial::http_request &req,
-			     libsocial::http_sink &body,
-			     libsocial::http_response *res) override
+	libsocial::error send(const libsocial::http_request &req,
+			      libsocial::http_sink &body,
+			      libsocial::http_response *res) override
 	{
 		requests.push_back(req);
 

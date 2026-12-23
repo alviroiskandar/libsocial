@@ -26,9 +26,18 @@ struct http_header {
 	std::string	value;
 };
 
+enum class http_method {
+	get,
+	post,
+};
+
 struct http_request {
+	http_method			method = http_method::get;
 	std::string			url;
 	std::vector<http_header>	headers;
+
+	/* What a POST sends; empty for a GET. */
+	std::string			body;
 
 	/* Zero means no limit. */
 	std::chrono::milliseconds	connect_timeout{0};
@@ -58,7 +67,7 @@ public:
 	virtual ~http_client(void);
 
 	/*
-	 * Makes one GET request. The status and the headers are in the
+	 * Makes one request. The status and the headers are in the
 	 * response before the first byte goes to the sink. When the sink
 	 * returns an error, the transfer ends with it.
 	 *
@@ -68,8 +77,8 @@ public:
 	 * again, and reports a body that is cut off as an error. The body
 	 * arrives without its Content-Encoding.
 	 */
-	virtual error get(const http_request &req, http_sink &body,
-			  http_response *res) = 0;
+	virtual error send(const http_request &req, http_sink &body,
+			   http_response *res) = 0;
 };
 
 /*

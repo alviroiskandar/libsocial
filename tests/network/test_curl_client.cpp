@@ -45,7 +45,7 @@ protected:
 	{
 		sink.res = &res;
 		sink.body.clear();
-		return client->get(r, sink, &res);
+		return client->send(r, sink, &res);
 	}
 
 	std::unique_ptr<http_client>	client = make_curl_http_client();
@@ -111,6 +111,34 @@ TEST_F(curl_test, forgets_the_headers_of_the_request_before)
 	req.headers.clear();
 	EXPECT_FALSE(get(req));
 	EXPECT_EQ(seen.find("X-First"), std::string::npos);
+}
+
+TEST_F(curl_test, sends_a_body)
+{
+	std::string seen;
+	http_server server([&](const std::string &r, int fd) {
+		seen += r;
+		http_server::send_all(fd, answer("x"));
+		return true;
+	});
+
+	req.url = server.url("/");
+	req.method = http_method::post;
+	EXPECT_FALSE(get(req));
+	EXPECT_EQ(seen.substr(0, 7), "POST / ");
+	EXPECT_NE(seen.find("Content-Length: 0\r\n"), std::string::npos);
+
+	seen.clear();
+	req.body = std::string("a\0b", 3);
+	EXPECT_FALSE(get(req));
+	EXPECT_NE(seen.find("Content-Length: 3\r\n"), std::string::npos);
+
+	req.method = http_method::get;
+	req.body.clear();
+	seen.clear();
+	EXPECT_FALSE(get(req));
+	/* The body of the POST may arrive after its headers. */
+	EXPECT_NE(seen.find("GET / "), std::string::npos);
 }
 
 TEST_F(curl_test, does_not_follow_redirects)

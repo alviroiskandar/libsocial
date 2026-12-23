@@ -43,9 +43,9 @@ TEST(capi, works_from_c)
 namespace {
 
 struct throwing_http : libsocial::http_client {
-	libsocial::error get(const libsocial::http_request &,
-			     libsocial::http_sink &,
-			     libsocial::http_response *) override
+	libsocial::error send(const libsocial::http_request &,
+			      libsocial::http_sink &,
+			      libsocial::http_response *) override
 	{
 		if (memory)
 			throw std::bad_alloc();

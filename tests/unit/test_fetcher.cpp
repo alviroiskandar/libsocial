@@ -154,6 +154,31 @@ TEST_F(fetcher_test, turns_statuses_into_errors)
 	EXPECT_EQ(got.body, "") << "an error's body is not a photo";
 }
 
+TEST_F(fetcher_test, posts_and_follows_no_redirect_then)
+{
+	const std::string at = "https://good.example/";
+	fetcher f(http, limits);
+	url u;
+
+	ASSERT_TRUE(url::parse(at, &u));
+	http.redirect(at, "/other");
+	EXPECT_EQ(f.post_page(u, headers, "body", check, &got).code(),
+		  errc::http_status);
+	EXPECT_EQ(got.status, 302);
+	EXPECT_EQ(got.body, "");
+	ASSERT_EQ(http.requests.size(), 1u);
+	EXPECT_EQ(http.requests[0].method, http_method::post);
+	EXPECT_EQ(http.requests[0].body, "body");
+}
+
+TEST_F(fetcher_test, tells_what_a_failed_page_says)
+{
+	http.on("https://good.example/", { 403, "the reason", {}, {} });
+	EXPECT_EQ(get("https://good.example/").code(), errc::http_status);
+	EXPECT_EQ(got.status, 403);
+	EXPECT_EQ(got.body, "the reason");
+}
+
 TEST_F(fetcher_test, passes_on_what_failed)
 {
 	http.on("https://good.example/",

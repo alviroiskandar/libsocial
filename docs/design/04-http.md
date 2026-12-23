@@ -3,15 +3,15 @@
 ### The client interface
 
 `<libsocial/http.hpp>` declares `http_client`, an abstract class with
-one operation: make one GET request and pass the body of the answer to
+one operation: make one request, a GET or a POST, and pass the body of the answer to
 a sink as it arrives.
 
 ```cpp
 class http_client {
 public:
 	virtual ~http_client(void);
-	virtual error get(const http_request &req, http_sink &body,
-			  http_response *res) = 0;
+	virtual error send(const http_request &req, http_sink &body,
+			   http_response *res) = 0;
 };
 ```
 
@@ -32,7 +32,8 @@ itself, at most eight in a row. Before each request, the first one
 included, it asks the platform's module whether the URL may be
 requested. The module refuses hosts that are not its platform's, and
 recognizes a redirect to the login page, which becomes `login_required`
-without fetching that page.
+without fetching that page. Only a GET is redirected; to a POST, a
+redirect is a failure.
 
 ### Hosts
 

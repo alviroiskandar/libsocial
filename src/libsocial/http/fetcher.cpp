@@ -57,12 +57,16 @@ private:
 	std::string	*out_;
 };
 
-/* Passes on the body of a success, and drops all others. */
+/*
+ * Passes on the body of a success, and those of errors when asked to, but
+ * never that of a redirect.
+ */
 class limited_sink : public http_sink {
 public:
 	limited_sink(http_sink &to, const http_response &res,
-		     std::uint64_t max, std::string what):
-		to_(to), res_(res), max_(max), what_(std::move(what))
+		     std::uint64_t max, bool errors_too, std::string what):
+		to_(to), res_(res), max_(max), errors_too_(errors_too),
+		what_(std::move(what))
 	{
 	}
 
@@ -78,6 +82,7 @@ private:
 	http_sink		&to_;
 	const http_response	&res_;
 	const std::uint64_t	max_;
+	const bool		errors_too_;
 	std::uint64_t		size_ = 0;
 	const std::string	what_;
 };
@@ -109,7 +114,8 @@ error limited_sink::write(const char *data, std::size_t size)
 	if (size > max_ - size_)
 		return too_large();
 	size_ += size;
-	if (res_.status < 200 || res_.status > 299)
+	if (res_.status < 200 || (res_.status > 299 && !errors_too_) ||
+	    (res_.status > 299 && res_.status < 400))
 		return error();
 	return to_.write(data, size);
 }
@@ -129,7 +135,7 @@ static error check_headers(const std::vector<http_header> &headers)
 }
 
 error fetcher::follow(url u, http_request req, const url_check &check,
-		      std::uint64_t max_size, http_sink &body,
+		      std::uint64_t max_size, bool errors_too, http_sink &body,
 		      http_response *res, url *last)
 {
 	if (error e = check_headers(req.headers))
@@ -145,14 +151,16 @@ error fetcher::follow(url u, http_request req, const url_check &check,
 		*res = http_response();
 		req.url = u.str();
 
-		limited_sink sink(body, *res, max_size, shown(u));
+		limited_sink sink(body, *res, max_size, errors_too,
+				  shown(u));
 
-		if (error e = http_.get(req, sink, res))
+		if (error e = http_.send(req, sink, res))
 			return e;
 
 		const std::string *location = res->header("Location");
 
-		if (res->status < 300 || res->status > 399 || !location) {
+		if (res->status < 300 || res->status > 399 || !location ||
+		    req.method != http_method::get) {
 			*last = std::move(u);
 			return error();
 		}
@@ -181,13 +189,11 @@ static error check_status(const http_response &res, const url &u)
 		     errc::http_status, what);
 }
 
-error fetcher::get_page(const url &u, const std::vector<http_header> &headers,
-			const url_check &check, page *out)
+error fetcher::request_page(const url &u, http_request req,
+			    const url_check &check, page *out)
 {
-	http_request req;
 	http_response res;
 
-	req.headers = headers;
 	req.connect_timeout = limits_.connect_timeout;
 	req.total_timeout = limits_.page_timeout;
 	out->body.clear();
@@ -195,12 +201,34 @@ error fetcher::get_page(const url &u, const std::vector<http_header> &headers,
 	string_sink sink(&out->body);
 
 	if (error e = follow(u, std::move(req), check, limits_.max_page_size,
-			     sink, &res, &out->address))
+			     true, sink, &res, &out->address))
 		return e;
+	out->status = res.status;
 	if (res.status == 404 || res.status == 410)
 		return error(errc::unavailable, shown(out->address) +
 			     " does not exist");
 	return check_status(res, out->address);
+}
+
+error fetcher::get_page(const url &u, const std::vector<http_header> &headers,
+			const url_check &check, page *out)
+{
+	http_request req;
+
+	req.headers = headers;
+	return request_page(u, std::move(req), check, out);
+}
+
+error fetcher::post_page(const url &u, const std::vector<http_header> &headers,
+			 const std::string &body, const url_check &check,
+			 page *out)
+{
+	http_request req;
+
+	req.method = http_method::post;
+	req.headers = headers;
+	req.body = body;
+	return request_page(u, std::move(req), check, out);
 }
 
 error fetcher::download(const url &u, const std::vector<http_header> &headers,
@@ -214,7 +242,7 @@ error fetcher::download(const url &u, const std::vector<http_header> &headers,
 	req.connect_timeout = limits_.connect_timeout;
 	req.stall_timeout = limits_.stall_timeout;
 	if (error e = follow(u, std::move(req), check, limits_.max_media_size,
-			     body, res, &last))
+			     false, body, res, &last))
 		return e;
 	return check_status(*res, last);
 }

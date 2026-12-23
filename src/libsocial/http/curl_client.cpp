@@ -33,8 +33,8 @@ public:
 	curl_http_client(const curl_http_client &) = delete;
 	curl_http_client &operator=(const curl_http_client &) = delete;
 
-	error get(const http_request &req, http_sink &body,
-		  http_response *res) override;
+	error send(const http_request &req, http_sink &body,
+		   http_response *res) override;
 
 private:
 	/* Kept, and its open connections with it. */
@@ -45,7 +45,7 @@ private:
 
 /*
  * libcurl calls these from C, which no exception may pass through: it is
- * kept, the transfer ended, and thrown again by get().
+ * kept, the transfer ended, and thrown again by send().
  */
 static std::size_t on_header(char *data, std::size_t, std::size_t size,
 			     void *arg)
@@ -126,8 +126,8 @@ static errc code_of(CURLcode rc)
 	}
 }
 
-error curl_http_client::get(const http_request &req, http_sink &body,
-			    http_response *res)
+error curl_http_client::send(const http_request &req, http_sink &body,
+			     http_response *res)
 {
 	transfer t = { handle_, &body, res, error(), nullptr };
 	char detail[CURL_ERROR_SIZE] = "";
@@ -152,6 +152,13 @@ error curl_http_client::get(const http_request &req, http_sink &body,
 	curl_easy_reset(handle_);
 	curl_easy_setopt(handle_, CURLOPT_URL, req.url.c_str());
 	curl_easy_setopt(handle_, CURLOPT_HTTPHEADER, headers.get());
+	if (req.method == http_method::post) {
+		curl_easy_setopt(handle_, CURLOPT_POST, 1L);
+		curl_easy_setopt(handle_, CURLOPT_POSTFIELDSIZE_LARGE,
+				 static_cast<curl_off_t>(req.body.size()));
+		curl_easy_setopt(handle_, CURLOPT_POSTFIELDS,
+				 req.body.c_str());
+	}
 #if LIBCURL_VERSION_NUM >= 0x075500
 	curl_easy_setopt(handle_, CURLOPT_PROTOCOLS_STR, "http,https");
 #else
@@ -186,7 +193,8 @@ error curl_http_client::get(const http_request &req, http_sink &body,
 
 	const CURLcode rc = curl_easy_perform(handle_);
 
-	/* They point into this function. */
+	/* They point into this function or the request. */
+	curl_easy_setopt(handle_, CURLOPT_POSTFIELDS, nullptr);
 	curl_easy_setopt(handle_, CURLOPT_ERRORBUFFER, nullptr);
 	curl_easy_setopt(handle_, CURLOPT_HTTPHEADER, nullptr);
 

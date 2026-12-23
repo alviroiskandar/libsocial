@@ -33,8 +33,13 @@ struct fetch_limits {
  */
 using url_check = std::function<error(const url &)>;
 
+/*
+ * What answered. A failure with a status fills it as well: some platforms
+ * say in the body what is wrong.
+ */
 struct page {
 	url		address;	/* after redirects */
+	int		status = 0;
 	std::string	body;
 };
 
@@ -48,6 +53,11 @@ public:
 	error get_page(const url &u, const std::vector<http_header> &headers,
 		       const url_check &check, page *out);
 
+	/* An answer to a POST that redirects is a failure. */
+	error post_page(const url &u, const std::vector<http_header> &headers,
+			const std::string &body, const url_check &check,
+			page *out);
+
 	/* Only the body of the last answer, after redirects, goes to it. */
 	error download(const url &u, const std::vector<http_header> &headers,
 		       const url_check &check, http_sink &body,
@@ -55,8 +65,10 @@ public:
 
 private:
 	error follow(url u, http_request req, const url_check &check,
-		     std::uint64_t max_size, http_sink &body,
+		     std::uint64_t max_size, bool errors_too, http_sink &body,
 		     http_response *res, url *last);
+	error request_page(const url &u, http_request req,
+			   const url_check &check, page *out);
 
 	http_client		&http_;
 	const fetch_limits	limits_;
