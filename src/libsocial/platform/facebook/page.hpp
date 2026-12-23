@@ -43,7 +43,7 @@ struct facebook_album {
 /*
  * Reads the page of a permalink. A page without the post's data gives an
  * incomplete post, from the tags of the link preview. If the album is cut,
- * the post does not say so yet.
+ * the post does not say so yet. A video can come without an address.
  */
 error read_facebook_page(std::string_view page, post *out,
 			 facebook_album *album);

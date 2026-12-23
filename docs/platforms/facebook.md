@@ -1,6 +1,6 @@
 # Facebook
 
-Public posts with a text and any number of photos, and videos, reels
+Public posts with a text and any number of photos and videos, reels
 included, are fetched whole. Videos come with sound, but not always in
 the size they were uploaded in (see Media). A post that shares another
 one, or has another kind of attachment, comes back incomplete, with the
@@ -89,8 +89,14 @@ is there and empty. When it is cut, the module asks for the album's page,
 which is served without a login. Its JSON has an object with all photos
 in `media.edges`, in the same order; the module knows the right object by
 the photos that it has already. Those that only this page lists come
-without a description. If the page does not come, or has fewer photos than
-`count`, the post is incomplete and says how many it lacks.
+without a description. If the page does not come, or has fewer than `count`, the post is incomplete and says how many it lacks.
+
+The lists have videos too, of the type `Video`. In that of the post's page
+a video brings its files, in
+`video_grid_renderer.video.videoDeliveryLegacyFields`; as the only
+attachment it has them in `videoDeliveryLegacyFields`. The album's page
+names a video without its files, which the module then gets from the
+video's own page.
 
 `og:url` is in both and has the post's number, which the module then
 looks for. Look-alikes in the JSON: posts of other people, suggested
@@ -141,7 +147,6 @@ Not known. Some 80 requests in an hour were answered.
 
 ## Not supported
 
-- videos among the photos of a post: `facebook-mixed-posts`
 - `/share/...`, `fb.watch` and posts in groups: `facebook-share-links`
 - posts behind a login: `cookies-login`
 

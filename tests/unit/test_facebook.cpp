@@ -168,6 +168,49 @@ TEST_F(facebook_test, reads_every_photo_in_order)
 	EXPECT_EQ(got.media[1].description, "May be a picture of 12");
 }
 
+TEST_F(facebook_test, reads_videos_among_photos)
+{
+	on(kPost, "album_mixed.html");
+	EXPECT_FALSE(fetch(kPost));
+	EXPECT_TRUE(got.complete) << got.missing;
+	ASSERT_EQ(got.media.size(), 2u);
+	EXPECT_EQ(got.media[0].type, media_type::video);
+	EXPECT_EQ(got.media[0].id, "12");
+	EXPECT_EQ(got.media[0].url, "https://video.example.fbcdn.net/o1/v/"
+		  "12_hd.mp4?oh=signature");
+	EXPECT_EQ(got.media[0].width, 0);
+	EXPECT_EQ(got.media[1].type, media_type::photo);
+	EXPECT_EQ(got.media[1].id, "11");
+	EXPECT_EQ(http.requests.size(), 1u);
+}
+
+TEST_F(facebook_test, looks_for_the_file_of_a_video_on_its_page)
+{
+	std::string reel = fixture("facebook/reel_sd.html");
+
+	for (std::size_t at; (at = reel.find("4000000000000001")) !=
+	     std::string::npos;)
+		reel.replace(at, 16, "12");
+	on(kPost, "album_nofile.html");
+	http.on(kSite + "reel/12", { 200, reel, {}, {} });
+	EXPECT_FALSE(fetch(kPost));
+	EXPECT_TRUE(got.complete) << got.missing;
+	ASSERT_EQ(got.media.size(), 2u);
+	EXPECT_EQ(got.media[1].url, "https://video.example.fbcdn.net/o1/v/"
+		  "12_sd.mp4?oh=signature");
+	EXPECT_EQ(got.id, "2000000000000001");
+}
+
+TEST_F(facebook_test, reads_a_post_with_one_video)
+{
+	on(kPost, "video.html");
+	EXPECT_FALSE(fetch(kPost));
+	EXPECT_EQ(got.text, "A video");
+	EXPECT_TRUE(got.complete) << got.missing;
+	ASSERT_EQ(got.media.size(), 1u);
+	EXPECT_EQ(got.media[0].type, media_type::video);
+}
+
 TEST_F(facebook_test, asks_for_the_rest_of_a_large_album)
 {
 	const std::string kAlbum =
@@ -196,10 +239,12 @@ TEST_F(facebook_test, counts_what_is_missing_of_an_album)
 
 	on(kPost, "album_cut.html");
 	on(kAlbum, "album_page_part.html");
+	on(kSite + "reel/14", "missing.html");
 	EXPECT_FALSE(fetch(kPost));
 	EXPECT_EQ(got.media.size(), 3u);
 	EXPECT_FALSE(got.complete);
-	EXPECT_NE(got.missing.find("Video"), std::string::npos);
+	EXPECT_NE(got.missing.find("the video 14"), std::string::npos)
+		<< "its page does not come";
 	EXPECT_NE(got.missing.find("5 of its 9"), std::string::npos)
 		<< got.missing;
 
@@ -278,22 +323,10 @@ TEST_F(facebook_test, does_not_take_the_authors_picture_for_a_photo)
 
 TEST_F(facebook_test, says_what_it_leaves_out)
 {
-	on(kPost + "4", "album_mixed.html");
-	EXPECT_FALSE(fetch(kPost + "4"));
-	EXPECT_EQ(got.media.size(), 1u);
-	EXPECT_FALSE(got.complete);
-	EXPECT_NE(got.missing.find("Video"), std::string::npos);
-
 	on(kPost + "5", "album_uncounted.html");
 	EXPECT_FALSE(fetch(kPost + "5"));
 	EXPECT_EQ(got.media.size(), 1u);
 	EXPECT_FALSE(got.complete);
-
-	on(kPost + "2", "video.html");
-	EXPECT_FALSE(fetch(kPost + "2"));
-	EXPECT_FALSE(got.complete);
-	EXPECT_NE(got.missing.find("Video"), std::string::npos);
-	EXPECT_EQ(got.text, "A video");
 
 	on(kPost + "3", "shared.html");
 	EXPECT_FALSE(fetch(kPost + "3"));

@@ -174,6 +174,34 @@ static bool read_photo(const json_object &m, const char *address,
 	return true;
 }
 
+/*
+ * A video that a post lists, with its files. Both have picture and sound.
+ * The size that comes with them is that of the original, which can be
+ * larger than either, so it is left out.
+ */
+static bool read_video(const json_object &m, media_item *out)
+{
+	static const char *const kPlaces[] = {
+		"/videoDeliveryLegacyFields",
+		"/video_grid_renderer/video/videoDeliveryLegacyFields",
+	};
+
+	if (json_string(m, "/__typename") != "Video")
+		return false;
+	out->type = media_type::video;
+	out->id = json_string(m, "/id");
+	for (const char *place : kPlaces) {
+		for (const char *file : { "/browser_native_hd_url",
+					  "/browser_native_sd_url" }) {
+			if (out->url.empty())
+				out->url = json_string(
+					m, std::string(place) + file);
+		}
+	}
+	/* Without a file, the video's own page has it. */
+	return !out->url.empty() || !out->id.empty();
+}
+
 static std::string unreadable(const std::string &kind)
 {
 	return "an attachment that libsocial cannot read" +
@@ -195,7 +223,8 @@ static void read_album(const json_object &a, const json_array &items,
 			continue;
 		}
 		album->listed.push_back(json_string(m, "/id"));
-		if (read_photo(m, "/viewer_image/uri", &item))
+		if (read_photo(m, "/viewer_image/uri", &item) ||
+		    read_video(m, &item))
 			out->media.push_back(std::move(item));
 		else
 			add_missing(out, unreadable(
@@ -219,7 +248,8 @@ static void read_attachment(const json_object &a, facebook_album *album,
 	    items.size() > 0)
 		return read_album(inner, items, album, out);
 	if (json_get(a, "/styles/attachment/media", &m) &&
-	    read_photo(m, "/photo_image/uri", &item)) {
+	    (read_photo(m, "/photo_image/uri", &item) ||
+	     read_video(m, &item))) {
 		out->media.push_back(std::move(item));
 		return;
 	}
@@ -384,7 +414,8 @@ void add_facebook_album(std::string_view page, const facebook_album &album,
 				    album.listed.end())
 				continue;
 			have++;
-			if (read_photo(m, "/image/uri", &item))
+			if (read_photo(m, "/image/uri", &item) ||
+			    read_video(m, &item))
 				out->media.push_back(std::move(item));
 			else
 				add_missing(out, unreadable(json_string(
@@ -467,19 +498,17 @@ error read_facebook_video(std::string_view page, const std::string &id,
 	    u.segments()[0] != "profile.php")
 		out->author.username = u.segments()[0];
 
-	/*
-	 * Both files have picture and sound. The size that the page gives is
-	 * that of the original, which can be larger than either.
-	 */
+	if (json_get(context, "/playback_video", &video)) {
+		for (const char *file : { "hd", "sd" }) {
+			if (item.url.empty())
+				item.url = json_string(
+					video, "/videoDeliveryLegacyFields/"
+					"browser_native_" +
+					std::string(file) + "_url");
+		}
+	}
 	item.type = media_type::video;
 	item.id = id;
-	for (const char *file : { "browser_native_hd_url",
-				  "browser_native_sd_url" }) {
-		if (item.url.empty())
-			item.url = json_string(
-				context, std::string("/playback_video/"
-				"videoDeliveryLegacyFields/") + file);
-	}
 	if (item.url.empty())
 		add_missing(out, "the video, which has no address");
 	else

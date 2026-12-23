@@ -105,6 +105,27 @@ static void complete_album(const fetch_context &ctx,
 	add_facebook_album(p.body, album, out);
 }
 
+/* Some lists name a video and not its file, which its own page has. */
+static void complete_videos(const fetch_context &ctx, post *out)
+{
+	std::vector<media_item> media;
+
+	for (media_item &item : out->media) {
+		if (item.url.empty()) {
+			post video;
+
+			if (fetch_video(ctx, item.id, &video) ||
+			    video.media.empty()) {
+				add_missing(out, "the video " + item.id);
+				continue;
+			}
+			item.url = video.media[0].url;
+		}
+		media.push_back(std::move(item));
+	}
+	out->media = std::move(media);
+}
+
 error facebook_module::fetch(const fetch_context &ctx, const url &link,
 			     post *out) const
 {
@@ -148,6 +169,7 @@ error facebook_module::fetch(const fetch_context &ctx, const url &link,
 				found.created_at = embed.created_at;
 			if (album.cut())
 				complete_album(ctx, album, &found);
+			complete_videos(ctx, &found);
 			*out = std::move(found);
 			return error();
 		}
