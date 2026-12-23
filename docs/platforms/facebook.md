@@ -115,6 +115,14 @@ video's own page.
 In a group, `og:title` is the text once more and not the author's name.
 The author has a `pfbid` code for an ID, and no address.
 
+A link to a page elsewhere is an attachment with media of the type
+`GenericAttachmentMedia`. Its address is in
+`story_attachment_link_renderer.attachment.web_link.url`, its title in
+`title_with_entities.text`; both go into `post.links`, since the text need
+not have the address. Its picture is on a host that begins with
+`external`, belongs to the other page and is left out. In the preview,
+`og:image` can be that picture.
+
 `og:url` is in both and has the post's number, which the module then
 looks for. Look-alikes in the JSON: posts of other people, suggested
 below (`related_discussions_stories`), have the same form with another
@@ -178,6 +186,7 @@ On 2026-12-23, without a login, from an address of a data center:
   a second page was seen, and none with a video past the fifth item.
 - Five links of the share button, of the forms without a letter and with
   `p` and `r`; `v` has not been seen.
+- One post with a link to another site.
 - The page of a video had the data in 6 of 6 requests, for two videos,
   one of them from 2014.
 - Two posts in public groups, one with a photo and a video, one with

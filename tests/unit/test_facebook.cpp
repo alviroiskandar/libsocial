@@ -245,6 +245,32 @@ TEST_F(facebook_test, reads_a_post_in_a_group)
 	EXPECT_FALSE(got.complete);
 }
 
+TEST_F(facebook_test, keeps_the_link_that_a_post_shows)
+{
+	for (const char *name : { "link.html", "link_wrapped.html" }) {
+		http = fake_http();
+		on(kPost, name);
+		EXPECT_FALSE(fetch(kPost));
+		EXPECT_TRUE(got.complete) << got.missing;
+		EXPECT_TRUE(got.media.empty()) << "the other page's picture";
+		ASSERT_EQ(got.links.size(), 1u);
+		EXPECT_EQ(got.links[0].url, "https://news.example.com/a?id=1");
+		EXPECT_EQ(got.links[0].title, "An \"article\"");
+	}
+
+	http = fake_http();
+	on(kPost, "link_odd.html");
+	EXPECT_FALSE(fetch(kPost));
+	EXPECT_FALSE(got.complete);
+	EXPECT_TRUE(got.links.empty());
+
+	http = fake_http();
+	on(kPost, "link_preview.html");
+	EXPECT_FALSE(fetch(kPost));
+	EXPECT_FALSE(got.complete);
+	EXPECT_TRUE(got.media.empty()) << "the other page's picture";
+}
+
 TEST_F(facebook_test, finds_what_a_shared_link_leads_to)
 {
 	const std::string mark = "?rdid=x&share_url=y";

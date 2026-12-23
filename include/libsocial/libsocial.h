@@ -143,6 +143,17 @@ LIBSOCIAL_API int libsocial_post_media_height(
 LIBSOCIAL_API const char *libsocial_post_media_description(
 	const struct libsocial_post *post, size_t index);
 
+/*
+ * The pages elsewhere that the post shows a preview of, counted from 0.
+ * For an index past the last one, these return "".
+ */
+LIBSOCIAL_API size_t libsocial_post_link_count(
+	const struct libsocial_post *post);
+LIBSOCIAL_API const char *libsocial_post_link_url(
+	const struct libsocial_post *post, size_t index);
+LIBSOCIAL_API const char *libsocial_post_link_title(
+	const struct libsocial_post *post, size_t index);
+
 /* For the flags of libsocial_save(). */
 #define LIBSOCIAL_SAVE_OVERWRITE	(1u << 0)
 

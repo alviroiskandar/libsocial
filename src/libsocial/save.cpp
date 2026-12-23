@@ -283,7 +283,7 @@ static std::string metadata(const platform_module &m, const post &p,
 			    const std::vector<media_file> &files)
 {
 	object_writer o(""), author("  ");
-	std::string media;
+	std::string media, links;
 
 	author.text("id", p.author.id);
 	author.text("username", p.author.username);
@@ -316,6 +316,15 @@ static std::string metadata(const platform_module &m, const post &p,
 		o.text("created_at", format_time(p.created_at));
 	o.raw("complete", p.complete ? "true" : "false");
 	o.text("missing", p.missing);
+	for (const post_link &l : p.links) {
+		object_writer f("    ");
+
+		f.text("url", l.url);
+		f.text("title", l.title);
+		links += (links.empty() ? "\n    " : ",\n    ") + f.str();
+	}
+	if (!links.empty())
+		o.raw("links", "[" + links + "\n  ]");
 	o.raw("media", media.empty() ? "[]" : "[" + media + "\n  ]");
 	o.text("saved_by", "libsocial " LIBSOCIAL_VERSION_STRING);
 	return o.str() + "\n";

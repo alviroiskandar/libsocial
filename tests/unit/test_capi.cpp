@@ -72,3 +72,14 @@ TEST(capi, lets_no_exception_out)
 		  LIBSOCIAL_ERR_INTERNAL);
 	EXPECT_EQ(post, nullptr);
 }
+
+TEST(capi, gives_the_links)
+{
+	libsocial_post post;
+
+	post.p.links = {{ "https://example.com/", "A page" }};
+	EXPECT_EQ(libsocial_post_link_count(&post), 1u);
+	EXPECT_STREQ(libsocial_post_link_url(&post, 0), "https://example.com/");
+	EXPECT_STREQ(libsocial_post_link_title(&post, 0), "A page");
+	EXPECT_STREQ(libsocial_post_link_url(&post, 1), "");
+}

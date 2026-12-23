@@ -23,6 +23,8 @@ static void show(const struct libsocial_post *post)
 		       libsocial_post_media_type(post, i) ==
 		       LIBSOCIAL_MEDIA_VIDEO ? "video" : "photo",
 		       libsocial_post_media_url(post, i));
+	for (i = 0; i < libsocial_post_link_count(post); i++)
+		printf("link: %s\n", libsocial_post_link_url(post, i));
 	if (!libsocial_post_is_complete(post))
 		printf("Not complete, it lacks: %s\n",
 		       libsocial_post_missing(post));

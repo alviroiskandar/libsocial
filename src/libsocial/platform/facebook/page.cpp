@@ -202,6 +202,32 @@ static bool read_video(const json_object &m, media_item *out)
 	return !out->url.empty() || !out->id.empty();
 }
 
+/*
+ * The preview of a page elsewhere. Its address may be wrapped into one of
+ * l.facebook.com, which counts who follows it.
+ */
+static bool read_link(const json_object &attachment, post *out)
+{
+	static const char kLink[] =
+		"/story_attachment_link_renderer/attachment/web_link/url";
+	post_link link;
+	std::string to;
+	url u;
+
+	if (json_string(attachment, "/media/__typename") !=
+		    "GenericAttachmentMedia" ||
+	    !url::parse(json_string(attachment, kLink), &u))
+		return false;
+	if (u.host() == "l.facebook.com" && u.parameter("u", &to) &&
+	    !url::parse(to, &u))
+		return false;
+	u.remove_parameter("fbclid");
+	link.url = u.str();
+	link.title = json_string(attachment, "/title_with_entities/text");
+	out->links.push_back(std::move(link));
+	return true;
+}
+
 static std::string unreadable(const std::string &kind)
 {
 	return "an attachment that libsocial cannot read" +
@@ -253,6 +279,8 @@ static void read_attachment(const json_object &a, facebook_album *album,
 		out->media.push_back(std::move(item));
 		return;
 	}
+	if (json_get(a, "/styles/attachment", &inner) && read_link(inner, out))
+		return;
 
 	std::string kind = json_string(a, "/media/__typename");
 
@@ -285,7 +313,8 @@ static void read_story(const json_object &story, facebook_album *album,
 	}
 	if (json_get(content, "/attached_story", &shared))
 		add_missing(out, "the post that it shares");
-	if (out->text.empty() && out->media.empty() && out->complete)
+	if (out->text.empty() && out->media.empty() && out->links.empty() &&
+	    out->complete)
 		add_missing(out, "its content, which libsocial did not find");
 }
 
@@ -293,8 +322,12 @@ static void read_story(const json_object &story, facebook_album *album,
  * Photos are below a directory "...-6", the picture of the author, which
  * a post without a photo shows in its preview, below one with "-1".
  */
-static bool is_profile_picture(const url &u)
+static bool is_foreign_picture(const url &u)
 {
+	/* "external-...", the picture of a page that the post links to. */
+	if (u.host().compare(0, 8, "external") == 0)
+		return true;
+
 	const std::vector<std::string> path = u.segments();
 
 	return path.size() > 1 && path[1].size() > 2 &&
@@ -310,7 +343,7 @@ static void use_preview(const preview &p, const facebook_link &l, post *out)
 	if (l.group.empty())
 		out->author.name = p.title;
 	out->text = p.description;
-	if (url::parse(p.image, &image) && !is_profile_picture(image) &&
+	if (url::parse(p.image, &image) && !is_foreign_picture(image) &&
 	    full_size(p.image, &item.url))
 		out->media.push_back(std::move(item));
 	add_missing(out, "Facebook sent only a preview, which shows one photo "

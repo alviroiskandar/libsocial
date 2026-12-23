@@ -102,6 +102,9 @@ TEST_F(threads_test, reads_text_alone)
 	EXPECT_FALSE(fetch("text.html"));
 	EXPECT_EQ(got.text, "Only text");
 	EXPECT_TRUE(got.media.empty()) << "a link's preview is no media";
+	ASSERT_EQ(got.links.size(), 1u);
+	EXPECT_EQ(got.links[0].url, "https://example.com/");
+	EXPECT_EQ(got.links[0].title, "A page");
 	EXPECT_TRUE(got.complete) << got.missing;
 }
 

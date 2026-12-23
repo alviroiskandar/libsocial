@@ -48,8 +48,8 @@ server gives for it.
 ### The metadata file
 
 A JSON object with what is known of the post: platform, ID, address,
-the link it was fetched by, author, text, time, whether it is complete
-and what is missing, and for each media file its name, type, size in
+the link it was fetched by, author, text, time, whether it is complete and what is missing, the links
+that it shows, and for each media file its name, type, size in
 pixels and bytes, and the platform's description of it. Times are in
 UTC, as `2026-01-31T12:00:00Z`. Fields that are not known are left out
 rather than written empty.

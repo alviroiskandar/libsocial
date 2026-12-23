@@ -55,8 +55,10 @@ What else a post can hold is in `text_post_app_info`:
   account and is not returned.
 - `share_info.quoted_post`: a quoted post, which makes the post
   incomplete.
-- `link_preview_attachment` and `linked_inline_media`: what a link in the
-  text leads to. They are left out, and nothing is missing without them.
+- `link_preview_attachment`: the preview of a page elsewhere. Its `raw_url`
+  and `title` go into `post.links`; its picture is left out.
+- `linked_inline_media`: the media of a post that a link leads to. They
+  are left out, and nothing is missing without them.
 - `..._attachment_info`: polls and others. Any that is set makes the post
   incomplete.
 

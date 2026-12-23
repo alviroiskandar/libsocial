@@ -138,6 +138,14 @@ static void read_attachments(const json_object &o, post *out)
 
 	if (!json_get(o, kInfo, &info))
 		return;
+
+	post_link link;
+
+	/* "raw_url" leads there directly, "url" by way of Threads. */
+	link.url = json_string(info, "/link_preview_attachment/raw_url");
+	link.title = json_string(info, "/link_preview_attachment/title");
+	if (!link.url.empty())
+		out->links.push_back(std::move(link));
 	for (const auto &field : info) {
 		static const std::string_view kEnd = "_attachment_info";
 		const std::string_view key = field.key;

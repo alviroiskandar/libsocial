@@ -38,6 +38,8 @@ int main(int argc, char **argv)
 - `fetch()` blocks until the post is there or the call has failed. It
   changes the post only on success.
 - Look at `complete` before you treat a post as the whole of it.
+- `links` are pages that the post shows a preview of. Their addresses need
+  not be in the text.
 - The addresses of the media work for a limited time, in the order of
   days. Download them soon, and do not store the addresses.
 - A `client` belongs to one thread at a time. Use one per thread.

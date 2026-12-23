@@ -98,6 +98,7 @@ TEST_F(save_test, writes_media_text_and_metadata)
 	p.media[0].width = 800;
 	p.media[0].height = 600;
 	p.media[0].id = "41";
+	p.links = {{ "https://example.com/", "A page" }};
 
 	const error e = save();
 
@@ -127,6 +128,8 @@ TEST_F(save_test, writes_media_text_and_metadata)
 	EXPECT_EQ(json_string(o, "/author/name"), "A \"B\"");
 	EXPECT_EQ(json_string(o, "/text"), p.text);
 	EXPECT_EQ(json_string(o, "/created_at"), "2026-06-09T12:30:56Z");
+	EXPECT_EQ(json_string(o, "/links/0/url"), "https://example.com/");
+	EXPECT_EQ(json_string(o, "/links/0/title"), "A page");
 	EXPECT_EQ(json_string(o, "/media/0/file"), "facebook-42-1.jpg");
 	EXPECT_EQ(json_string(o, "/media/0/mime_type"), "image/jpeg");
 	EXPECT_TRUE(json_get(o, "/media/0/width", &n));

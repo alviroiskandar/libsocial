@@ -29,6 +29,8 @@ int main(int argc, char **argv)
 	for (const libsocial::media_item &m : post.media)
 		std::cout << (m.type == libsocial::media_type::video ?
 			      "video: " : "photo: ") << m.url << "\n";
+	for (const libsocial::post_link &l : post.links)
+		std::cout << "link: " << l.url << "\n";
 	if (!post.complete)
 		std::cout << "Not complete, it lacks: " << post.missing
 			  << "\n";

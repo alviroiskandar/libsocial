@@ -68,6 +68,12 @@ struct media_item {
 	std::string	description;
 };
 
+/* A page elsewhere that the post shows a preview of. */
+struct post_link {
+	std::string	url;
+	std::string	title;
+};
+
 /* Fields that are not known are empty. */
 struct post_author {
 	std::string	id;
@@ -94,6 +100,12 @@ struct post {
 
 	/* In the order in which the post shows them. */
 	std::vector<media_item>	media;
+
+	/*
+	 * The text need not have these addresses. The picture of a preview
+	 * is the other page's, and not among the media.
+	 */
+	std::vector<post_link>	links;
 
 	/*
 	 * False when a part of the post is or may be missing, and then

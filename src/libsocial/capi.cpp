@@ -277,6 +277,25 @@ const char *libsocial_post_media_description(const struct libsocial_post *post,
 	return m ? m->description.c_str() : "";
 }
 
+size_t libsocial_post_link_count(const struct libsocial_post *post)
+{
+	return post->p.links.size();
+}
+
+const char *libsocial_post_link_url(const struct libsocial_post *post,
+				    size_t index)
+{
+	return index < post->p.links.size() ?
+		post->p.links[index].url.c_str() : "";
+}
+
+const char *libsocial_post_link_title(const struct libsocial_post *post,
+				      size_t index)
+{
+	return index < post->p.links.size() ?
+		post->p.links[index].title.c_str() : "";
+}
+
 int libsocial_save(struct libsocial_client *client,
 		   const struct libsocial_post *post, const char *directory,
 		   unsigned int flags, struct libsocial_files **files)

@@ -2,7 +2,7 @@
 .\" Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
 .TH LIBSOCIAL_POST 3 2026-12-23 "libsocial 0.1.0" "Library Functions Manual"
 .SH NAME
-libsocial_post_id, libsocial_post_url, libsocial_post_source_url, libsocial_post_text, libsocial_post_created_at, libsocial_post_platform, libsocial_post_author_id, libsocial_post_author_username, libsocial_post_author_name, libsocial_post_author_url, libsocial_post_is_complete, libsocial_post_missing, libsocial_post_media_count, libsocial_post_media_type, libsocial_post_media_id, libsocial_post_media_url, libsocial_post_media_width, libsocial_post_media_height, libsocial_post_media_description \- read a post
+libsocial_post_id, libsocial_post_url, libsocial_post_source_url, libsocial_post_text, libsocial_post_created_at, libsocial_post_platform, libsocial_post_author_id, libsocial_post_author_username, libsocial_post_author_name, libsocial_post_author_url, libsocial_post_is_complete, libsocial_post_missing, libsocial_post_media_count, libsocial_post_media_type, libsocial_post_media_id, libsocial_post_media_url, libsocial_post_media_width, libsocial_post_media_height, libsocial_post_media_description, libsocial_post_link_count, libsocial_post_link_url, libsocial_post_link_title \- read a post
 .SH SYNOPSIS
 .nf
 .B #include <libsocial/libsocial.h>
@@ -32,6 +32,12 @@ libsocial_post_id, libsocial_post_url, libsocial_post_source_url, libsocial_post
 .BI "int libsocial_post_media_height(const struct libsocial_post *" post ","
 .BI "                                size_t " index ");"
 .BI "const char *libsocial_post_media_description(const struct libsocial_post *" post ","
+.BI "                                size_t " index ");"
+.PP
+.BI "size_t libsocial_post_link_count(const struct libsocial_post *" post ");"
+.BI "const char *libsocial_post_link_url(const struct libsocial_post *" post ","
+.BI "                                size_t " index ");"
+.BI "const char *libsocial_post_link_title(const struct libsocial_post *" post ","
 .BI "                                size_t " index ");"
 .fi
 .SH DESCRIPTION
@@ -100,11 +106,23 @@ Its size in pixels.
 .TP
 .BR libsocial_post_media_description ()
 What the platform says that it shows.
+.SS Links
+A post can show a preview of a page elsewhere, whose address its text may
+not have.
+There are
+.BR libsocial_post_link_count ()
+of them;
+.BR libsocial_post_link_url ()
+returns the address of one, and
+.BR libsocial_post_link_title ()
+its title.
+The picture of a preview belongs to the other page and is not one of the
+photos.
 .SH RETURN VALUE
 What is not known is an empty string or 0.
 For an
 .I index
-past the last photo or video, the functions return
+past the last photo, video or link, the functions return
 .BR LIBSOCIAL_MEDIA_NONE ,
 0 or an empty string.
 Strings are valid until
