@@ -7,7 +7,12 @@
 help:
 	@echo "Targets:"
 	@echo "  check-todo     check docs/TODO.md against docs/todo/"
+	@echo "  check-design   check the design's files, its index and references to it"
 
 .PHONY: check-todo
 check-todo:
 	@scripts/check-todo.py
+
+.PHONY: check-design
+check-design:
+	@scripts/check-design.py
