@@ -34,6 +34,7 @@ help:
 	@echo "  check-todo     check docs/TODO.md against docs/todo/"
 	@echo "  check-design   check the design's files, its index and references to it"
 	@echo "  check-commits  check the commit messages of RANGE ($(RANGE))"
+	@echo "  check-release  check that everything names the release TAG=vX.Y.Z, and its tag"
 	@echo "  clean          remove what the targets above built"
 
 .PHONY: build
@@ -96,6 +97,10 @@ check-design:
 .PHONY: check-commits
 check-commits:
 	@scripts/check-commits.py $(RANGE)
+
+.PHONY: check-release
+check-release:
+	@scripts/check-release.py $(TAG)
 
 .PHONY: clean
 clean:

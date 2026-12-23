@@ -102,3 +102,32 @@ are a post of each platform and kind that will stay, such as your own,
 with every form of link. `"complete": false` is for posts that are
 expected to lack something, and `"largest_video": true` for videos in
 more than 720 pixels, whose size is checked too.
+
+## Releases
+
+A release is an annotated and signed tag on `dev`, `vX.Y.Z`; `master`
+stays where it is. The numbers are explained in design.md section 3,
+Versions and the ABI. A published tag is never moved or used again: a
+mistake is repaired by the next release.
+
+1. Set the version in `CMakeLists.txt` and in the first lines of the
+   manual pages. Raise `LIBSOCIAL_SOVERSION` if programs in C++ have to be
+   built again.
+2. Write `docs/changelog/vX.Y.Z.md` from the files under
+   `docs/changelog/unreleased/`, delete those, and add the release to the
+   top of the list in `docs/changelog.md`.
+3. Run `make check-release TAG=vX.Y.Z`, `make -j ci` and `make test-live`,
+   and commit.
+4. When GitHub has passed the commit, tag it, check the tag, and push both:
+
+```bash
+scripts/check-release.py --message vX.Y.Z | git tag -s -F - vX.Y.Z
+```
+
+```bash
+make check-release TAG=vX.Y.Z
+```
+
+```bash
+git push origin dev vX.Y.Z
+```
