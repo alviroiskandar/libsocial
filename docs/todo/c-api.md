@@ -20,7 +20,7 @@ are not written in C++.
 
 ## Depends on
 
-- `save-post`
+Nothing.
 
 ## Done when
 

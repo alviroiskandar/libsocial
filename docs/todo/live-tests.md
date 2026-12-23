@@ -16,7 +16,6 @@ taken. Only a real request shows that a platform has changed.
 
 ## Depends on
 
-- `save-post`
 - `instagram-photo-posts`
 
 ## Done when

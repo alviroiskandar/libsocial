@@ -63,9 +63,11 @@ add_library(libsocial_objects OBJECT
 	src/libsocial/platform/facebook/link.cpp
 	src/libsocial/platform/facebook/page.cpp
 	src/libsocial/platform/registry.cpp
+	src/libsocial/save.cpp
 	src/libsocial/util/file_type.cpp
 	src/libsocial/util/html.cpp
 	src/libsocial/util/json.cpp
+	src/libsocial/util/json_writer.cpp
 	src/libsocial/util/time.cpp
 	src/libsocial/util/url.cpp
 	src/libsocial/version.cpp)

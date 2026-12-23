@@ -3,6 +3,7 @@
  * Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
  */
 #include <libsocial/platform/platform.hpp>
+#include <libsocial/save.hpp>
 
 namespace libsocial {
 
@@ -90,6 +91,23 @@ error client::fetch(const std::string &link, post *out)
 		return e;
 	return fetch_post(all_platforms(), *impl_->options.http,
 			  impl_->options, link, out);
+}
+
+error client::save(const post &p, const std::string &directory,
+		   const save_options &options, saved_files *out)
+{
+	const platform_module *m = find_platform(all_platforms(), p.platform);
+
+	if (!m)
+		return error(errc::invalid_argument,
+			     "not a post that fetch() returned");
+	if (error e = impl_->prepare())
+		return e;
+
+	fetcher f(*impl_->options.http, limits_of(impl_->options));
+
+	return save_post(*m, f, headers_of(*m, impl_->options), p, directory,
+			 options, out);
 }
 
 } /* namespace libsocial */

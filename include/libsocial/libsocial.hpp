@@ -129,6 +129,18 @@ struct client_options {
 	std::shared_ptr<http_client>	http;
 };
 
+struct save_options {
+	/* Replace files of the same names; otherwise they are an error. */
+	bool	overwrite = false;
+};
+
+/* The paths of the files that save() made. */
+struct saved_files {
+	std::vector<std::string>	media;	/* in the post's order */
+	std::string			text;	/* empty without a text */
+	std::string			metadata;
+};
+
 /*
  * Used by one thread at a time; several clients work side by side. Its
  * connections stay open for the next call.
@@ -148,6 +160,16 @@ public:
 	 * post::complete then.
 	 */
 	error fetch(const std::string &link, post *out);
+
+	/*
+	 * Downloads the media of a post that fetch() returned into a
+	 * directory that exists, with the text and the metadata beside
+	 * them: docs/design.md section 6, Saving. On failure the directory
+	 * is as it was, unless files were being overwritten.
+	 */
+	error save(const post &p, const std::string &directory,
+		   const save_options &options = save_options(),
+		   saved_files *out = nullptr);
 
 private:
 	struct impl;

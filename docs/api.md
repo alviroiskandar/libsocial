@@ -42,6 +42,24 @@ int main(int argc, char **argv)
   days. Download them soon, and do not store the addresses.
 - A `client` belongs to one thread at a time. Use one per thread.
 
+### Saving it
+
+```cpp
+libsocial::saved_files files;
+
+if (libsocial::error e = client.save(post, "downloads", {}, &files))
+	std::cerr << e.message() << "\n";
+for (const std::string &path : files.media)
+	std::cout << path << "\n";
+```
+
+The directory has to exist. It gets the media as
+`facebook-<id>-1.jpg` and so on, the text as `facebook-<id>.txt`, and
+what else is known as `facebook-<id>.json`. If files of the post are
+there already, the call fails with `already_exists`; set
+`save_options::overwrite` to replace them. A failed call leaves no files
+behind.
+
 ### Errors
 
 A function that can fail returns an `error`, which is true when

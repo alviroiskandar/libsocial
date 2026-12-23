@@ -88,7 +88,6 @@ plain ASCII. It prints nothing when all is well.
 
 ## Library
 
-- [`save-post`](todo/save-post.md): Save a post's media, text and metadata as files.
 - [`c-api`](todo/c-api.md): The C API with its manual pages, and examples in C and C++.
 - [`rate-limiting`](todo/rate-limiting.md): Find out how many requests the platforms accept, and recognize their refusals.
 - [`cookies-login`](todo/cookies-login.md): Fetch what a logged in user may see, with the cookies of their session (optional).
