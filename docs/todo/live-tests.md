@@ -16,7 +16,7 @@ taken. Only a real request shows that a platform has changed.
 
 ## Depends on
 
-- `instagram-photo-posts`
+Nothing.
 
 ## Done when
 

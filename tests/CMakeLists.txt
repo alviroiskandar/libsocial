@@ -31,3 +31,4 @@ libsocial_add_test(test_curl_client LABEL network SOURCES network/test_curl_clie
 libsocial_add_test(test_client LABEL unit SOURCES unit/test_client.cpp)
 libsocial_add_test(test_facebook LABEL unit SOURCES unit/test_facebook.cpp)
 libsocial_add_test(test_save LABEL unit SOURCES unit/test_save.cpp)
+libsocial_add_test(test_instagram LABEL unit SOURCES unit/test_instagram.cpp)

@@ -65,7 +65,8 @@ Every form of link holds a shortcode, and the post's page is
 `/p/<shortcode>/`. The module reads the media object of that shortcode,
 and each item when the post has several. The preview's image is a
 cropped thumbnail, so a page without the media object is an error, not
-an incomplete post.
+an incomplete post. The media objects are those that Threads has too, and
+`platform/meta/` reads them for both.
 
 ### Adding a platform
 

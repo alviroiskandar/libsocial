@@ -3,6 +3,7 @@
  * Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
  */
 #include <libsocial/platform/facebook/page.hpp>
+#include <libsocial/platform/platform.hpp>
 #include <libsocial/util/html.hpp>
 #include <libsocial/util/json.hpp>
 
@@ -11,14 +12,6 @@
 namespace libsocial {
 
 static const char kSite[] = "https://www.facebook.com/";
-
-static void add_missing(post *p, const std::string &what)
-{
-	p->complete = false;
-	if (!p->missing.empty())
-		p->missing += "; ";
-	p->missing += what;
-}
 
 /*
  * A photo's address ends in the size to scale it down to, "ctp", which

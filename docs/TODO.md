@@ -99,10 +99,9 @@ plain ASCII. It prints nothing when all is well.
 - [`facebook-video`](todo/facebook-video.md): Fetch videos and reels.
 - [`facebook-share-links`](todo/facebook-share-links.md): Take the links of the share button and of posts in public groups.
 
-## Instagram
+## Instagram and Threads
 
-- [`instagram-photo-posts`](todo/instagram-photo-posts.md): Fetch public Instagram posts with a text and one or more photos.
-- [`instagram-video`](todo/instagram-video.md): Fetch reels and the videos in posts.
+- [`video-full-quality`](todo/video-full-quality.md): Fetch videos in more than 720 pixels, by joining separate files (optional).
 
 ## Other platforms
 

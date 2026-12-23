@@ -32,6 +32,7 @@ namespace libsocial {
 enum class platform_id {
 	unknown = 0,
 	facebook = 1,
+	instagram = 2,
 };
 
 /* In lower case, as file names begin with it: "facebook". */

@@ -21,7 +21,7 @@ It is one of the four platforms libsocial is meant for.
 
 ## Depends on
 
-- `instagram-photo-posts`
+Nothing.
 
 ## Done when
 

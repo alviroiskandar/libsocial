@@ -13,8 +13,7 @@ in the same series as the module.
 ## Files
 
 - [Facebook](platforms/facebook.md): text and photo posts.
-
-Instagram is next (`instagram-photo-posts` in [TODO.md](TODO.md)).
+- [Instagram](platforms/instagram.md): photo and video posts.
 
 ## Template
 

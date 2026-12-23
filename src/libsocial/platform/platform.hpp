@@ -52,6 +52,9 @@ public:
 	virtual std::vector<http_header> headers(void) const;
 };
 
+/* Marks a post incomplete and adds what it lacks to post::missing. */
+void add_missing(post *p, const std::string &what);
+
 /* The headers of a browser in which a person opens a link. */
 std::vector<http_header> browser_headers(void);
 

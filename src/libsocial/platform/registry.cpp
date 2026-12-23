@@ -3,6 +3,7 @@
  * Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
  */
 #include <libsocial/platform/facebook/facebook.hpp>
+#include <libsocial/platform/instagram/instagram.hpp>
 #include <libsocial/platform/platform.hpp>
 
 namespace libsocial {
@@ -16,7 +17,8 @@ platform_module::~platform_module(void) = default;
 const platform_table &all_platforms(void)
 {
 	static const facebook_module facebook;
-	static const platform_table table = { &facebook };
+	static const instagram_module instagram;
+	static const platform_table table = { &facebook, &instagram };
 
 	return table;
 }
@@ -63,6 +65,14 @@ std::vector<http_header> browser_headers(void)
 std::vector<http_header> platform_module::headers(void) const
 {
 	return browser_headers();
+}
+
+void add_missing(post *p, const std::string &what)
+{
+	p->complete = false;
+	if (!p->missing.empty())
+		p->missing += "; ";
+	p->missing += what;
 }
 
 const char *platform_name(platform_id p) noexcept
