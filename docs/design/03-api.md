@@ -70,7 +70,7 @@ people. The codes tell apart what a program can do about them:
 | `http_status` | another HTTP status than expected |
 | `refused_host` | a redirect or a media address leads away from the platform |
 | `network_failed` | no connection, or it broke |
-| `tls_failed` | the server's certificate was not accepted |
+| `tls_failed` | no secure connection, for example because of the server's certificate |
 | `timed_out` | a limit of time was reached |
 | `too_large` | a limit of size was reached |
 | `already_exists` | saving would overwrite a file |

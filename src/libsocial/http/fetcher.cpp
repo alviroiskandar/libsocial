@@ -1,0 +1,222 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+/*
+ * Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
+ */
+#include <libsocial/http/fetcher.hpp>
+
+namespace libsocial {
+
+static const int kMaxRedirects = 8;
+
+http_sink::~http_sink(void) = default;
+http_client::~http_client(void) = default;
+
+static bool same_name(std::string_view a, std::string_view b)
+{
+	auto lower = [](char c) {
+		return c >= 'A' && c <= 'Z' ? c - 'A' + 'a' : c + 0;
+	};
+
+	if (a.size() != b.size())
+		return false;
+	for (std::size_t i = 0; i < a.size(); i++) {
+		if (lower(a[i]) != lower(b[i]))
+			return false;
+	}
+	return true;
+}
+
+const std::string *http_response::header(std::string_view name) const
+{
+	for (const http_header &h : headers) {
+		if (same_name(h.name, name))
+			return &h.value;
+	}
+	return nullptr;
+}
+
+/* Without the query: it is long, and may hold a signature. */
+static std::string shown(const url &u)
+{
+	return u.scheme() + "://" + u.host() + u.path();
+}
+
+namespace {
+
+class string_sink : public http_sink {
+public:
+	explicit string_sink(std::string *out) : out_(out) {}
+
+	error write(const char *data, std::size_t size) override
+	{
+		out_->append(data, size);
+		return error();
+	}
+
+private:
+	std::string	*out_;
+};
+
+/* Passes on the body of a success, and drops all others. */
+class limited_sink : public http_sink {
+public:
+	limited_sink(http_sink &to, const http_response &res,
+		     std::uint64_t max, std::string what):
+		to_(to), res_(res), max_(max), what_(std::move(what))
+	{
+	}
+
+	error write(const char *data, std::size_t size) override;
+
+private:
+	error too_large(void) const
+	{
+		return error(errc::too_large, what_ + " has more than " +
+			     std::to_string(max_) + " bytes");
+	}
+
+	http_sink		&to_;
+	const http_response	&res_;
+	const std::uint64_t	max_;
+	std::uint64_t		size_ = 0;
+	const std::string	what_;
+};
+
+} /* namespace */
+
+/* Whether the server announces more than "max" bytes. */
+static bool announces_more(const http_response &res, std::uint64_t max)
+{
+	const std::string *length = res.header("Content-Length");
+	std::uint64_t n = 0;
+
+	if (!length || length->empty())
+		return false;
+	for (char c : *length) {
+		if (c < '0' || c > '9')
+			return false;
+		n = n * 10 + static_cast<std::uint64_t>(c - '0');
+		if (n > max)
+			return true;
+	}
+	return false;
+}
+
+error limited_sink::write(const char *data, std::size_t size)
+{
+	if (size_ == 0 && announces_more(res_, max_))
+		return too_large();
+	if (size > max_ - size_)
+		return too_large();
+	size_ += size;
+	if (res_.status < 200 || res_.status > 299)
+		return error();
+	return to_.write(data, size);
+}
+
+/* A line break in a header would begin another one. */
+static error check_headers(const std::vector<http_header> &headers)
+{
+	for (const http_header &h : headers) {
+		for (char c : h.name + h.value) {
+			if (c == '\r' || c == '\n' || c == '\0')
+				return error(errc::invalid_argument,
+					     "a request header holds a line "
+					     "break or a null byte");
+		}
+	}
+	return error();
+}
+
+error fetcher::follow(url u, http_request req, const url_check &check,
+		      std::uint64_t max_size, http_sink &body,
+		      http_response *res, url *last)
+{
+	if (error e = check_headers(req.headers))
+		return e;
+
+	for (int hop = 0; hop <= kMaxRedirects; hop++) {
+		if (u.scheme() != "https")
+			return error(errc::refused_host, shown(u) +
+				     " is not an https address");
+		if (error e = check(u))
+			return e;
+
+		*res = http_response();
+		req.url = u.str();
+
+		limited_sink sink(body, *res, max_size, shown(u));
+
+		if (error e = http_.get(req, sink, res))
+			return e;
+
+		const std::string *location = res->header("Location");
+
+		if (res->status < 300 || res->status > 399 || !location) {
+			*last = std::move(u);
+			return error();
+		}
+
+		url next;
+
+		if (!u.resolve(*location, &next))
+			return error(errc::layout_changed, shown(u) +
+				     " redirects to an address that is no "
+				     "valid URL");
+		u = std::move(next);
+	}
+	return error(errc::network_failed, shown(u) +
+		     " is one redirect too many");
+}
+
+static error check_status(const http_response &res, const url &u)
+{
+	if (res.status >= 200 && res.status <= 299)
+		return error();
+
+	const std::string what = shown(u) + " answered with status " +
+		std::to_string(res.status);
+
+	return error(res.status == 429 ? errc::rate_limited :
+		     errc::http_status, what);
+}
+
+error fetcher::get_page(const url &u, const std::vector<http_header> &headers,
+			const url_check &check, page *out)
+{
+	http_request req;
+	http_response res;
+
+	req.headers = headers;
+	req.connect_timeout = limits_.connect_timeout;
+	req.total_timeout = limits_.page_timeout;
+	out->body.clear();
+
+	string_sink sink(&out->body);
+
+	if (error e = follow(u, std::move(req), check, limits_.max_page_size,
+			     sink, &res, &out->address))
+		return e;
+	if (res.status == 404 || res.status == 410)
+		return error(errc::unavailable, shown(out->address) +
+			     " does not exist");
+	return check_status(res, out->address);
+}
+
+error fetcher::download(const url &u, const std::vector<http_header> &headers,
+			const url_check &check, http_sink &body,
+			http_response *res)
+{
+	http_request req;
+	url last;
+
+	req.headers = headers;
+	req.connect_timeout = limits_.connect_timeout;
+	req.stall_timeout = limits_.stall_timeout;
+	if (error e = follow(u, std::move(req), check, limits_.max_media_size,
+			     body, res, &last))
+		return e;
+	return check_status(*res, last);
+}
+
+} /* namespace libsocial */
