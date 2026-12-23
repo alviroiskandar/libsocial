@@ -134,6 +134,68 @@ TEST_F(facebook_test, reads_the_post_and_not_its_neighbors)
 	EXPECT_EQ(http.requests.size(), 1u);
 }
 
+TEST_F(facebook_test, reads_every_photo_in_order)
+{
+	on(kPost, "album.html");
+	EXPECT_FALSE(fetch(kPost));
+	EXPECT_TRUE(got.complete) << got.missing;
+	ASSERT_EQ(got.media.size(), 3u);
+	EXPECT_EQ(got.media[0].id, "11");
+	EXPECT_EQ(got.media[1].id, "12");
+	EXPECT_EQ(got.media[2].id, "13");
+	EXPECT_EQ(got.media[1].url,
+		  "https://scontent.example.fbcdn.net/v/t39.30808-6/12_n.jpg"
+		  "?stp=dst-jpg_tt6&cstp=mx2000x1840&oh=signature");
+	EXPECT_EQ(got.media[1].width, 2000);
+	EXPECT_EQ(got.media[1].height, 1840);
+	EXPECT_EQ(got.media[1].description, "May be a picture of 12");
+}
+
+TEST_F(facebook_test, asks_for_the_rest_of_a_large_album)
+{
+	const std::string kAlbum =
+		kSite + "media/set/?set=pcb.2000000000000001";
+
+	on(kPost, "album_cut.html");
+	on(kAlbum, "album_page.html");
+	EXPECT_FALSE(fetch(kPost));
+	EXPECT_TRUE(got.complete) << got.missing;
+	ASSERT_EQ(got.media.size(), 9u);
+	for (std::size_t i = 0; i < 9; i++)
+		EXPECT_EQ(got.media[i].id, std::to_string(11 + i));
+	EXPECT_EQ(got.media[0].width, 2000) << "from the post's page";
+	EXPECT_EQ(got.media[8].url,
+		  "https://scontent.example.fbcdn.net/v/t39.30808-6/19_n.jpg"
+		  "?stp=dst-jpg_tt6&cstp=mx2048x1365&oh=signature");
+	EXPECT_EQ(got.media[8].width, 2048) << "not that of the small one";
+	EXPECT_EQ(got.media[8].height, 1365);
+	EXPECT_EQ(http.requests.size(), 2u);
+}
+
+TEST_F(facebook_test, counts_what_is_missing_of_an_album)
+{
+	const std::string kAlbum =
+		kSite + "media/set/?set=pcb.2000000000000001";
+
+	on(kPost, "album_cut.html");
+	on(kAlbum, "album_page_part.html");
+	EXPECT_FALSE(fetch(kPost));
+	EXPECT_EQ(got.media.size(), 3u);
+	EXPECT_FALSE(got.complete);
+	EXPECT_NE(got.missing.find("Video"), std::string::npos);
+	EXPECT_NE(got.missing.find("5 of its 9"), std::string::npos)
+		<< got.missing;
+
+	/* Neither a login page nor another album is a reason to fail. */
+	http = fake_http();
+	on(kPost, "album_cut.html");
+	http.redirect(kAlbum, kSite + "login/?next=x");
+	EXPECT_FALSE(fetch(kPost));
+	EXPECT_EQ(got.media.size(), 2u);
+	EXPECT_NE(got.missing.find("7 of its 9"), std::string::npos)
+		<< got.missing;
+}
+
 TEST_F(facebook_test, resolves_a_photo_id)
 {
 	const char *const kLinks[] = {
@@ -199,10 +261,16 @@ TEST_F(facebook_test, does_not_take_the_authors_picture_for_a_photo)
 
 TEST_F(facebook_test, says_what_it_leaves_out)
 {
-	on(kPost + "1", "album.html");
-	EXPECT_FALSE(fetch(kPost + "1"));
+	on(kPost + "4", "album_mixed.html");
+	EXPECT_FALSE(fetch(kPost + "4"));
+	EXPECT_EQ(got.media.size(), 1u);
 	EXPECT_FALSE(got.complete);
-	EXPECT_NE(got.missing.find("photos"), std::string::npos);
+	EXPECT_NE(got.missing.find("Video"), std::string::npos);
+
+	on(kPost + "5", "album_uncounted.html");
+	EXPECT_FALSE(fetch(kPost + "5"));
+	EXPECT_EQ(got.media.size(), 1u);
+	EXPECT_FALSE(got.complete);
 
 	on(kPost + "2", "video.html");
 	EXPECT_FALSE(fetch(kPost + "2"));

@@ -94,7 +94,6 @@ plain ASCII. It prints nothing when all is well.
 
 ## Facebook
 
-- [`facebook-multi-photo`](todo/facebook-multi-photo.md): Fetch all photos of a post that has several.
 - [`facebook-video`](todo/facebook-video.md): Fetch videos and reels.
 - [`facebook-share-links`](todo/facebook-share-links.md): Take the links of the share button and of posts in public groups.
 

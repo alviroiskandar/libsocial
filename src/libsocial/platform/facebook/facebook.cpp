@@ -77,6 +77,23 @@ static error resolve(const fetch_context &ctx, const std::string &id,
 	return error();
 }
 
+/*
+ * Fetches what the post's page left out of an album. The post is worth
+ * having without it, so a failure makes it incomplete and is none.
+ */
+static void complete_album(const fetch_context &ctx,
+			   const facebook_album &album, post *out)
+{
+	page p;
+
+	if (album.set.empty() ||
+	    ctx.http.get_page(make_url("media/set/?set=" +
+				       url_encode(album.set)),
+			      ctx.headers, check_page, &p))
+		p.body.clear();
+	add_facebook_album(p.body, album, out);
+}
+
 error facebook_module::fetch(const fetch_context &ctx, const url &link,
 			     post *out) const
 {
@@ -92,17 +109,20 @@ error facebook_module::fetch(const fetch_context &ctx, const url &link,
 				     embed.permalink.id);
 
 	for (int attempt = 1;; attempt++) {
+		facebook_album album;
 		post found;
 		page p;
 
 		if (error e = ctx.http.get_page(address, ctx.headers,
 						check_page, &p))
 			return e;
-		if (error e = read_facebook_page(p.body, &found))
+		if (error e = read_facebook_page(p.body, &found, &album))
 			return e;
 		if (found.created_at != 0 || attempt == kAttempts) {
 			if (found.created_at == 0)
 				found.created_at = embed.created_at;
+			if (album.cut())
+				complete_album(ctx, album, &found);
 			*out = std::move(found);
 			return error();
 		}

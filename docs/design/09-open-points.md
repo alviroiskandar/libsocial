@@ -3,9 +3,6 @@
 - **X's changes** ([decision](decisions/2026-12-23-x-guest-token.md)):
   the query that the module sends belongs to one version of X's page. How
   often it has to be looked up again will show.
-- **Facebook posts with several photos** (`facebook-multi-photo`): how
-  the page's JSON lists them is not known. Until it is, such a post
-  comes back incomplete.
 - **Facebook's videos** (`facebook-video`): which addresses the pages
   name, and whether sound and picture come in one file. Until then a
   post with a video comes back incomplete.

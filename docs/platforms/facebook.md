@@ -1,9 +1,8 @@
 # Facebook
 
-Public posts with a text and one photo, or a text alone, are fetched
-whole. A post with several photos, a video, a shared post or another
-kind of attachment comes back incomplete, with the text and what could
-be read.
+Public posts with a text and any number of photos are fetched whole. A
+post with a video, a shared post or another kind of attachment comes back
+incomplete, with the text and what could be read.
 
 ## Links
 
@@ -70,6 +69,19 @@ request to request, also on one connection.
   names one photo at most and no time, and whether a long text is
   shortened has not been checked.
 
+A post with several photos has one attachment, whose
+`styles.attachment` lists them in `all_subattachments`: up to five in
+`nodes`, and how many there are in `count`. For a single photo the list
+is there and empty. When it is cut, the module asks for the album's page,
+
+    /media/set/?set=<mediaset_token>
+
+which is served without a login. Its JSON has an object with all photos
+in `media.edges`, in the same order; the module knows the right object by
+the photos that it has already. Those that only this page lists come
+without a description. If the page does not come, or has fewer photos than
+`count`, the post is incomplete and says how many it lacks.
+
 `og:url` is in both and has the post's number, which the module then
 looks for. Look-alikes in the JSON: posts of other people, suggested
 below (`related_discussions_stories`), have the same form with another
@@ -84,7 +96,8 @@ the page has the data, and falls back to the preview.
 Photos are JPEG files on hosts below `fbcdn.net`. Their addresses are
 signed, except for the parameter `ctp`, which has the size to scale down
 to (`s640x640`). Without it the photo comes in the size that
-`viewer_image` says. Leaving out `stp` or `cstp` ends in status 403.
+`viewer_image` says, which is also in `cstp` (`mx2048x1365`). Leaving out
+`stp` or `cstp` ends in status 403.
 
 The files carry no EXIF data, only a mark of Facebook's own. The preview
 of a post without a photo shows the author's picture; its path has a
@@ -104,7 +117,6 @@ Not known. Some 80 requests in an hour were answered.
 
 ## Not supported
 
-- several photos: `facebook-multi-photo`
 - videos and reels, `fb.watch`: `facebook-video`
 - `/share/...` and posts in groups: `facebook-share-links`
 - posts behind a login: `cookies-login`
@@ -113,6 +125,8 @@ Not known. Some 80 requests in an hour were answered.
 
 On 2026-12-23, without a login, from an address of a data center, with
 one post that has a text and a photo. The variant with the data came in
-16 of 28 requests with a browser's headers and in none of 5 without. The
-JSON of posts of other kinds has not been seen; the module recognizes
-them by what they lack.
+16 of 28 requests with a browser's headers and in none of 5 without. Posts with 2,
+4 and 10 photos were added the same day; the album's page came with its
+list in 6 of 6 requests, for albums of 1, 2 and 10. No album that needs a
+second page was seen. Attachments of other kinds have not been seen; the
+module recognizes them by what they lack.

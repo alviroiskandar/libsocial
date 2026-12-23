@@ -7,6 +7,8 @@
 #include <libsocial/util/html.hpp>
 #include <libsocial/util/json.hpp>
 
+#include <algorithm>
+#include <cstdio>
 #include <cstdlib>
 
 namespace libsocial {
@@ -133,40 +135,104 @@ static bool find_story(std::string_view page, const std::string &id,
 	return false;
 }
 
-static void read_attachment(const json_object &a, post *out)
+/*
+ * The address says how large the photo is at most, "cstp=mx2048x1365",
+ * which without "ctp" is how large it comes.
+ */
+static void read_size(const std::string &address, media_item *out)
 {
-	json_object m, known;
-	json_array more;
-	media_item item;
-	std::int64_t width, height;
+	std::string v;
+	int width, height;
+	char rest;
+	url u;
 
-	if (json_get(a, "/styles/attachment/all_subattachments/nodes", &more) &&
-	    more.size() > 0)
-		return add_missing(out, "some of its " +
-				   std::to_string(more.size()) +
-				   " or more photos");
-	if (!json_get(a, "/styles/attachment/media", &m) ||
-	    json_string(m, "/__typename") != "Photo" ||
-	    !full_size(json_string(m, "/photo_image/uri"), &item.url)) {
-		std::string kind = json_string(a, "/media/__typename");
-
-		if (kind.empty())
-			kind = json_string(a, "/styles/__typename");
-		return add_missing(out, "an attachment that libsocial cannot "
-				   "read" + (kind.empty() ? "" :
-					     " (" + kind + ")"));
+	if (url::parse(address, &u) && u.parameter("cstp", &v) &&
+	    std::sscanf(v.c_str(), "mx%5dx%5d%c", &width, &height, &rest) == 2) {
+		out->width = width;
+		out->height = height;
 	}
-	item.id = json_string(m, "/id");
-	item.description = json_string(m, "/accessibility_caption");
-	if (json_get(m, "/viewer_image/width", &width) &&
-	    json_get(m, "/viewer_image/height", &height)) {
-		item.width = static_cast<int>(width);
-		item.height = static_cast<int>(height);
-	}
-	out->media.push_back(std::move(item));
 }
 
-static void read_story(const json_object &story, post *out)
+/* False when it is no photo, or has no address. */
+static bool read_photo(const json_object &m, const char *address,
+		       media_item *out)
+{
+	std::int64_t width, height;
+
+	if (json_string(m, "/__typename") != "Photo" ||
+	    !full_size(json_string(m, address), &out->url))
+		return false;
+	out->id = json_string(m, "/id");
+	out->description = json_string(m, "/accessibility_caption");
+	if (json_get(m, "/viewer_image/width", &width) &&
+	    json_get(m, "/viewer_image/height", &height)) {
+		out->width = static_cast<int>(width);
+		out->height = static_cast<int>(height);
+	} else {
+		read_size(out->url, out);
+	}
+	return true;
+}
+
+static std::string unreadable(const std::string &kind)
+{
+	return "an attachment that libsocial cannot read" +
+	       (kind.empty() ? "" : " (" + kind + ")");
+}
+
+static void read_album(const json_object &a, const json_array &items,
+		       facebook_album *album, post *out)
+{
+	album->set = json_string(a, "/mediaset_token");
+	for (const auto &i : items) {
+		media_item item;
+		json_object o, m;
+
+		if (i.get(o) != simdjson::SUCCESS ||
+		    !json_get(o, "/media", &m)) {
+			album->listed.push_back("");
+			add_missing(out, unreadable(""));
+			continue;
+		}
+		album->listed.push_back(json_string(m, "/id"));
+		if (read_photo(m, "/viewer_image/uri", &item))
+			out->media.push_back(std::move(item));
+		else
+			add_missing(out, unreadable(
+					json_string(m, "/__typename")));
+	}
+	if (!json_get(a, "/all_subattachments/count", &album->count))
+		add_missing(out, "perhaps more photos, which Facebook did not "
+			    "count");
+}
+
+static void read_attachment(const json_object &a, facebook_album *album,
+			    post *out)
+{
+	json_object m, inner;
+	json_array items;
+	media_item item;
+
+	/* It is there, and empty, for a single photo. */
+	if (json_get(a, "/styles/attachment", &inner) &&
+	    json_get(inner, "/all_subattachments/nodes", &items) &&
+	    items.size() > 0)
+		return read_album(inner, items, album, out);
+	if (json_get(a, "/styles/attachment/media", &m) &&
+	    read_photo(m, "/photo_image/uri", &item)) {
+		out->media.push_back(std::move(item));
+		return;
+	}
+
+	std::string kind = json_string(a, "/media/__typename");
+
+	if (kind.empty())
+		kind = json_string(a, "/styles/__typename");
+	add_missing(out, unreadable(kind));
+}
+
+static void read_story(const json_object &story, facebook_album *album,
+		       post *out)
 {
 	json_object content, shared;
 	json_array attachments;
@@ -183,7 +249,7 @@ static void read_story(const json_object &story, post *out)
 		json_object o;
 
 		if (a.get(o) == simdjson::SUCCESS)
-			read_attachment(o, out);
+			read_attachment(o, album, out);
 		else
 			add_missing(out, "an attachment");
 	}
@@ -219,7 +285,8 @@ static void use_preview(const preview &p, post *out)
 		    "at most, may shorten the text and has no time");
 }
 
-error read_facebook_page(std::string_view page, post *out)
+error read_facebook_page(std::string_view page, post *out,
+			 facebook_album *album)
 {
 	const preview p = read_preview(page);
 	json_document doc;
@@ -241,7 +308,7 @@ error read_facebook_page(std::string_view page, post *out)
 	out->id = l.id;
 	out->url = kSite + l.owner + "/posts/" + l.id;
 	if (find_story(page, l.id, &doc, &story))
-		read_story(story, out);
+		read_story(story, album, out);
 	else
 		use_preview(p, out);
 	if (l.owner.find_first_not_of("0123456789") != std::string::npos)
@@ -251,6 +318,77 @@ error read_facebook_page(std::string_view page, post *out)
 	if (out->author.url.empty())
 		out->author.url = kSite + l.owner;
 	return error();
+}
+
+/* The list of the album's page, known by the photos that are known. */
+static bool find_album(std::string_view page, const facebook_album &album,
+		       json_document *doc, json_object *out)
+{
+	const auto is_album = [&](const json_object &o) {
+		std::vector<std::string> ids;
+		json_array edges;
+
+		if (!json_get(o, "/media/edges", &edges))
+			return false;
+		for (const auto &e : edges) {
+			json_object edge;
+
+			if (e.get(edge) == simdjson::SUCCESS)
+				ids.push_back(json_string(edge, "/node/id"));
+		}
+		return std::all_of(album.listed.begin(), album.listed.end(),
+				   [&](const std::string &id) {
+			return std::find(ids.begin(), ids.end(), id) !=
+			       ids.end();
+		});
+	};
+	html_scanner tag(page);
+
+	while (tag.next()) {
+		std::string type;
+
+		if (tag.name() == "script" && tag.attribute("type", &type) &&
+		    type == "application/json" &&
+		    tag.raw_text().find("\"edges\"") !=
+			    std::string_view::npos &&
+		    doc->parse(tag.raw_text()) && doc->find(is_album, out))
+			return true;
+	}
+	return false;
+}
+
+void add_facebook_album(std::string_view page, const facebook_album &album,
+			post *out)
+{
+	std::int64_t have = static_cast<std::int64_t>(album.listed.size());
+	json_document doc;
+	json_object found;
+	json_array edges;
+
+	if (find_album(page, album, &doc, &found) &&
+	    json_get(found, "/media/edges", &edges)) {
+		for (const auto &e : edges) {
+			json_object edge, m;
+			media_item item;
+
+			if (e.get(edge) != simdjson::SUCCESS ||
+			    !json_get(edge, "/node", &m) ||
+			    std::find(album.listed.begin(), album.listed.end(),
+				      json_string(m, "/id")) !=
+				    album.listed.end())
+				continue;
+			have++;
+			if (read_photo(m, "/image/uri", &item))
+				out->media.push_back(std::move(item));
+			else
+				add_missing(out, unreadable(json_string(
+							m, "/__typename")));
+		}
+	}
+	if (have < album.count)
+		add_missing(out, std::to_string(album.count - have) +
+			    " of its " + std::to_string(album.count) +
+			    " photos and videos");
 }
 
 } /* namespace libsocial */

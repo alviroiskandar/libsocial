@@ -10,7 +10,9 @@
 #include <libsocial/libsocial.hpp>
 #include <libsocial/platform/facebook/link.hpp>
 
+#include <string>
 #include <string_view>
+#include <vector>
 
 namespace libsocial {
 
@@ -24,10 +26,34 @@ struct facebook_embed {
 bool read_facebook_embed(std::string_view page, facebook_embed *out);
 
 /*
- * Reads the page of a permalink. A page without the post's data gives an
- * incomplete post, from the tags of the link preview.
+ * The photos of a post with several. The post's page lists the first five
+ * and says how many there are.
  */
-error read_facebook_page(std::string_view page, post *out);
+struct facebook_album {
+	std::string			set;	/* the name of its page */
+	std::int64_t			count = 0;
+	std::vector<std::string>	listed;	/* IDs */
+
+	bool cut(void) const
+	{
+		return count > static_cast<std::int64_t>(listed.size());
+	}
+};
+
+/*
+ * Reads the page of a permalink. A page without the post's data gives an
+ * incomplete post, from the tags of the link preview. If the album is cut,
+ * the post does not say so yet.
+ */
+error read_facebook_page(std::string_view page, post *out,
+			 facebook_album *album);
+
+/*
+ * Adds the photos that only the album's own page lists, as far as that
+ * page, which may be empty, has them, and says how many are missing.
+ */
+void add_facebook_album(std::string_view page, const facebook_album &album,
+			post *out);
 
 } /* namespace libsocial */
 
