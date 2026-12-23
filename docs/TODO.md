@@ -100,8 +100,19 @@ plain ASCII. It prints nothing when all is well.
 
 ## Facebook
 
+- [`facebook-photo-posts`](todo/facebook-photo-posts.md): Fetch public Facebook posts with a text and a photo, by every form of link.
+- [`facebook-multi-photo`](todo/facebook-multi-photo.md): Fetch all photos of a post that has several.
+- [`facebook-video`](todo/facebook-video.md): Fetch videos and reels.
+- [`facebook-share-links`](todo/facebook-share-links.md): Take the links of the share button and of posts in public groups.
+
 ## Instagram
 
+- [`instagram-photo-posts`](todo/instagram-photo-posts.md): Fetch public Instagram posts with a text and one or more photos.
+- [`instagram-video`](todo/instagram-video.md): Fetch reels and the videos in posts.
+
 ## Other platforms
+
+- [`platform-threads`](todo/platform-threads.md): Fetch public posts from Threads.
+- [`platform-x`](todo/platform-x.md): Fetch public posts from X, formerly Twitter.
 
 ## Project
