@@ -129,7 +129,7 @@ below (`related_discussions_stories`), have the same form with another
 `post_id`; comments carry the same `post_id`, without the rest. `og:type`
 says `video.other` for a post with a photo, and means nothing.
 
-The module asks up to four times, with `retry_delay` in between, until
+The module asks up to six times, with `retry_delay` in between, until
 the page has the data, and falls back to the preview.
 
 The page of a video, `/reel/<id>`, came with its data every time. The

@@ -12,9 +12,9 @@ namespace libsocial {
 
 /*
  * How often a page is asked for that comes without the post's data. Of 28
- * pages 12 did, so that four in a row do once in about 30 posts.
+ * pages 12 did, so that six in a row do once in about 160 posts.
  */
-static const int kAttempts = 4;
+static const int kAttempts = 6;
 
 bool facebook_module::takes(const url &link) const
 {

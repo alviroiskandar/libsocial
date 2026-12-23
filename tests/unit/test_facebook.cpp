@@ -390,7 +390,7 @@ TEST_F(facebook_test, makes_do_with_the_preview)
 	on(kEmbed, "embed.html");
 	on(kPost, "preview.html");
 	EXPECT_FALSE(fetch("https://fb.com/1000000000000001"));
-	EXPECT_EQ(http.requests.size(), 5u);
+	EXPECT_EQ(http.requests.size(), 7u);
 	EXPECT_FALSE(got.complete);
 	EXPECT_NE(got.missing, "");
 	EXPECT_EQ(got.id, "2000000000000001");
