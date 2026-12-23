@@ -67,4 +67,6 @@ Development happens on the `dev` branch. `make ci` runs every check
 
 ## License
 
-LGPL-2.1-or-later; the text is in [COPYING](COPYING).
+LGPL-2.1-or-later; the text is in [COPYING](COPYING). The library contains
+simdjson, under the notices in [COPYING.simdjson](COPYING.simdjson), which
+have to go with every copy of the library.

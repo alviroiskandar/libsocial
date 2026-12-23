@@ -19,6 +19,10 @@ install(DIRECTORY include/libsocial "${PROJECT_BINARY_DIR}/include/libsocial"
 install(DIRECTORY man/ DESTINATION "${CMAKE_INSTALL_MANDIR}/man3"
 	FILES_MATCHING PATTERN "*.3")
 
+# The library contains simdjson, whose licenses ask for their notices to go
+# with it.
+install(FILES COPYING COPYING.simdjson DESTINATION "${CMAKE_INSTALL_DOCDIR}")
+
 install(EXPORT libsocial
 	FILE libsocialTargets.cmake
 	NAMESPACE libsocial::

@@ -96,7 +96,9 @@ docs/                    this design, TODO.md, the guides
 
 libcurl is the only library a program that uses libsocial has to have
 beside the C++ runtime. simdjson is pinned by the hash of its release
-files, compiled into `libsocial.so` and not visible outside it.
+files, compiled into `libsocial.so` and not visible outside it. Its notices, in
+`COPYING.simdjson`, are installed with the library; a new version of
+simdjson may need others.
 
 ### Threads
 

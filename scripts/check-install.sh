@@ -25,6 +25,13 @@ if find "$work/prefix" -type f | grep -v social; then
 	exit 1
 fi
 
+for notice in COPYING COPYING.simdjson; do
+	if [ ! -s "$work/prefix/share/doc/libsocial/$notice" ]; then
+		echo "check-install: $notice is not installed" >&2
+		exit 1
+	fi
+done
+
 pc=$(find "$work/prefix" -name libsocial.pc)
 libdir=$(dirname "$(dirname "$pc")")
 export PKG_CONFIG_PATH=${pc%/*} LD_LIBRARY_PATH=$libdir
