@@ -76,6 +76,8 @@ set_target_properties(libsocial PROPERTIES
 	VERSION ${PROJECT_VERSION}
 	SOVERSION ${LIBSOCIAL_SOVERSION})
 
+include(LibsocialInstall)
+
 if (LIBSOCIAL_BUILD_TESTS)
 	enable_testing()
 	add_subdirectory(tests)

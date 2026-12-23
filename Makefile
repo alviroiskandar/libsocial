@@ -27,6 +27,7 @@ help:
 	@echo "  ci             every check; make -j ci runs them side by side"
 	@echo "  ci-gcc, ci-clang  build with that compiler, warnings as errors, and test"
 	@echo "  ci-sanitize    the same with AddressSanitizer and UndefinedBehaviorSanitizer"
+	@echo "  check-install  install into a scratch directory and build programs against it"
 	@echo "  check-todo     check docs/TODO.md against docs/todo/"
 	@echo "  check-design   check the design's files, its index and references to it"
 	@echo "  check-commits  check the commit messages of RANGE ($(RANGE))"
@@ -43,7 +44,8 @@ test: build
 		--label-exclude live
 
 .PHONY: ci
-ci: check-todo check-design check-commits ci-gcc ci-clang ci-sanitize
+ci: check-todo check-design check-commits ci-gcc ci-clang ci-sanitize \
+	check-install
 
 # The builds of "make ci", each in a directory of its own.
 CI_ARGS_gcc := -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++
@@ -57,6 +59,11 @@ ci-gcc ci-clang ci-sanitize: ci-%:
 	@cmake --build build-ci/$* --parallel $(JOBS)
 	@ctest --test-dir build-ci/$* --parallel $(JOBS) --output-on-failure \
 		--label-exclude live
+
+# Uses the build of ci-gcc.
+.PHONY: check-install
+check-install: ci-gcc
+	@scripts/check-install.sh build-ci/gcc
 
 .PHONY: check-todo
 check-todo:
