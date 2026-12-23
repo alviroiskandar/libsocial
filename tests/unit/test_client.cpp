@@ -1,0 +1,128 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+/*
+ * Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
+ *
+ * The client with a platform made up for the test.
+ */
+#include <libsocial/platform/platform.hpp>
+
+#include "../support/fake_http.hpp"
+
+#include <gtest/gtest.h>
+
+using namespace libsocial;
+
+namespace {
+
+class example_module : public platform_module {
+public:
+	platform_id id(void) const override
+	{
+		return static_cast<platform_id>(1000);
+	}
+
+	const char *name(void) const override { return "example"; }
+
+	bool takes(const url &link) const override
+	{
+		return link.host_within("example.com") &&
+		       link.segments().size() == 1;
+	}
+
+	error fetch(const fetch_context &ctx, const url &link,
+		    post *out) const override
+	{
+		page p;
+		error e = ctx.http.get_page(link, ctx.headers, [](const url &) {
+			return error();
+		}, &p);
+
+		if (e)
+			return e;
+		out->id = link.segments()[0];
+		out->text = p.body;
+		return error();
+	}
+
+	error check_media(const url &) const override { return error(); }
+};
+
+class client_test : public testing::Test {
+protected:
+	error fetch(const std::string &link)
+	{
+		return fetch_post({ &module }, http, options, link, &got);
+	}
+
+	example_module	module;
+	fake_http	http;
+	client_options	options;
+	post		got;
+};
+
+} /* namespace */
+
+TEST_F(client_test, fetches_through_the_module)
+{
+	http.on("https://example.com/1", { 200, "text", {}, {} });
+	EXPECT_FALSE(fetch("http://Example.com/1#top"));
+	EXPECT_EQ(got.text, "text");
+	EXPECT_EQ(got.id, "1");
+	EXPECT_EQ(got.source_url, "http://Example.com/1#top");
+	EXPECT_EQ(static_cast<int>(got.platform), 1000);
+	EXPECT_TRUE(got.complete);
+}
+
+TEST_F(client_test, looks_like_a_browser_unless_told_otherwise)
+{
+	http.on("https://example.com/1", { 200, "text", {}, {} });
+	EXPECT_FALSE(fetch("https://example.com/1"));
+	EXPECT_EQ(http.requests[0].headers.size(), 6u);
+
+	options.user_agent = "me/1.0";
+	EXPECT_FALSE(fetch("https://example.com/1"));
+	ASSERT_EQ(http.requests[1].headers.size(), 1u);
+	EXPECT_EQ(http.requests[1].headers[0].name, "User-Agent");
+	EXPECT_EQ(http.requests[1].headers[0].value, "me/1.0");
+}
+
+TEST_F(client_test, applies_its_limits)
+{
+	options.max_page_size = 3;
+	http.on("https://example.com/1", { 200, "text", {}, {} });
+	EXPECT_EQ(fetch("https://example.com/1").code(), errc::too_large);
+}
+
+TEST_F(client_test, refuses_links_without_a_request)
+{
+	EXPECT_EQ(fetch("no link").code(), errc::invalid_url);
+	EXPECT_EQ(fetch("ftp://example.com/1").code(), errc::invalid_url);
+	EXPECT_EQ(fetch("http://example.com:81/1").code(), errc::invalid_url);
+	EXPECT_EQ(fetch("https://example.org/1").code(),
+		  errc::unsupported_url);
+	EXPECT_EQ(fetch("https://example.com/").code(),
+		  errc::unsupported_url);
+	EXPECT_TRUE(http.requests.empty());
+}
+
+TEST_F(client_test, leaves_the_post_alone_on_failure)
+{
+	got.text = "before";
+	http.on("https://example.com/1", { 500, "", {}, {} });
+	EXPECT_EQ(fetch("https://example.com/1").code(), errc::http_status);
+	EXPECT_EQ(got.text, "before");
+}
+
+TEST(client, the_public_class_answers_for_itself)
+{
+	client c, moved(std::move(c));
+	post p;
+
+	EXPECT_EQ(moved.fetch("https://example.org/", &p).code(),
+		  errc::unsupported_url);
+	EXPECT_EQ(moved.fetch("https://example.org/", nullptr).code(),
+		  errc::invalid_argument);
+	EXPECT_EQ(platform_of("https://example.org/"), platform_id::unknown);
+	EXPECT_EQ(platform_of("nonsense"), platform_id::unknown);
+	EXPECT_STREQ(platform_name(platform_id::unknown), "unknown");
+}

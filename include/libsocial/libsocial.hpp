@@ -1,0 +1,159 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+/*
+ * Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
+ *
+ * libsocial for C++: fetch a social media post by its link, and save it.
+ *
+ *	libsocial::client c;
+ *	libsocial::post p;
+ *
+ *	if (libsocial::error e = c.fetch(link, &p))
+ *		std::cerr << e.message() << "\n";
+ *
+ * Nothing here throws but std::bad_alloc. docs/api.md is the guide.
+ */
+#ifndef LIBSOCIAL__LIBSOCIAL__HPP
+#define LIBSOCIAL__LIBSOCIAL__HPP
+
+#include <libsocial/error.hpp>
+#include <libsocial/export.h>
+#include <libsocial/http.hpp>
+#include <libsocial/version.h>
+
+#include <chrono>
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <vector>
+
+namespace libsocial {
+
+/* The C API has the same numbers, which never change. */
+enum class platform_id {
+	unknown = 0,
+};
+
+/* In lower case, as file names begin with it: "facebook". */
+LIBSOCIAL_API const char *platform_name(platform_id p) noexcept;
+
+/*
+ * The platform that a link to a post belongs to; unknown when fetch()
+ * would not take the link. Sends no request.
+ */
+LIBSOCIAL_API platform_id platform_of(const std::string &link);
+
+enum class media_type {
+	photo = 1,
+	video = 2,
+};
+
+struct media_item {
+	media_type	type = media_type::photo;
+
+	/* The platform's ID of it, when it has one. */
+	std::string	id;
+
+	/* Where it is now. Platforms sign addresses for a limited time. */
+	std::string	url;
+
+	/* In pixels; 0 when it is not known. */
+	int		width = 0;
+	int		height = 0;
+
+	/* What the platform says it shows, for those who cannot see it. */
+	std::string	description;
+};
+
+/* Fields that are not known are empty. */
+struct post_author {
+	std::string	id;
+	std::string	username;
+	std::string	name;
+	std::string	url;
+};
+
+struct post {
+	platform_id		platform = platform_id::unknown;
+
+	/* The post's own, whatever ID the link has. */
+	std::string		id;
+
+	/* The address to find it at, and the link it was fetched by. */
+	std::string		url;
+	std::string		source_url;
+
+	post_author		author;
+	std::string		text;	/* UTF-8 */
+
+	/* Unix time; 0 when it is not known. */
+	std::int64_t		created_at = 0;
+
+	/* In the order in which the post shows them. */
+	std::vector<media_item>	media;
+
+	/*
+	 * False when a part of the post is or may be missing, and then
+	 * what that is, for people.
+	 */
+	bool			complete = true;
+	std::string		missing;
+};
+
+struct client_options {
+	/*
+	 * Requests look like a browser's unless this is set: then they
+	 * carry this User-Agent and none of a browser's other headers.
+	 * Platforms may serve less to it, or nothing.
+	 */
+	std::string			user_agent;
+
+	std::chrono::milliseconds	connect_timeout{15000};
+
+	/* For a whole page. */
+	std::chrono::milliseconds	page_timeout{30000};
+
+	/* For media: the longest time without a byte. */
+	std::chrono::milliseconds	stall_timeout{30000};
+
+	std::uint64_t			max_page_size = 16u << 20;
+	std::uint64_t			max_media_size = 1u << 30;
+
+	/*
+	 * How long to wait before a page is asked for again that came
+	 * without the post's data, as Facebook's do now and then.
+	 */
+	std::chrono::milliseconds	retry_delay{1000};
+
+	/* The client to send requests with; libcurl without one. */
+	std::shared_ptr<http_client>	http;
+};
+
+/*
+ * Used by one thread at a time; several clients work side by side. Its
+ * connections stay open for the next call.
+ */
+class LIBSOCIAL_API client {
+public:
+	client(void);
+	explicit client(client_options options);
+	~client(void);
+
+	client(client &&other) noexcept;
+	client &operator=(client &&other) noexcept;
+
+	/*
+	 * Fetches the post that a link leads to. Its media are named and
+	 * not downloaded. The post is changed only on success; look at
+	 * post::complete then.
+	 */
+	error fetch(const std::string &link, post *out);
+
+private:
+	struct impl;
+
+	std::unique_ptr<impl>	impl_;
+};
+
+} /* namespace libsocial */
+
+#endif /* #ifndef LIBSOCIAL__LIBSOCIAL__HPP */

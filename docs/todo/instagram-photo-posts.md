@@ -22,7 +22,7 @@ one.
 
 ## Depends on
 
-- `client-core`
+Nothing.
 
 ## Done when
 

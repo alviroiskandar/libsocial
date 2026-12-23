@@ -1,0 +1,93 @@
+# The API
+
+How to use libsocial from a program. What stands behind it is in
+design.md section 3, The public API.
+
+## C++
+
+`#include <libsocial/libsocial.hpp>`; everything is in the namespace
+`libsocial`. The headers describe each field and function.
+
+### Fetching a post
+
+```cpp
+#include <libsocial/libsocial.hpp>
+
+#include <iostream>
+
+int main(int argc, char **argv)
+{
+	libsocial::client client;
+	libsocial::post post;
+
+	if (argc != 2)
+		return 2;
+	if (libsocial::error e = client.fetch(argv[1], &post)) {
+		std::cerr << e.message() << "\n";
+		return 1;
+	}
+	std::cout << post.author.name << ": " << post.text << "\n";
+	for (const libsocial::media_item &m : post.media)
+		std::cout << m.url << "\n";
+	if (!post.complete)
+		std::cerr << "incomplete: " << post.missing << "\n";
+	return 0;
+}
+```
+
+- `fetch()` blocks until the post is there or the call has failed. It
+  changes the post only on success.
+- Look at `complete` before you treat a post as the whole of it.
+- The addresses of the media work for a limited time, in the order of
+  days. Download them soon, and do not store the addresses.
+- A `client` belongs to one thread at a time. Use one per thread.
+
+### Errors
+
+A function that can fail returns an `error`, which is true when
+something did. `code()` is for the program, `message()` for people:
+
+```cpp
+switch (e.code()) {
+case libsocial::errc::unavailable:	/* deleted or not public */
+case libsocial::errc::login_required:	/* only for logged in people */
+	break;
+case libsocial::errc::rate_limited:	/* wait before the next one */
+case libsocial::errc::timed_out:	/* may work the next time */
+	break;
+case libsocial::errc::layout_changed:	/* libsocial needs an update */
+	break;
+default:
+	break;
+}
+```
+
+design.md section 3, Errors, lists all codes.
+
+### Options
+
+```cpp
+libsocial::client_options options;
+
+options.user_agent = "my-program/1.0";
+options.max_media_size = 50 << 20;
+
+libsocial::client client(options);
+```
+
+With a `user_agent` of its own a program is honest about what it is, and
+gets less: [platforms.md](platforms.md) says for each platform what is
+missing then.
+
+### Recognizing links
+
+`platform_of(link)` returns the platform that a link to a post belongs
+to, or `platform_id::unknown`, without sending a request. A program that
+looks for links in a text can ask it which ones to fetch.
+
+### Another HTTP client
+
+A class derived from `http_client` (`<libsocial/http.hpp>`) and passed in
+`client_options::http` sends all requests. It makes one GET request per
+call and passes on the answer; redirects, checks of the hosts and limits
+of size are the library's.

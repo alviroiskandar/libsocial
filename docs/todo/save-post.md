@@ -17,7 +17,7 @@ It is the purpose of the library.
 
 ## Depends on
 
-- `client-core`
+Nothing.
 
 ## Done when
 

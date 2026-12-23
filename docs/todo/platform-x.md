@@ -23,7 +23,7 @@ It is one of the four platforms libsocial is meant for.
 
 ## Depends on
 
-- `client-core`
+Nothing.
 
 ## Done when
 

@@ -24,7 +24,7 @@ It is the first platform, and proves the design.
 
 ## Depends on
 
-- `client-core`
+Nothing.
 
 ## Done when
 

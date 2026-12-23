@@ -40,6 +40,7 @@ in CMake:
 
 - [docs/development.md](docs/development.md): building, the options and
   the tests.
+- [docs/api.md](docs/api.md): how to use the library from a program.
 - [docs/platforms.md](docs/platforms.md): what libsocial knows of each
   platform.
 - [docs/changelog.md](docs/changelog.md): the releases.

@@ -20,7 +20,6 @@ are not written in C++.
 
 ## Depends on
 
-- `client-core`
 - `save-post`
 
 ## Done when
