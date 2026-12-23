@@ -52,6 +52,7 @@ configure_file(include/libsocial/version.h.in
 # The library is made of these objects, and so are the tests: what is not
 # exported is out of their reach in the shared library.
 add_library(libsocial_objects OBJECT
+	src/libsocial/util/html.cpp
 	src/libsocial/util/url.cpp
 	src/libsocial/version.cpp)
 target_include_directories(libsocial_objects PUBLIC
