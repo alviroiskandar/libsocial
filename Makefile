@@ -4,7 +4,7 @@
 # Shorthands for the usual commands.
 
 # The commits that "make check-commits" checks.
-RANGE ?= main..HEAD
+RANGE ?= master..HEAD
 
 .PHONY: help
 help:

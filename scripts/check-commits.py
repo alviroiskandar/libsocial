@@ -32,8 +32,10 @@ CREDIT = re.compile(r"^(co-authored-by|claude-session):|generated with",
 
 
 def git(*args):
-    return subprocess.run(["git", *args], check=True, capture_output=True,
-                          text=True).stdout
+    run = subprocess.run(["git", *args], capture_output=True, text=True)
+    if run.returncode:
+        sys.exit(f"check-commits: git {args[0]}: {run.stderr.strip()}")
+    return run.stdout
 
 
 def columns(line):
