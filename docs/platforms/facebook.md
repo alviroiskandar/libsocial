@@ -161,12 +161,18 @@ Not known. Some 80 requests in an hour were answered.
 
 ## Measurements
 
-On 2026-12-23, without a login, from an address of a data center, with
-one post that has a text and a photo. The variant with the data came in
-16 of 28 requests with a browser's headers and in none of 5 without. Posts with 2,
-4 and 10 photos were added the same day; the album's page came with its
-list in 6 of 6 requests, for albums of 1, 2 and 10. No album that needs a
-second page was seen. Attachments of other kinds have not been seen; the
-module recognizes them by what they lack. The page of a video was asked
-for 6 times for two videos, one of them from 2014, and had the data each
-time.
+On 2026-12-23, without a login, from an address of a data center:
+
+- The variant of a post's page with the data came in 16 of 28 requests
+  with a browser's headers, and in none of 5 without.
+- Posts with 1, 2, 4, 8 and 10 photos. The album's page came with its
+  list in 6 of 6 requests, for albums of 1, 2 and 10. No album that needs
+  a second page was seen, and none with a video past the fifth item.
+- The page of a video had the data in 6 of 6 requests, for two videos,
+  one of them from 2014.
+- Two posts in public groups, one with a photo and a video, one with
+  three videos. No page of a group's post came without the data; what
+  such a preview holds is an assumption.
+
+Attachments of other kinds have not been seen; the module recognizes them
+by what they lack.
