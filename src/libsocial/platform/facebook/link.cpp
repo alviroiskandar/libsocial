@@ -86,6 +86,14 @@ bool parse_facebook_link(const url &u, facebook_link *out)
 			return false;
 		l.id = path[1];
 		l.video = true;
+	} else if (first == "share") {
+		/* "p", "r" and "v" tell posts, reels and videos apart. */
+		if (path.size() > 3 || !all_of(path.back(), is_alnum) ||
+		    (path.size() == 3 && path[1] != "p" && path[1] != "r" &&
+		     path[1] != "v"))
+			return false;
+		l.share = "share/" + (path.size() == 3 ? path[1] + "/" : "") +
+			path.back() + "/";
 	} else if (first == "groups") {
 		/* The group's page can be made to show a post at its top. */
 		if (path.size() == 2) {

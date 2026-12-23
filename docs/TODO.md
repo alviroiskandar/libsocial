@@ -94,7 +94,7 @@ plain ASCII. It prints nothing when all is well.
 
 ## Facebook
 
-- [`facebook-share-links`](todo/facebook-share-links.md): Take the links of the share button and the short links of videos.
+- [`facebook-watch-links`](todo/facebook-watch-links.md): Take the short links of videos, `fb.watch`.
 
 ## Instagram and Threads
 

@@ -26,6 +26,12 @@ struct facebook_link {
 	/* The link says that it is a video's, and "id" is the video's. */
 	bool		video = false;
 
+	/*
+	 * The path of a link that the share button made. It has only a code,
+	 * which Facebook redirects; all else is empty then.
+	 */
+	std::string	share;
+
 	/* Whether it says enough to be a permalink. */
 	bool located(void) const { return !owner.empty() || !group.empty(); }
 
@@ -33,7 +39,10 @@ struct facebook_link {
 	std::string address(void) const;
 };
 
-/* False when it is not a link to a post, a photo or a video. */
+/*
+ * False when it is not a link to a post, a photo or a video. Of a shared
+ * link that is not known: it may lead to a profile.
+ */
 bool parse_facebook_link(const url &u, facebook_link *out);
 
 } /* namespace libsocial */

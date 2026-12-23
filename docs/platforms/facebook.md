@@ -20,6 +20,7 @@ which Facebook uses in addresses today.
 | `/<id>` | a photo, a video, or a post |
 | `/groups/<group>/posts/<id>`, `/groups/<group>/permalink/<id>` | a post in a group |
 | `/groups/<group>/?multi_permalinks=<id>` | the same |
+| `/share/<code>/`, `/share/p/<code>/`, `/share/r/<code>/`, `/share/v/<code>/` | any of the above and below, or something else |
 | `/reel/<id>`, `/watch/?v=<id>`, `/video.php?v=<id>` | a video |
 | `/<owner>/videos/<id>`, `/<owner>/videos/<title>/<id>` | a video |
 | `/permalink.php?story_fbid=<id>&id=<owner>` (also pfbid) | a post |
@@ -38,6 +39,13 @@ A video is requested as `https://www.facebook.com/reel/<id>`, whether it
 is a reel or not, which needs no owner. `/<owner>/posts/<id>` works for
 videos too: the page's `og:url` is that of a video then, and the module
 goes on to the page above.
+
+The links of the share button have a code of their own. Facebook answers
+with a redirect to one of the other forms, also to `/story.php`, which
+wants a login. The module takes the address out of the redirect without
+following it. For a code that does not exist the page asks for a login
+(`login_required`), and one that leads to a profile is
+`unsupported_url`.
 
 A post in a public group is requested as
 `https://www.facebook.com/groups/<group>/posts/<id>`. The form with
@@ -156,7 +164,7 @@ Not known. Some 80 requests in an hour were answered.
 
 ## Not supported
 
-- `/share/...` and `fb.watch`: `facebook-share-links`
+- `fb.watch/<code>`: `facebook-watch-links`
 - posts behind a login: `cookies-login`
 
 ## Measurements
@@ -168,6 +176,8 @@ On 2026-12-23, without a login, from an address of a data center:
 - Posts with 1, 2, 4, 8 and 10 photos. The album's page came with its
   list in 6 of 6 requests, for albums of 1, 2 and 10. No album that needs
   a second page was seen, and none with a video past the fifth item.
+- Five links of the share button, of the forms without a letter and with
+  `p` and `r`; `v` has not been seen.
 - The page of a video had the data in 6 of 6 requests, for two videos,
   one of them from 2014.
 - Two posts in public groups, one with a photo and a video, one with

@@ -90,7 +90,8 @@ TEST(facebook_link, refuses_what_is_no_post)
 		"photo.php?id=1", "permalink.php?story_fbid=1",
 		"permalink.php?story_fbid=1&id=a/b", "a.b/posts/",
 		"a.b/posts/title", "a.b/posts/x/y/1",
-		"a%2Fb/posts/123", "share/p/abc", "groups/9", "groups/9/",
+		"a%2Fb/posts/123", "share", "share/p/a-b", "share/x/abc",
+		"share/p/abc/d", "groups/9", "groups/9/",
 		"groups/9/posts/", "groups/9/posts/x", "groups/9/members/1",
 		"groups/9/?multi_permalinks=1,2", "groups/a%2Fb/posts/1",
 		"reel/abc", "reel/", "watch/", "watch/?v=pfbid0A",
@@ -242,6 +243,43 @@ TEST_F(facebook_test, reads_a_post_in_a_group)
 	EXPECT_FALSE(fetch(kSite + "groups/77/permalink/2000000000000001/"));
 	EXPECT_EQ(got.author.name, "") << "the title is not the author";
 	EXPECT_FALSE(got.complete);
+}
+
+TEST_F(facebook_test, finds_what_a_shared_link_leads_to)
+{
+	const std::string mark = "?rdid=x&share_url=y";
+
+	/* Where these redirect to is not asked: it wants a login. */
+	http.redirect(kSite + "share/p/1AbC/", kSite + "story.php?story_fbid="
+		      "2000000000000001&id=example.owner&rdid=x");
+	http.redirect(kSite + "share/1AbD/", kPost + "/" + mark);
+	http.redirect(kSite + "share/r/1AbE/",
+		      kSite + "reel/4000000000000001/" + mark);
+	on(kPost, "full.html");
+	on(kSite + "reel/4000000000000001", "reel.html");
+
+	EXPECT_FALSE(fetch(kSite + "share/p/1AbC/?mibextid=z"));
+	EXPECT_EQ(got.id, "2000000000000001");
+	EXPECT_EQ(http.urls(), (std::vector<std::string>{
+				kSite + "share/p/1AbC/", kPost }));
+	EXPECT_FALSE(fetch(kSite + "share/1AbD"));
+	EXPECT_EQ(got.id, "2000000000000001");
+	EXPECT_FALSE(fetch(kSite + "share/r/1AbE/"));
+	EXPECT_EQ(got.id, "4000000000000001");
+}
+
+TEST_F(facebook_test, says_why_a_shared_link_leads_nowhere)
+{
+	on(kSite + "share/p/1AbC/", "missing.html");
+	http.redirect(kSite + "share/1AbD/", kSite + "example.owner/?rdid=x");
+	http.redirect(kSite + "share/1AbE/", "https://evil.example/");
+	http.redirect(kSite + "share/1AbF/", kSite + "login/?next=x");
+	EXPECT_EQ(fetch(kSite + "share/p/1AbC/").code(),
+		  errc::login_required);
+	EXPECT_EQ(fetch(kSite + "share/1AbD/").code(), errc::unsupported_url);
+	EXPECT_EQ(fetch(kSite + "share/1AbE/").code(), errc::refused_host);
+	EXPECT_EQ(fetch(kSite + "share/1AbF/").code(), errc::login_required);
+	EXPECT_EQ(http.requests.size(), 4u);
 }
 
 TEST_F(facebook_test, asks_for_the_rest_of_a_large_album)

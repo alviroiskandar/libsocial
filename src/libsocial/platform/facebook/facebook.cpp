@@ -77,6 +77,42 @@ static error resolve(const fetch_context &ctx, const std::string &id,
 	return error();
 }
 
+/*
+ * Finds what a shared link leads to. The redirect says it, so it is not
+ * followed: where it goes may want a login, unlike the address that the
+ * module makes of it, and it carries a mark of who shared the link.
+ */
+static error resolve_share(const fetch_context &ctx, const std::string &path,
+			   facebook_link *out)
+{
+	const auto check = [&](const url &u) {
+		facebook_link l;
+
+		if (parse_facebook_link(u, &l)) {
+			if (!l.share.empty())
+				return error();
+			*out = std::move(l);
+			return error(errc::internal, "this is far enough");
+		}
+		if (error e = check_page(u))
+			return e;
+		return error(errc::unsupported_url,
+			     "the shared link does not lead to a post: " +
+			     u.str());
+	};
+	page p;
+	const error e = ctx.http.get_page(make_url(path), ctx.headers, check,
+					  &p);
+
+	if (!out->id.empty())
+		return error();
+	if (e)
+		return e;
+	return error(errc::login_required,
+		     "Facebook does not say without a login where the shared "
+		     "link leads; it may be wrong, or the post not public");
+}
+
 static error fetch_video(const fetch_context &ctx, const std::string &id,
 			 post *out)
 {
@@ -132,6 +168,13 @@ error facebook_module::fetch(const fetch_context &ctx, const url &link,
 	facebook_embed embed;
 
 	parse_facebook_link(link, &embed.permalink);
+	if (!embed.permalink.share.empty()) {
+		const std::string path = embed.permalink.share;
+
+		embed.permalink = facebook_link();
+		if (error e = resolve_share(ctx, path, &embed.permalink))
+			return e;
+	}
 	if (embed.permalink.video)
 		return fetch_video(ctx, embed.permalink.id, out);
 	if (!embed.permalink.located()) {
