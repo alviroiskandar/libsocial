@@ -5,7 +5,8 @@ videos.
 
 ## Why
 
-They fail with `unsupported_url`.
+They fail with `unsupported_url`. Only old ones are left: on 2026-12-23
+Facebook's app gave out `/share/...` links for everything.
 
 ## Scope
 
@@ -13,6 +14,7 @@ They fail with `unsupported_url`.
 
 ## Design notes
 
+- It takes a link that still works to find out; none was at hand.
 - The module resolves the links of the share button from their redirect
   (`resolve_share()`); if these redirect as well, it is one more host.
 
