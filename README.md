@@ -1,0 +1,59 @@
+# libsocial
+
+libsocial is a C and C++ library that downloads the content of a social
+media post: given a link to the post, it returns the text, the author,
+the time and the media, and saves them to a directory.
+
+## State
+
+Under construction. The library builds and installs, but fetches nothing
+yet. Facebook and Instagram come first, X and Threads later.
+
+How libsocial is built and why is in [docs/design.md](docs/design.md);
+what is left to build is in [docs/TODO.md](docs/TODO.md).
+
+## Before you use it
+
+Facebook's `robots.txt` prohibits collecting data through automated
+means without Meta's written permission, and other platforms have rules
+of their own. libsocial cannot give you a permission. Make sure that you
+may download a post before you do, and expect that a platform may block
+an address or an account that it takes for a program.
+
+libsocial fetches single posts that anybody can see without a login. It
+does not log in, and does not crawl.
+
+## Quick start
+
+With a C++17 compiler, CMake 3.22 and GoogleTest installed:
+
+    make test
+    cmake --install build --prefix /usr/local
+
+A program then finds it with `pkg-config --cflags --libs libsocial`, or
+in CMake:
+
+    find_package(libsocial REQUIRED)
+    target_link_libraries(program PRIVATE libsocial::libsocial)
+
+## Documentation
+
+- [docs/development.md](docs/development.md): building, the options and
+  the tests.
+- [docs/platforms.md](docs/platforms.md): what libsocial knows of each
+  platform.
+- [docs/changelog.md](docs/changelog.md): the releases.
+- [docs/design.md](docs/design.md): the design, its decisions and their
+  reasons.
+- [docs/TODO.md](docs/TODO.md): the open work, one item per file under
+  docs/todo/.
+
+## Contributing
+
+Development happens on the `dev` branch. `make ci` runs every check
+([docs/development.md](docs/development.md)), and
+[docs/TODO.md](docs/TODO.md) explains how open work is tracked.
+
+## License
+
+LGPL-2.1-or-later; the text is in [COPYING](COPYING).

@@ -27,7 +27,7 @@ reading untrusted text, belongs in one tested place.
 
 ## Depends on
 
-- `project-skeleton`
+Nothing.
 
 ## Done when
 

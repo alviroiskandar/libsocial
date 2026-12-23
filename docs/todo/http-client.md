@@ -25,7 +25,6 @@ hold in one place for all of them.
 
 ## Depends on
 
-- `project-skeleton`
 - `parsing-helpers`
 
 ## Done when

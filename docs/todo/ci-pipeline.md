@@ -23,7 +23,7 @@ as somebody checks it.
 
 ## Depends on
 
-- `project-skeleton`
+Nothing.
 
 ## Done when
 

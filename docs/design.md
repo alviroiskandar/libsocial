@@ -1,8 +1,8 @@
 # libsocial design
 
-Status: initial design, 2026-12-23. Nothing is implemented yet. Open
-work is tracked in [TODO.md](TODO.md); this document records what we
-are building and why. When an implementation changes a decision made
+Status: 2026-12-23, being built. What is not implemented yet is tracked
+in [TODO.md](TODO.md); this document records what we are building and
+why. When an implementation changes a decision made
 here, update its files in the same series.
 
 ## How the design is kept

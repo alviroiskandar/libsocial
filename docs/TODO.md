@@ -88,7 +88,6 @@ plain ASCII. It prints nothing when all is well.
 
 ## Library
 
-- [`project-skeleton`](todo/project-skeleton.md): The CMake project with its tests, installation and first documents.
 - [`parsing-helpers`](todo/parsing-helpers.md): Readers of URLs, HTML, JSON, HTTP dates and file types for untrusted input.
 - [`http-client`](todo/http-client.md): The replaceable HTTP client, its libcurl backend, and the rules for redirects, hosts and limits.
 - [`client-core`](todo/client-core.md): The C++ API's types, errors and client, and the table of platform modules.
