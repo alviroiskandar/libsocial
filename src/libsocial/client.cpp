@@ -9,6 +9,7 @@ namespace libsocial {
 
 struct client::impl {
 	client_options	options;
+	token_store	tokens;
 
 	/* Makes the libcurl client when it is first needed. */
 	error prepare(void)
@@ -25,7 +26,7 @@ struct client::impl {
 client::client(void) : client(client_options()) {}
 
 client::client(client_options options) :
-	impl_(new impl{ std::move(options) })
+	impl_(new impl{ std::move(options), {} })
 {
 }
 
@@ -56,8 +57,9 @@ static std::vector<http_header> headers_of(const platform_module &m,
 
 error fetch_post(const platform_table &table, http_client &http,
 		 const client_options &options, const std::string &link,
-		 post *out)
+		 post *out, token_store *tokens)
 {
+	token_store none;
 	post p;
 	url u;
 
@@ -75,7 +77,8 @@ error fetch_post(const platform_table &table, http_client &http,
 	fetcher f(http, limits_of(options));
 	const std::vector<http_header> headers = headers_of(*m, options);
 
-	if (error e = m->fetch({ f, headers, options.retry_delay }, u, &p))
+	if (error e = m->fetch({ f, headers, options.retry_delay,
+				  (tokens ? *tokens : none)[m->id()] }, u, &p))
 		return e;
 	p.platform = m->id();
 	p.source_url = link;
@@ -90,7 +93,7 @@ error client::fetch(const std::string &link, post *out)
 	if (error e = impl_->prepare())
 		return e;
 	return fetch_post(all_platforms(), *impl_->options.http,
-			  impl_->options, link, out);
+			  impl_->options, link, out, &impl_->tokens);
 }
 
 error client::save(const post &p, const std::string &directory,

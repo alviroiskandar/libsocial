@@ -15,6 +15,7 @@ in the same series as the module.
 - [Facebook](platforms/facebook.md): text and photo posts.
 - [Instagram](platforms/instagram.md): photo and video posts.
 - [Threads](platforms/threads.md): text, photo and video posts.
+- [X](platforms/x.md): text, photo and video posts.
 
 ## Template
 

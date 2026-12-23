@@ -53,6 +53,7 @@ enum libsocial_platform {
 	LIBSOCIAL_PLATFORM_FACEBOOK	= 1,
 	LIBSOCIAL_PLATFORM_INSTAGRAM	= 2,
 	LIBSOCIAL_PLATFORM_THREADS	= 3,
+	LIBSOCIAL_PLATFORM_X		= 4,
 };
 
 /* "facebook"; "unknown" for a number that is none. */

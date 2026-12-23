@@ -26,7 +26,9 @@ Certificates are always checked. There is no option to turn that off.
 A request shows the platform the address of the machine and the post
 that was asked for. libsocial sends no cookies, no referrer and nothing
 that identifies the program or its user, unless the program sets a
-`User-Agent` of its own.
+`User-Agent` of its own. X hands out a token that a client shows with its
+requests for as long as it lives, which tells X that they come from one
+visitor.
 
 By default the headers are a browser's (section 4, Request headers).
 The platforms can still tell that no browser is there: no scripts run,
@@ -35,4 +37,5 @@ and the TLS handshake is libcurl's. libsocial does not try to hide that.
 Nothing in libsocial works around a login, a block or a rate limit. A
 platform that asks for a login or to slow down gets its way: the call
 fails and says so. The only requests repeated are those of section 5,
-Facebook, a few and with a pause between them.
+Facebook, a few and with a pause between them, and one with a new token
+when X says that the old one has expired.

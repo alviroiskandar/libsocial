@@ -73,7 +73,8 @@ include/libsocial/       the public headers
 src/libsocial/           client, saving, the C API
 src/libsocial/http/      the fetcher and the libcurl backend
 src/libsocial/platform/  the module interface and the table
-src/libsocial/platform/facebook/, instagram/
+src/libsocial/platform/facebook/, instagram/, threads/, x/
+src/libsocial/platform/meta/  what Instagram and Threads share
 src/libsocial/util/      URLs, HTML, JSON, times, file types
 tests/                   unit/, network/, live/ and fixtures/
 examples/                programs in C and C++

@@ -10,9 +10,8 @@ Before its first release. From C and C++, the library fetches and saves
 
 - Facebook: public posts with a text and a photo;
 - Instagram: public posts with photos and videos;
-- Threads: public posts with a text, photos and videos.
-
-X comes next.
+- Threads: public posts with a text, photos and videos;
+- X: public posts with a text, photos and videos.
 
 How libsocial is built and why is in [docs/design.md](docs/design.md);
 what is left to build is in [docs/TODO.md](docs/TODO.md).
@@ -20,8 +19,8 @@ what is left to build is in [docs/TODO.md](docs/TODO.md).
 ## Before you use it
 
 Facebook's `robots.txt` prohibits collecting data through automated
-means without Meta's written permission, and other platforms have rules
-of their own. libsocial cannot give you a permission. Make sure that you
+means without Meta's written permission, and that of X disallows all
+pages to programs. libsocial cannot give you a permission. Make sure that you
 may download a post before you do, and expect that a platform may block
 an address or an account that it takes for a program.
 

@@ -102,10 +102,6 @@ plain ASCII. It prints nothing when all is well.
 
 - [`video-full-quality`](todo/video-full-quality.md): Fetch videos in more than 720 pixels, by joining separate files (optional).
 
-## Other platforms
-
-- [`platform-x`](todo/platform-x.md): Fetch public posts from X, formerly Twitter.
-
 ## Project
 
 - [`ci-pipeline`](todo/ci-pipeline.md): Run every check for each push and pull request.

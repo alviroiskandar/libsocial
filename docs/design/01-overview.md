@@ -5,8 +5,8 @@ post. Given a link to the post, it returns the post's text, author,
 time and media, and saves them to a directory.
 
 It is written in C++17, built with CMake as a shared library
-(`libsocial.so`), and used through a C++ API or a C API. The first
-platforms are Facebook and Instagram; X and Threads follow.
+(`libsocial.so`), and used through a C++ API or a C API. It
+knows Facebook, Instagram, Threads and X.
 
 ### Goals
 
@@ -36,7 +36,8 @@ platforms are Facebook and Instagram; X and Threads follow.
 ### What the platforms allow
 
 Facebook's `robots.txt` says that collecting data through automated
-means is prohibited without Meta's express written permission.
+means is prohibited without Meta's express written permission, and that
+of X disallows all pages to programs.
 libsocial does not have such a permission and cannot give one: whoever
 runs a program that uses it is responsible for having the right to
 download a post, and may find their address or account blocked. This is

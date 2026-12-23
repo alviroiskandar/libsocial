@@ -1,0 +1,71 @@
+{
+ "data": {
+  "tweet_result_by_rest_id": {
+   "rest_id": "1000000000000000001",
+   "result": {
+    "__isTweetResult": "Tweet",
+    "__typename": "Tweet",
+    "core": {
+     "user_results": {
+      "rest_id": "77",
+      "result": {
+       "__typename": "User",
+       "rest_id": "77",
+       "core": {
+        "name": "Example Owner",
+        "screen_name": "example_owner"
+       }
+      }
+     }
+    },
+    "details": {
+     "created_at_ms": 1700000000000,
+     "display_text_range": [
+      0,
+      46
+     ],
+     "full_text": "The beginning of a long text https://t.co/aaaa https://t.co/zzzz"
+    },
+    "legacy": {
+     "entities": {},
+     "lang": "en"
+    },
+    "media_entities2": [
+     {
+      "id_str": "10",
+      "type": "photo",
+      "media_url_https": "https://pbs.twimg.com/media/Photo10.jpg",
+      "original_info": {
+       "width": 10,
+       "height": 20
+      }
+     }
+    ],
+    "rest_id": "1000000000000000001",
+    "url_entities": [
+     {
+      "url": "https://t.co/aaaa",
+      "expanded_url": "https://example.com/short"
+     }
+    ],
+    "note_tweet": {
+     "is_expandable": true,
+     "note_tweet_results": {
+      "result": {
+       "__typename": "NoteTweet",
+       "text": "The beginning of a long text https://t.co/bbbb and > its &amp; end \u30cb\u30c8\u30ea",
+       "entity_set": {
+        "urls": [
+         {
+          "url": "https://t.co/bbbb",
+          "expanded_url": "https://example.com/long"
+         }
+        ]
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

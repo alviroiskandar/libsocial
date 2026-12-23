@@ -38,3 +38,4 @@ libsocial_add_test(test_capi LABEL unit SOURCES unit/test_capi.cpp unit/test_cap
 # Skipped without LIBSOCIAL_LIVE_POSTS (docs/development.md, Live tests).
 libsocial_add_test(test_live LABEL live SOURCES live/test_live.cpp)
 set_tests_properties(test_live PROPERTIES TIMEOUT 600)
+libsocial_add_test(test_x LABEL unit SOURCES unit/test_x.cpp)

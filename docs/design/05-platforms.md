@@ -68,6 +68,21 @@ cropped thumbnail, so a page without the media object is an error, not
 an incomplete post. The media objects are those that Threads has too, and
 `platform/meta/` reads them for both.
 
+### Threads
+
+The page of a post has its data as Instagram's does. The post is what the
+page's query returned as its one result; replies and suggested posts have
+the same form.
+
+### X
+
+The page of a post is empty until its scripts have asked for the post.
+The module asks as they do for a visitor without a login: it gets a guest
+token, and with it the post
+([decision](decisions/2026-12-23-x-guest-token.md)). The client keeps the
+token for its next posts, and the module asks for another one when X
+says that it has expired. Any other refusal is final.
+
 ### Adding a platform
 
 1. Find out what the platform serves without a login: its forms of

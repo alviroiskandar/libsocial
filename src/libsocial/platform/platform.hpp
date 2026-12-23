@@ -12,6 +12,8 @@
 #include <libsocial/libsocial.hpp>
 #include <libsocial/util/url.hpp>
 
+#include <map>
+#include <string>
 #include <vector>
 
 namespace libsocial {
@@ -25,6 +27,12 @@ struct fetch_context {
 
 	/* Before a page is asked for again. */
 	std::chrono::milliseconds	retry_delay;
+
+	/*
+	 * What the platform gave the client to show with its requests, if
+	 * it does that. The client keeps it from call to call.
+	 */
+	std::string			&token;
 };
 
 /* Modules hold no state; one object of each serves all clients. */
@@ -68,10 +76,13 @@ const platform_module *find_platform(const platform_table &table,
 const platform_module *find_platform(const platform_table &table,
 				     platform_id id);
 
+/* fetch_context::token of each platform. */
+using token_store = std::map<platform_id, std::string>;
+
 /* client::fetch() with a table of its own, for tests. */
 error fetch_post(const platform_table &table, http_client &http,
 		 const client_options &options, const std::string &link,
-		 post *out);
+		 post *out, token_store *tokens = nullptr);
 
 } /* namespace libsocial */
 

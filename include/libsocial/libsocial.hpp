@@ -34,6 +34,7 @@ enum class platform_id {
 	facebook = 1,
 	instagram = 2,
 	threads = 3,
+	x = 4,
 };
 
 /* In lower case, as file names begin with it: "facebook". */

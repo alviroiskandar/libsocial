@@ -34,6 +34,7 @@ SAME(LIBSOCIAL_ERR_INTERNAL, errc::internal);
 SAME(LIBSOCIAL_PLATFORM_FACEBOOK, platform_id::facebook);
 SAME(LIBSOCIAL_PLATFORM_INSTAGRAM, platform_id::instagram);
 SAME(LIBSOCIAL_PLATFORM_THREADS, platform_id::threads);
+SAME(LIBSOCIAL_PLATFORM_X, platform_id::x);
 SAME(LIBSOCIAL_MEDIA_PHOTO, media_type::photo);
 SAME(LIBSOCIAL_MEDIA_VIDEO, media_type::video);
 

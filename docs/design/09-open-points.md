@@ -1,8 +1,8 @@
 # 9. Open points
 
-- **X** (`platform-x`): the page of a post is empty until its scripts
-  have run. They ask for the post with a guest token, which would be the
-  first request that depends on an earlier one's answer.
+- **X's changes** ([decision](decisions/2026-12-23-x-guest-token.md)):
+  the query that the module sends belongs to one version of X's page. How
+  often it has to be looked up again will show.
 - **Facebook posts with several photos** (`facebook-multi-photo`): how
   the page's JSON lists them is not known. Until it is, such a post
   comes back incomplete.
