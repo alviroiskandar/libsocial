@@ -113,7 +113,8 @@ names a video without its files, which the module then gets from the
 video's own page.
 
 In a group, `og:title` is the text once more and not the author's name.
-The author has a `pfbid` code for an ID, and no address.
+The author has a number or a `pfbid` code for an ID, and no address: `url`
+is null.
 
 A link to a page elsewhere is an attachment with media of the type
 `GenericAttachmentMedia`. Its address is in
