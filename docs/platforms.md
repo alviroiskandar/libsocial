@@ -17,6 +17,9 @@ in the same series as the module.
 - [Threads](platforms/threads.md): text, photo and video posts.
 - [X](platforms/x.md): text, photo and video posts.
 
+Reddit was looked at and left out
+([decision](design/decisions/2026-12-24-no-reddit.md)).
+
 ## Template
 
     # <Platform>
