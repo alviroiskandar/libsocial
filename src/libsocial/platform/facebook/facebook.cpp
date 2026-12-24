@@ -161,8 +161,34 @@ static void complete_videos(const fetch_context &ctx, post *out)
 	out->media = std::move(media);
 }
 
-error facebook_module::fetch(const fetch_context &ctx, const url &link,
-			     post *out) const
+/*
+ * Asks for the author's profile by its ID. Facebook redirects to the
+ * address with the user name, which is not followed. The post is whole
+ * without the name, so a failure changes nothing.
+ */
+static void find_username(const fetch_context &ctx, post_author *author)
+{
+	const url profile = make_url("profile.php?id=" +
+				     url_encode(author->id));
+	std::string name;
+	page p;
+
+	ctx.http.get_page(profile, ctx.headers, [&](const url &u) {
+		if (error e = check_page(u))
+			return e;
+		name = facebook_username(u);
+		if (name.empty())
+			return error();
+		return error(errc::internal, "this is far enough");
+	}, &p);
+	if (name.empty())
+		return;
+	author->username = name;
+	if (author->url.empty())
+		author->url = make_url(name).str();
+}
+
+static error fetch_link(const fetch_context &ctx, const url &link, post *out)
 {
 	facebook_embed embed;
 
@@ -219,6 +245,17 @@ error facebook_module::fetch(const fetch_context &ctx, const url &link,
 		}
 		std::this_thread::sleep_for(ctx.retry_delay);
 	}
+}
+
+error facebook_module::fetch(const fetch_context &ctx, const url &link,
+			     post *out) const
+{
+	if (error e = fetch_link(ctx, link, out))
+		return e;
+	if (ctx.find_username && out->author.username.empty() &&
+	    !out->author.id.empty())
+		find_username(ctx, &out->author);
+	return error();
 }
 
 } /* namespace libsocial */

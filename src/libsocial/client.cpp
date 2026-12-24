@@ -80,7 +80,8 @@ error fetch_post(const platform_table &table, http_client &http,
 	const std::vector<http_header> headers = headers_of(*m, options);
 
 	if (error e = m->fetch({ f, headers, options.largest_video,
-				  options.retry_delay, state.token }, u, &p))
+				  options.find_username, options.retry_delay,
+				  state.token }, u, &p))
 		return e;
 	p.platform = m->id();
 	p.source_url = link;

@@ -86,6 +86,13 @@ LIBSOCIAL_API int libsocial_client_set_largest_video(
 	struct libsocial_client *client, int largest);
 
 /*
+ * Not 0 to ask for the user name of an author on Facebook, with one more
+ * request, when the post's page leaves it out. The default is 0.
+ */
+LIBSOCIAL_API int libsocial_client_set_find_username(
+	struct libsocial_client *client, int find);
+
+/*
  * The shortest time in milliseconds between two requests for pages of the
  * same platform, for which calls wait. The default is 0.
  */

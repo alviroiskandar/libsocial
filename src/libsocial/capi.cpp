@@ -134,6 +134,16 @@ int libsocial_client_set_largest_video(struct libsocial_client *client,
 	});
 }
 
+int libsocial_client_set_find_username(struct libsocial_client *client,
+				       int find)
+{
+	return guarded(client, [&]() {
+		client->options.find_username = find != 0;
+		client->client.reset();
+		return error();
+	});
+}
+
 int libsocial_client_set_request_interval(struct libsocial_client *client,
 					  unsigned int milliseconds)
 {

@@ -1,8 +1,8 @@
 .\" SPDX-License-Identifier: LGPL-2.1-or-later
 .\" Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
-.TH LIBSOCIAL_CLIENT_NEW 3 2026-12-24 "libsocial 0.1.0" "Library Functions Manual"
+.TH LIBSOCIAL_CLIENT_NEW 3 2026-12-25 "libsocial 0.1.0" "Library Functions Manual"
 .SH NAME
-libsocial_client_new, libsocial_client_free, libsocial_client_set_user_agent, libsocial_client_set_max_media_size, libsocial_client_set_largest_video, libsocial_client_set_request_interval, libsocial_client_error, libsocial_client_retry_after \- make and set up a client
+libsocial_client_new, libsocial_client_free, libsocial_client_set_user_agent, libsocial_client_set_max_media_size, libsocial_client_set_largest_video, libsocial_client_set_find_username, libsocial_client_set_request_interval, libsocial_client_error, libsocial_client_retry_after \- make and set up a client
 .SH SYNOPSIS
 .nf
 .B #include <libsocial/libsocial.h>
@@ -19,6 +19,9 @@ libsocial_client_new, libsocial_client_free, libsocial_client_set_user_agent, li
 .PP
 .BI "int libsocial_client_set_largest_video(struct libsocial_client *" client ","
 .BI "                                       int " largest ");"
+.PP
+.BI "int libsocial_client_set_find_username(struct libsocial_client *" client ","
+.BI "                                       int " find ");"
 .PP
 .BI "int libsocial_client_set_request_interval(struct libsocial_client *" client ","
 .BI "                                          unsigned int " milliseconds ");"
@@ -70,6 +73,18 @@ files of their own, which
 .BR libsocial_save (3)
 joins.
 .PP
+.BR libsocial_client_set_find_username ()
+decides about authors on Facebook whose user name the post's page leaves out,
+as it does for posts in groups.
+If
+.I find
+is not 0, the author's profile is asked for it, which is one more request for
+such a post.
+Not every profile tells; then
+.BR libsocial_post_author_username (3)
+returns an empty string, and the post is no less complete.
+The default is 0.
+.PP
 .BR libsocial_client_set_request_interval ()
 sets the shortest time between two requests for pages of the same platform.
 Calls wait for as long as it takes.
@@ -86,7 +101,8 @@ A program should not ask that platform again before.
 .BR libsocial_client_new (),
 .BR libsocial_client_set_user_agent (),
 .BR libsocial_client_set_max_media_size (),
-.BR libsocial_client_set_largest_video ()
+.BR libsocial_client_set_largest_video (),
+.BR libsocial_client_set_find_username ()
 and
 .BR libsocial_client_set_request_interval ()
 return 0 on success, or an error of

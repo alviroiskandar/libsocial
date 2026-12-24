@@ -151,6 +151,14 @@ struct client_options {
 	bool				largest_video = false;
 
 	/*
+	 * Facebook's page of a post in a group names the author without
+	 * the user name. True asks for the author's profile as well, which
+	 * is one more request for such a post. Not every profile tells, and
+	 * then post_author::username stays empty.
+	 */
+	bool				find_username = false;
+
+	/*
 	 * How long to wait before a page is asked for again that came
 	 * without the post's data, as Facebook's do now and then.
 	 */

@@ -129,6 +129,28 @@ bool parse_facebook_link(const url &u, facebook_link *out)
 	return true;
 }
 
+std::string facebook_username(const url &u)
+{
+	static const char *const kOthers[] = {
+		"login", "checkpoint", "people", "groups", "watch",
+	};
+	const std::vector<std::string> path = u.segments();
+
+	/* A profile without a name is at "people/<name>/<id>". */
+	if (!is_facebook(u.host()) || path.size() != 1 || !u.query().empty())
+		return "";
+
+	const std::string &name = path[0];
+
+	if (!is_owner(name) || all_of(name, is_digit) ||
+	    (name.size() > 4 &&
+	     name.compare(name.size() - 4, 4, ".php") == 0) ||
+	    std::any_of(std::begin(kOthers), std::end(kOthers),
+			[&](const char *o) { return name == o; }))
+		return "";
+	return name;
+}
+
 std::string facebook_link::address(void) const
 {
 	return "https://www.facebook.com/" +

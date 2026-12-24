@@ -264,6 +264,68 @@ TEST_F(facebook_test, reads_a_post_in_a_group)
 	EXPECT_FALSE(got.complete);
 }
 
+TEST_F(facebook_test, asks_for_the_name_of_an_author_only_when_told_to)
+{
+	const std::string at = kSite + "groups/77/posts/2000000000000001";
+	const std::string profile = kSite + "profile.php?id=pfbid0Author";
+
+	/* Where it redirects to is not asked. */
+	http.redirect(profile, kSite + "example.owner/");
+	on(at, "group.html");
+	on(kPost, "full.html");
+	EXPECT_FALSE(fetch(at));
+	EXPECT_EQ(got.author.username, "");
+	EXPECT_EQ(http.urls(), std::vector<std::string>{ at });
+
+	options.find_username = true;
+	EXPECT_FALSE(fetch(at));
+	EXPECT_EQ(got.author.username, "example.owner");
+	EXPECT_EQ(got.author.url, kSite + "example.owner");
+	EXPECT_EQ(got.author.id, "pfbid0Author");
+	EXPECT_EQ(http.urls(), (std::vector<std::string>{ at, at, profile }));
+
+	EXPECT_FALSE(fetch(kPost));
+	EXPECT_EQ(http.requests.size(), 4u) << "the name was known";
+}
+
+TEST_F(facebook_test, does_without_the_name_of_an_author)
+{
+	const std::string at = kSite + "groups/77/posts/2000000000000001";
+	const std::string profile = kSite + "profile.php?id=pfbid0Author";
+	const char *const kElsewhere[] = {
+		"https://www.facebook.com/login/?next=x",
+		"https://www.facebook.com/checkpoint/",
+		"https://www.facebook.com/people/Example/123/",
+		"https://www.facebook.com/123/",
+		"https://www.facebook.com/home.php",
+		"https://www.facebook.com/a%2Fb/",
+		"https://www.facebook.com/",
+		"https://evil.example/example.owner/",
+	};
+
+	options.find_username = true;
+	for (const char *to : kElsewhere) {
+		http = fake_http();
+		on(at, "group.html");
+		http.redirect(profile, to);
+		http.on(to, { 200, "a page", {}, {} });
+		EXPECT_FALSE(fetch(at)) << to;
+		EXPECT_EQ(got.author.username, "") << to;
+		EXPECT_EQ(got.author.url, "") << to;
+		EXPECT_EQ(got.author.name, "Example Owner") << to;
+		EXPECT_TRUE(got.complete) << to;
+	}
+
+	for (int status : { 200, 429, 500 }) {
+		http = fake_http();
+		on(at, "group.html");
+		http.on(profile, { status, "a page", {}, {} });
+		EXPECT_FALSE(fetch(at)) << status;
+		EXPECT_EQ(got.author.username, "") << status;
+		EXPECT_TRUE(got.complete) << status;
+	}
+}
+
 TEST_F(facebook_test, keeps_the_link_that_a_post_shows)
 {
 	for (const char *name : { "link.html", "link_wrapped.html" }) {

@@ -63,6 +63,11 @@ Videos have a page of their own form, which needs no owner. Every link to
 a video leads there, and a permalink whose page turns out to be that of a
 video as well.
 
+The page of a post in a group leaves out the author's user name. The
+author's profile has it, which is asked for only if the program wants
+that (`client_options::find_username`): it is one more request for
+something that is not part of the post.
+
 The page lists at most five photos of a post with more. The page of the
 album has the others, for one more request.
 

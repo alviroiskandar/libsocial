@@ -28,6 +28,9 @@ struct fetch_context {
 	/* client_options::largest_video */
 	bool				largest_video;
 
+	/* client_options::find_username */
+	bool				find_username;
+
 	/* Before a page is asked for again. */
 	std::chrono::milliseconds	retry_delay;
 

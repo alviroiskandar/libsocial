@@ -114,7 +114,11 @@ video's own page.
 
 In a group, `og:title` is the text once more and not the author's name.
 The author has a number or a `pfbid` code for an ID, and no address: `url`
-is null.
+is null. With `client_options::find_username` the module asks for
+`/profile.php?id=<author>`, which redirects to `/<user name>/` without a
+login, and does not follow it. Some profiles do not redirect, and one
+without a user name leads to `/people/<name>/<id>/`. Then the name stays
+unknown, and the post counts as complete.
 
 A link to a page elsewhere is an attachment with media of the type
 `GenericAttachmentMedia`. Its address is in
@@ -201,3 +205,9 @@ On 2026-12-23, without a login, from an address of a data center:
 
 Attachments of other kinds have not been seen; the module recognizes them
 by what they lack.
+
+On 2026-12-25, from the same place: the profiles of three authors of posts
+in groups, three times each. Two redirected to the user name every time,
+one with a number and one with a `pfbid` code for an ID; the third
+answered with a page that has no name in it. A program's own `User-Agent`
+got the redirect as well.

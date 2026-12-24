@@ -45,6 +45,9 @@ struct facebook_link {
  */
 bool parse_facebook_link(const url &u, facebook_link *out);
 
+/* The user name in the address of a profile; empty when it has none. */
+std::string facebook_username(const url &u);
+
 } /* namespace libsocial */
 
 #endif /* #ifndef LIBSOCIAL__PLATFORM__FACEBOOK__LINK__HPP */

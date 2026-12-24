@@ -77,7 +77,7 @@ static void check_video(const std::string &file, const media_item &got,
 	}
 }
 
-static void check_post(client *ordinary, client *largest,
+static void check_post(client *ordinary, client *largest, client *naming,
 		       const json_object &want,
 		       const fs::path &directory)
 {
@@ -90,7 +90,10 @@ static void check_post(client *ordinary, client *largest,
 	if (want.at_pointer("/largest_video").get(large) != simdjson::SUCCESS)
 		large = false;
 
-	client *c = large ? largest : ordinary;
+	const std::string username = json_string(want, "/username");
+	client *c = large ? largest :
+		    username.empty() ? ordinary : naming;
+
 	ASSERT_TRUE(json_get(want, "/links", &links));
 	ASSERT_TRUE(json_get(want, "/media", &media));
 	for (const auto &l : links) {
@@ -112,6 +115,9 @@ static void check_post(client *ordinary, client *largest,
 		EXPECT_EQ(p.complete, complete) << p.missing;
 		EXPECT_GT(p.created_at, 0);
 		EXPECT_NE(p.author.username + p.author.name, "");
+		if (!username.empty()) {
+			EXPECT_EQ(p.author.username, username);
+		}
 		ASSERT_EQ(p.media.size(), media.size());
 
 		options.overwrite = true;
@@ -144,7 +150,7 @@ TEST(live, posts_are_as_described)
 	json_document doc;
 	json_object root;
 	json_array posts;
-	client_options options;
+	client_options options, names;
 	client c;
 
 	if (!path || !*path)
@@ -155,13 +161,15 @@ TEST(live, posts_are_as_described)
 	ASSERT_NE(mkdtemp(dir.data()), nullptr);
 	options.largest_video = true;
 
-	client large(options);
+	names.find_username = true;
+
+	client large(options), naming(names);
 
 	for (const auto &e : posts) {
 		json_object want;
 
 		ASSERT_EQ(e.get(want), simdjson::SUCCESS);
-		check_post(&c, &large, want, dir);
+		check_post(&c, &large, &naming, want, dir);
 	}
 	fs::remove_all(dir);
 }

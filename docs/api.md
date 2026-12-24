@@ -105,6 +105,10 @@ which browsers, VLC and Android play and Apple's own players may not, and
 with picture and sound apart: `media_item::sound_url` is set then, and
 `save()` joins the two into one MP4 file.
 
+`options.find_username = true` looks for the user name of an author on
+Facebook when the post's page leaves it out, as it does in groups. That
+is one more request for such a post, and not every profile tells.
+
 `options.request_interval` keeps the requests of a client to one platform
 apart, for programs that fetch many posts. How many the platforms accept
 is not known, and a pause makes a refusal less likely, no more.
