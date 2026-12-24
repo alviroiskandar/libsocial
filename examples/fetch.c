@@ -12,6 +12,7 @@
 
 static void show(const struct libsocial_post *post)
 {
+	const struct libsocial_post *shared = libsocial_post_shared(post);
 	size_t i;
 
 	printf("%s\n%s (%s)\n\n%s\n", libsocial_post_url(post),
@@ -28,6 +29,10 @@ static void show(const struct libsocial_post *post)
 	if (!libsocial_post_is_complete(post))
 		printf("Not complete, it lacks: %s\n",
 		       libsocial_post_missing(post));
+	if (shared) {
+		printf("\nIt shares:\n");
+		show(shared);
+	}
 }
 
 int main(int argc, char **argv)

@@ -1,8 +1,8 @@
 .\" SPDX-License-Identifier: LGPL-2.1-or-later
 .\" Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
-.TH LIBSOCIAL_POST 3 2026-12-24 "libsocial 0.1.0" "Library Functions Manual"
+.TH LIBSOCIAL_POST 3 2026-12-25 "libsocial 0.1.0" "Library Functions Manual"
 .SH NAME
-libsocial_post_id, libsocial_post_url, libsocial_post_source_url, libsocial_post_text, libsocial_post_created_at, libsocial_post_platform, libsocial_post_author_id, libsocial_post_author_username, libsocial_post_author_name, libsocial_post_author_url, libsocial_post_is_complete, libsocial_post_missing, libsocial_post_media_count, libsocial_post_media_type, libsocial_post_media_id, libsocial_post_media_url, libsocial_post_media_sound_url, libsocial_post_media_width, libsocial_post_media_height, libsocial_post_media_description, libsocial_post_link_count, libsocial_post_link_url, libsocial_post_link_title \- read a post
+libsocial_post_id, libsocial_post_url, libsocial_post_source_url, libsocial_post_text, libsocial_post_created_at, libsocial_post_platform, libsocial_post_author_id, libsocial_post_author_username, libsocial_post_author_name, libsocial_post_author_url, libsocial_post_is_complete, libsocial_post_missing, libsocial_post_media_count, libsocial_post_media_type, libsocial_post_media_id, libsocial_post_media_url, libsocial_post_media_sound_url, libsocial_post_media_width, libsocial_post_media_height, libsocial_post_media_description, libsocial_post_link_count, libsocial_post_link_url, libsocial_post_link_title, libsocial_post_shared \- read a post
 .SH SYNOPSIS
 .nf
 .B #include <libsocial/libsocial.h>
@@ -41,6 +41,9 @@ libsocial_post_id, libsocial_post_url, libsocial_post_source_url, libsocial_post
 .BI "                                size_t " index ");"
 .BI "const char *libsocial_post_link_title(const struct libsocial_post *" post ","
 .BI "                                size_t " index ");"
+.PP
+.BI "const struct libsocial_post *libsocial_post_shared("
+.BI "                                const struct libsocial_post *" post ");"
 .fi
 .SH DESCRIPTION
 These functions read a post that
@@ -124,6 +127,14 @@ returns the address of one, and
 its title.
 The picture of a preview belongs to the other page and is not one of the
 photos.
+.SS A shared post
+.BR libsocial_post_shared ()
+returns the post of someone else that this one shares, for all of these
+functions to read, or NULL when there is none or it could not be read.
+In the latter case the post is not complete.
+What it returns belongs to
+.I post
+and must not be freed.
 .SH RETURN VALUE
 What is not known is an empty string or 0.
 For an

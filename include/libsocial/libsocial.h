@@ -185,6 +185,13 @@ LIBSOCIAL_API const char *libsocial_post_link_url(
 LIBSOCIAL_API const char *libsocial_post_link_title(
 	const struct libsocial_post *post, size_t index);
 
+/*
+ * The post of someone else that this one shares, or NULL. It belongs to
+ * "post" and is not to be freed.
+ */
+LIBSOCIAL_API const struct libsocial_post *libsocial_post_shared(
+	const struct libsocial_post *post);
+
 /* For the flags of libsocial_save(). */
 #define LIBSOCIAL_SAVE_OVERWRITE	(1u << 0)
 
@@ -200,7 +207,10 @@ LIBSOCIAL_API int libsocial_save(struct libsocial_client *client,
 				 struct libsocial_files **files);
 LIBSOCIAL_API void libsocial_files_free(struct libsocial_files *files);
 
-/* The media in their order, then the text if there is any, the metadata. */
+/*
+ * The media in their order, then the text if there is any, the same of the
+ * post that it shares, and last the metadata.
+ */
 LIBSOCIAL_API size_t libsocial_files_count(
 	const struct libsocial_files *files);
 LIBSOCIAL_API const char *libsocial_files_path(

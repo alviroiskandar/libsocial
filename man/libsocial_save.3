@@ -1,6 +1,6 @@
 .\" SPDX-License-Identifier: LGPL-2.1-or-later
 .\" Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
-.TH LIBSOCIAL_SAVE 3 2026-12-24 "libsocial 0.1.0" "Library Functions Manual"
+.TH LIBSOCIAL_SAVE 3 2026-12-25 "libsocial 0.1.0" "Library Functions Manual"
 .SH NAME
 libsocial_save, libsocial_files_free, libsocial_files_count, libsocial_files_path \- save a post to a directory
 .SH SYNOPSIS
@@ -33,8 +33,11 @@ the photos and videos, as the platform serves them, counted from 1;
 .IR platform \- id .txt
 the text, if there is any;
 .TP
+.IR platform \- id \-shared\- n . ext ", " platform \- id \-shared.txt
+the same of the post that it shares, if there is one;
+.TP
 .IR platform \- id .json
-what else is known of the post.
+what else is known of the post, and of the one that it shares.
 .PP
 The files appear when all of them are complete.
 When the call fails, it leaves none behind.
@@ -53,7 +56,7 @@ is not NULL, a list of the files is stored in
 returns how many there are, and
 .BR libsocial_files_path ()
 the path of one, counted from 0: the photos and videos in their order, then
-the text, and the metadata last.
+the text, the same of the post that it shares, and the metadata last.
 .BR libsocial_files_free ()
 frees the list, and does nothing when
 .I files

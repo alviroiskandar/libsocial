@@ -158,6 +158,62 @@ TEST_F(save_test, writes_no_empty_text)
 	EXPECT_EQ(files.text, "");
 }
 
+TEST_F(save_test, saves_the_post_that_is_shared)
+{
+	const auto other = std::make_shared<post>();
+
+	other->id = "7";
+	other->text = "theirs";
+	other->author.name = "Someone";
+	other->media = { p.media[1] };
+	p.shared = other;
+
+	const error e = save();
+
+	ASSERT_FALSE(e) << e.message();
+	EXPECT_EQ(names(), (list{ "facebook-42-1.jpg", "facebook-42-2.png",
+				  "facebook-42-shared-1.png",
+				  "facebook-42-shared.txt", "facebook-42.json",
+				  "facebook-42.txt" }));
+	EXPECT_EQ(content("facebook-42-shared.txt"), "theirs\n");
+	EXPECT_EQ(files.media.size(), 2u);
+	EXPECT_EQ(files.shared_media, (list{
+			(dir / "facebook-42-shared-1.png").string() }));
+	EXPECT_EQ(files.shared_text, (dir / "facebook-42-shared.txt").string());
+
+	json_document doc;
+	json_object o;
+
+	ASSERT_TRUE(doc.parse(content("facebook-42.json")));
+	ASSERT_TRUE(doc.find([](const json_object &) { return true; }, &o));
+	EXPECT_EQ(json_string(o, "/id"), "42");
+	EXPECT_EQ(json_string(o, "/shared/platform"), "facebook");
+	EXPECT_EQ(json_string(o, "/shared/id"), "7");
+	EXPECT_EQ(json_string(o, "/shared/text"), "theirs");
+	EXPECT_EQ(json_string(o, "/shared/author/name"), "Someone");
+	EXPECT_EQ(json_string(o, "/shared/media/0/file"),
+		  "facebook-42-shared-1.png");
+	EXPECT_EQ(json_string(o, "/shared/saved_by"), "");
+	EXPECT_NE(json_string(o, "/saved_by"), "");
+}
+
+TEST_F(save_test, a_failure_with_the_shared_post_leaves_nothing_behind)
+{
+	p.shared = std::make_shared<post>();
+	p.shared->media = { p.media[0] };
+	p.shared->media[0].url = kCdn + "expired";
+	http.on(kCdn + "expired", { 403, "", {}, {} });
+	EXPECT_TRUE(save());
+	EXPECT_EQ(names(), list{});
+
+	/* One of an older copy of the post, before anything is asked for. */
+	http.requests.clear();
+	std::ofstream(dir / "facebook-42-shared-1.png") << "older";
+	EXPECT_EQ(save().code(), errc::already_exists);
+	EXPECT_TRUE(http.requests.empty());
+	EXPECT_EQ(names(), list{ "facebook-42-shared-1.png" });
+}
+
 TEST_F(save_test, overwrites_only_when_told)
 {
 	std::ofstream(dir / "facebook-42-1.png") << "older";

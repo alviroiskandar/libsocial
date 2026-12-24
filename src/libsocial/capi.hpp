@@ -21,7 +21,10 @@ struct libsocial_client {
 };
 
 struct libsocial_post {
-	libsocial::post		p;
+	libsocial::post			p;
+
+	/* A copy of p.shared. */
+	std::unique_ptr<libsocial_post>	shared;
 };
 
 struct libsocial_files {

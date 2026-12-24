@@ -20,6 +20,9 @@
 
 namespace libsocial {
 
+/* Follows the post's ID in the names of what it shares. */
+static const char kShared[] = "-shared";
+
 static error io_error(const std::string &what, int err)
 {
 	return error(errc::io_failed, what + ": " + std::strerror(err));
@@ -171,8 +174,10 @@ static bool belongs_to(const std::string &name, const std::string &stem)
 	if (name.compare(0, stem.size(), stem) != 0)
 		return false;
 
-	const std::string rest = name.substr(stem.size());
+	std::string rest = name.substr(stem.size());
 
+	if (rest.compare(0, sizeof(kShared) - 1, kShared) == 0)
+		rest.erase(0, sizeof(kShared) - 1);
 	if (rest == ".json" || rest == ".txt")
 		return true;
 
@@ -308,12 +313,23 @@ private:
 	std::string		out_;
 };
 
+/* The files of a post, or of the one that it shares. */
+struct post_files {
+	const post			&p;
+	const std::string		stem;
+	std::vector<media_file>		media;
+	std::unique_ptr<temporary_file>	text;	/* none without a text */
+};
+
 } /* namespace */
 
-static std::string metadata(const platform_module &m, const post &p,
-			    const std::vector<media_file> &files)
+/* The object of a post in the metadata, "in" being its indentation. */
+static object_writer describe(const platform_module &m,
+			      const post_files &files, const std::string &in)
 {
-	object_writer o(""), author("  ");
+	object_writer o(in), author(in + "  ");
+	const std::string deeper = in + "    ";
+	const post &p = files.p;
 	std::string media, links;
 
 	author.text("id", p.author.id);
@@ -321,20 +337,21 @@ static std::string metadata(const platform_module &m, const post &p,
 	author.text("name", p.author.name);
 	author.text("url", p.author.url);
 
-	for (std::size_t i = 0; i < files.size(); i++) {
+	for (std::size_t i = 0; i < files.media.size(); i++) {
+		const media_file &file = files.media[i];
 		const media_item &item = p.media[i];
-		object_writer f("    ");
+		object_writer f(deeper);
 
-		f.text("file", files[i].name);
+		f.text("file", file.name);
 		f.text("type", item.type == media_type::video ? "video" :
 		       "photo");
-		f.text("mime_type", files[i].type->mime_type);
-		f.number("size", files[i].file->size());
+		f.text("mime_type", file.type->mime_type);
+		f.number("size", file.file->size());
 		f.number("width", static_cast<std::uint64_t>(item.width));
 		f.number("height", static_cast<std::uint64_t>(item.height));
 		f.text("id", item.id);
 		f.text("description", item.description);
-		media += (i ? ",\n    " : "\n    ") + f.str();
+		media += (i ? ",\n" : "\n") + deeper + f.str();
 	}
 
 	o.text("platform", m.name());
@@ -348,17 +365,16 @@ static std::string metadata(const platform_module &m, const post &p,
 	o.raw("complete", p.complete ? "true" : "false");
 	o.text("missing", p.missing);
 	for (const post_link &l : p.links) {
-		object_writer f("    ");
+		object_writer f(deeper);
 
 		f.text("url", l.url);
 		f.text("title", l.title);
-		links += (links.empty() ? "\n    " : ",\n    ") + f.str();
+		links += (links.empty() ? "\n" : ",\n") + deeper + f.str();
 	}
 	if (!links.empty())
-		o.raw("links", "[" + links + "\n  ]");
-	o.raw("media", media.empty() ? "[]" : "[" + media + "\n  ]");
-	o.text("saved_by", "libsocial " LIBSOCIAL_VERSION_STRING);
-	return o.str() + "\n";
+		o.raw("links", "[" + links + "\n" + in + "  ]");
+	o.raw("media", media.empty() ? "[]" : "[" + media + "\n" + in + "  ]");
+	return o;
 }
 
 static error write_file(temporary_file *f, const std::string &content)
@@ -370,35 +386,59 @@ static error write_file(temporary_file *f, const std::string &content)
 	return f->finish(0);
 }
 
+/* Downloads the media and writes the text, all under temporary names. */
+static error collect(const platform_module &m, fetcher &http,
+		     const std::vector<http_header> &headers,
+		     const std::string &directory, post_files *files)
+{
+	const post &p = files->p;
+
+	files->media.resize(p.media.size());
+	for (std::size_t i = 0; i < p.media.size(); i++) {
+		media_file &file = files->media[i];
+
+		if (error e = download(m, http, headers, p.media[i],
+				       directory, &file))
+			return e;
+		file.name = files->stem + "-" + std::to_string(i + 1) + "." +
+			file.type->extension;
+	}
+	if (p.text.empty())
+		return error();
+	files->text = std::make_unique<temporary_file>(directory);
+	return write_file(files->text.get(), p.text + "\n");
+}
+
 error save_post(const platform_module &m, fetcher &http,
 		const std::vector<http_header> &headers, const post &p,
 		const std::string &directory, const save_options &options,
 		saved_files *out)
 {
 	const std::string stem = std::string(m.name()) + "-" + p.id;
-	std::vector<media_file> media(p.media.size());
-	temporary_file text(directory), json(directory);
-	saved_files done;
+	post_files own = { p, stem, {}, nullptr };
+	post_files shared = { p.shared ? *p.shared : p, stem + kShared, {},
+			      nullptr };
 	std::vector<std::string> published;
+	temporary_file json(directory);
+	saved_files done;
 
 	if (!is_safe_id(p.id))
 		return error(errc::invalid_argument,
 			     "the post has no ID that can be a file name");
 	if (error e = check_directory(directory, stem, options.overwrite))
 		return e;
+	if (error e = collect(m, http, headers, directory, &own))
+		return e;
 
-	for (std::size_t i = 0; i < media.size(); i++) {
-		if (error e = download(m, http, headers, p.media[i],
-				       directory, &media[i]))
+	object_writer about = describe(m, own, "");
+
+	if (p.shared) {
+		if (error e = collect(m, http, headers, directory, &shared))
 			return e;
-		media[i].name = stem + "-" + std::to_string(i + 1) + "." +
-			media[i].type->extension;
+		about.raw("shared", describe(m, shared, "  ").str());
 	}
-	if (!p.text.empty()) {
-		if (error e = write_file(&text, p.text + "\n"))
-			return e;
-	}
-	if (error e = write_file(&json, metadata(m, p, media)))
+	about.text("saved_by", "libsocial " LIBSOCIAL_VERSION_STRING);
+	if (error e = write_file(&json, about.str() + "\n"))
 		return e;
 
 	/* All is there; from here on only names are given. */
@@ -412,18 +452,23 @@ error save_post(const platform_module &m, fetcher &http,
 			published.push_back(*path);
 		return e;
 	};
+	auto publish_files = [&](post_files *f, std::vector<std::string> *media,
+				 std::string *text) {
+		media->resize(f->media.size());
+		for (std::size_t i = 0; i < f->media.size(); i++) {
+			if (error e = publish(f->media[i].file.get(),
+					      f->media[i].name, &(*media)[i]))
+				return e;
+		}
+		return f->text ? publish(f->text.get(), f->stem + ".txt",
+					 text) : error();
+	};
 	auto publish_all = [&]() {
-		done.media.resize(media.size());
-		for (std::size_t i = 0; i < media.size(); i++) {
-			if (error e = publish(media[i].file.get(),
-					      media[i].name, &done.media[i]))
-				return e;
-		}
-		if (!p.text.empty()) {
-			if (error e = publish(&text, stem + ".txt",
-					      &done.text))
-				return e;
-		}
+		if (error e = publish_files(&own, &done.media, &done.text))
+			return e;
+		if (error e = publish_files(&shared, &done.shared_media,
+					    &done.shared_text))
+			return e;
 		return publish(&json, stem + ".json", &done.metadata);
 	};
 

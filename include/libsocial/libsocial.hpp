@@ -115,6 +115,14 @@ struct post {
 	std::vector<post_link>	links;
 
 	/*
+	 * The post of someone else that this one shares, when there is one
+	 * and the platform's module reads it. Its source_url is empty, and
+	 * if it shares a post in turn, that is missing. Copies of this post
+	 * have the object in common.
+	 */
+	std::shared_ptr<post>	shared;
+
+	/*
 	 * False when a part of the post is or may be missing, and then
 	 * what that is, for people.
 	 */
@@ -185,6 +193,11 @@ struct save_options {
 struct saved_files {
 	std::vector<std::string>	media;	/* in the post's order */
 	std::string			text;	/* empty without a text */
+
+	/* Those of post::shared. */
+	std::vector<std::string>	shared_media;
+	std::string			shared_text;
+
 	std::string			metadata;
 };
 

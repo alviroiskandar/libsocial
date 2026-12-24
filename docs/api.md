@@ -38,6 +38,8 @@ int main(int argc, char **argv)
 - `fetch()` blocks until the post is there or the call has failed. It
   changes the post only on success.
 - Look at `complete` before you treat a post as the whole of it.
+- `shared` is the post of someone else that this one shares, or null. It
+  is a `post` as well, with its own author, text and media.
 - `links` are pages that the post shows a preview of. Their addresses need
   not be in the text.
 - The addresses of the media work for a limited time, in the order of
@@ -57,7 +59,8 @@ for (const std::string &path : files.media)
 
 The directory has to exist. It gets the media as
 `facebook-<id>-1.jpg` and so on, the text as `facebook-<id>.txt`, and
-what else is known as `facebook-<id>.json`. If files of the post are
+what else is known as `facebook-<id>.json`. What belongs to a shared post
+is named `facebook-<id>-shared-1.jpg` and so on. If files of the post are
 there already, the call fails with `already_exists`; set
 `save_options::overwrite` to replace them. A failed call leaves no files
 behind.
@@ -156,4 +159,6 @@ libsocial_client_free(client);
   same meaning as in C++.
 - What a function returns as a `const char *` belongs to the post, the
   client or the list it was asked of.
+- `libsocial_post_shared()` returns a post that belongs to the other one:
+  do not free it.
 - A client belongs to one thread at a time.

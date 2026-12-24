@@ -8,12 +8,17 @@
 |---|---|
 | `<platform>-<id>-<n>.<ext>` | the media, `<n>` counting from 1 in the post's order |
 | `<platform>-<id>.txt` | the text, when there is any |
-| `<platform>-<id>.json` | the metadata |
+| `<platform>-<id>-shared-<n>.<ext>`, `<platform>-<id>-shared.txt` | the same of the post that it shares |
+| `<platform>-<id>.json` | the metadata, of both |
 
 `<id>` is the post's own ID, not the one in the link, so the same post
 gets the same names whichever link it was fetched by. It consists of
 letters, digits, `-` and `_`; a post with any other ID is not saved.
 Nothing else a platform sends becomes part of a name.
+
+The files of a shared post have the ID of the one that shares it: two
+posts that share the same one do not get in each other's way, and what was
+saved by one call is known by its names.
 
 The directory is not created. A mistyped path should be an error, not a
 new directory.
@@ -54,7 +59,8 @@ server gives for it.
 A JSON object with what is known of the post: platform, ID, address,
 the link it was fetched by, author, text, time, whether it is complete and what is missing, the links
 that it shows, and for each media file its name, type, size in
-pixels and bytes, and the platform's description of it. Times are in
+pixels and bytes, and the platform's description of it. The post that it
+shares is an object of the same form in `shared`. Times are in
 UTC, as `2026-01-31T12:00:00Z`. Fields that are not known are left out
 rather than written empty.
 

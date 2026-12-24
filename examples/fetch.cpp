@@ -10,6 +10,24 @@
 
 #include <iostream>
 
+static void show(const libsocial::post &post)
+{
+	std::cout << post.url << "\n" << post.author.name << " ("
+		  << post.author.username << ")\n\n" << post.text << "\n";
+	for (const libsocial::media_item &m : post.media)
+		std::cout << (m.type == libsocial::media_type::video ?
+			      "video: " : "photo: ") << m.url << "\n";
+	for (const libsocial::post_link &l : post.links)
+		std::cout << "link: " << l.url << "\n";
+	if (!post.complete)
+		std::cout << "Not complete, it lacks: " << post.missing
+			  << "\n";
+	if (post.shared) {
+		std::cout << "\nIt shares:\n";
+		show(*post.shared);
+	}
+}
+
 int main(int argc, char **argv)
 {
 	libsocial::client client;
@@ -24,17 +42,7 @@ int main(int argc, char **argv)
 		return 1;
 	}
 
-	std::cout << post.url << "\n" << post.author.name << " ("
-		  << post.author.username << ")\n\n" << post.text << "\n";
-	for (const libsocial::media_item &m : post.media)
-		std::cout << (m.type == libsocial::media_type::video ?
-			      "video: " : "photo: ") << m.url << "\n";
-	for (const libsocial::post_link &l : post.links)
-		std::cout << "link: " << l.url << "\n";
-	if (!post.complete)
-		std::cout << "Not complete, it lacks: " << post.missing
-			  << "\n";
-
+	show(post);
 	if (argc == 3) {
 		libsocial::saved_files files;
 
@@ -47,6 +55,10 @@ int main(int argc, char **argv)
 			std::cout << "saved " << path << "\n";
 		if (!files.text.empty())
 			std::cout << "saved " << files.text << "\n";
+		for (const std::string &path : files.shared_media)
+			std::cout << "saved " << path << "\n";
+		if (!files.shared_text.empty())
+			std::cout << "saved " << files.shared_text << "\n";
 		std::cout << "saved " << files.metadata << "\n";
 	}
 	return 0;

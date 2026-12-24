@@ -187,6 +187,10 @@ int libsocial_fetch(struct libsocial_client *client, const char *link,
 
 		if (error e = get(client).fetch(link, &out->p))
 			return e;
+		if (out->p.shared) {
+			out->shared = std::make_unique<libsocial_post>();
+			out->shared->p = *out->p.shared;
+		}
 		*post = out.release();
 		return error();
 	});
@@ -340,6 +344,12 @@ const char *libsocial_post_link_title(const struct libsocial_post *post,
 		post->p.links[index].title.c_str() : "";
 }
 
+const struct libsocial_post *libsocial_post_shared(
+	const struct libsocial_post *post)
+{
+	return post->shared.get();
+}
+
 int libsocial_save(struct libsocial_client *client,
 		   const struct libsocial_post *post, const char *directory,
 		   unsigned int flags, struct libsocial_files **files)
@@ -359,7 +369,9 @@ int libsocial_save(struct libsocial_client *client,
 		if (files) {
 			/* Before saving, so that nothing fails after it. */
 			list = std::make_unique<libsocial_files>();
-			list->paths.reserve(post->p.media.size() + 2);
+			list->paths.reserve(post->p.media.size() + 3 +
+					    (post->p.shared ?
+					     post->p.shared->media.size() : 0));
 		}
 		if (error e = get(client).save(post->p, directory, options,
 					       &saved))
@@ -369,6 +381,11 @@ int libsocial_save(struct libsocial_client *client,
 				list->paths.push_back(std::move(path));
 			if (!saved.text.empty())
 				list->paths.push_back(std::move(saved.text));
+			for (std::string &path : saved.shared_media)
+				list->paths.push_back(std::move(path));
+			if (!saved.shared_text.empty())
+				list->paths.push_back(
+					std::move(saved.shared_text));
 			list->paths.push_back(std::move(saved.metadata));
 			*files = list.release();
 		}

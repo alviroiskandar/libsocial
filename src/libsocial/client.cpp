@@ -85,6 +85,8 @@ error fetch_post(const platform_table &table, http_client &http,
 		return e;
 	p.platform = m->id();
 	p.source_url = link;
+	if (p.shared)
+		p.shared->platform = m->id();
 	*out = std::move(p);
 	return error();
 }

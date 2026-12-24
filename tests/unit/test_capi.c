@@ -76,6 +76,7 @@ int check_capi(struct libsocial_client *client, const char *directory)
 	CHECK(libsocial_post_link_count(post) == 0);
 	CHECK(!strcmp(libsocial_post_link_url(post, 0), ""));
 	CHECK(!strcmp(libsocial_post_link_title(post, 0), ""));
+	CHECK(!libsocial_post_shared(post));
 
 	CHECK(libsocial_save(client, post, directory, 1u << 9, &files) ==
 	      LIBSOCIAL_ERR_INVALID_ARGUMENT);
