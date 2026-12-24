@@ -91,7 +91,9 @@ request to request, also on one connection.
 - **With a preview only**, about 375 KB: the tags `og:url`, `og:title`
   (the author's name), `og:description` (the text) and `og:image`. It
   names one photo at most and no time, and whether a long text is
-  shortened has not been checked.
+  shortened has not been checked. When the post shares another one, the
+  photo is the other's, and so is the text unless the post has one of its
+  own. Nothing in the preview says so, and `post.missing` warns of it.
 
 A post with several photos has one attachment, whose
 `styles.attachment` lists them in `all_subattachments`: up to five in

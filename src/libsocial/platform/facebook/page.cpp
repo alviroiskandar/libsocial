@@ -345,7 +345,11 @@ static bool is_foreign_picture(const url &u)
 	       path[1].compare(path[1].size() - 2, 2, "-1") == 0;
 }
 
-/* In a group, the title is the text once more, and not the author. */
+/*
+ * In a group, the title is the text once more, and not the author. Of a
+ * post that shares another one, the photo is the other's, and without a
+ * text of its own so is the text. The preview does not tell such a post.
+ */
 static void use_preview(const preview &p, const facebook_link &l, post *out)
 {
 	media_item item;
@@ -358,7 +362,9 @@ static void use_preview(const preview &p, const facebook_link &l, post *out)
 	    full_size(p.image, &item.url))
 		out->media.push_back(std::move(item));
 	add_missing(out, "Facebook sent only a preview, which shows one photo "
-		    "at most, may shorten the text and has no time");
+		    "at most, may shorten the text and has no time; if the "
+		    "post shares another one, the photo and the text may be "
+		    "the other's");
 }
 
 /* Facebook answers with status 200 for posts that are not there. */
