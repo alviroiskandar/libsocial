@@ -60,6 +60,7 @@ changes when the platform does, and is in
 | 3 | C++ | [design/03-api.md](design/03-api.md) |
 | 3 | C | [design/03-api.md](design/03-api.md) |
 | 3 | Complete and incomplete posts | [design/03-api.md](design/03-api.md) |
+| 3 | Posts that share another one | [design/03-api.md](design/03-api.md) |
 | 3 | Errors | [design/03-api.md](design/03-api.md) |
 | 3 | Versions and the ABI | [design/03-api.md](design/03-api.md) |
 | 4 | HTTP | [design/04-http.md](design/04-http.md) |

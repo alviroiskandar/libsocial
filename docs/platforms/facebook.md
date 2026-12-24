@@ -3,8 +3,8 @@
 Public posts with a text and any number of photos and videos, reels
 included, are fetched whole. Videos come with sound, but not always in
 the size they were uploaded in (see Media). A post that shares another
-one, or has another kind of attachment, comes back incomplete, with the
-text and what could be read.
+one comes with the other as `post.shared`. One with another kind of
+attachment comes back incomplete, with the text and what could be read.
 
 ## Links
 
@@ -122,6 +122,14 @@ login, and does not follow it. Some profiles do not redirect, and one
 without a user name leads to `/people/<name>/<id>/`. Then the name stays
 unknown, and the post counts as complete.
 
+A post that shares another one has the other in
+`comet_sections.content.story.attached_story`: `post_id`, `actors`,
+`message` and `attachments` in the forms above, and the address in
+`wwwURL`. Its time is elsewhere, below the outer `attached_story`, in the
+`metadata` of its header. Its `attachments` belong to it alone; those of
+the post that shares are empty. If the other post shares one in turn, both
+are incomplete.
+
 A link to a page elsewhere is an attachment with media of the type
 `GenericAttachmentMedia`. Its address is in
 `story_attachment_link_renderer.attachment.web_link.url`, its title in
@@ -204,6 +212,11 @@ On 2026-12-23, without a login, from an address of a data center:
 - Two posts in public groups, one with a photo and a video, one with
   three videos. No page of a group's post came without the data; what
   such a preview holds is an assumption.
+
+- Two posts that share another one with a photo, one with a text of its own
+  and one without, on 2026-12-25. Shared videos, albums and posts of
+  groups have not been seen, nor what the page says when the shared post
+  is deleted or private; the module takes them to look like others.
 
 Attachments of other kinds have not been seen; the module recognizes them
 by what they lack.

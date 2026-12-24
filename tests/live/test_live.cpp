@@ -77,6 +77,24 @@ static void check_video(const std::string &file, const media_item &got,
 	}
 }
 
+static void check_shared(const post &p, const json_object &want)
+{
+	json_object shared;
+	json_array media;
+
+	if (!json_get(want, "/shared", &shared)) {
+		EXPECT_EQ(p.shared, nullptr);
+		return;
+	}
+	ASSERT_NE(p.shared, nullptr);
+	ASSERT_TRUE(json_get(shared, "/media", &media));
+	EXPECT_EQ(p.shared->id, json_string(shared, "/id"));
+	EXPECT_EQ(p.shared->text, json_string(shared, "/text"));
+	EXPECT_EQ(p.shared->media.size(), media.size());
+	EXPECT_GT(p.shared->created_at, 0);
+	EXPECT_NE(p.shared->author.name, p.author.name);
+}
+
 static void check_post(client *ordinary, client *largest, client *naming,
 		       const json_object &want,
 		       const fs::path &directory)
@@ -119,6 +137,7 @@ static void check_post(client *ordinary, client *largest, client *naming,
 			EXPECT_EQ(p.author.username, username);
 		}
 		ASSERT_EQ(p.media.size(), media.size());
+		check_shared(p, want);
 
 		options.overwrite = true;
 

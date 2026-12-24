@@ -300,20 +300,28 @@ static void read_attachment(const json_object &a, bool largest,
 	add_missing(out, unreadable(kind));
 }
 
-static void read_story(const json_object &story, bool largest,
-		       facebook_album *album, post *out)
+/* Takes the owner from the address, where the author's data lack it. */
+static void use_owner(const facebook_link &l, post_author *out)
 {
-	json_object content, shared;
-	json_array attachments;
+	if (l.owner.empty())
+		return;
+	if (l.owner.find_first_not_of("0123456789") != std::string::npos)
+		out->username = l.owner;
+	else if (out->id.empty())
+		out->id = l.owner;
+	if (out->url.empty())
+		out->url = kSite + l.owner;
+}
 
-	json_get(story, "/comet_sections/content/story", &content);
-	json_get(story, "/creation_time", &out->created_at);
+/* A post that shares another one need not have anything of its own. */
+static void read_content(const json_object &content,
+			 const json_array &attachments, bool shares,
+			 bool largest, facebook_album *album, post *out)
+{
 	out->text = json_string(content, "/message/text");
 	out->author.id = json_string(content, "/actors/0/id");
 	out->author.name = json_string(content, "/actors/0/name");
 	out->author.url = json_string(content, "/actors/0/url");
-
-	json_get(story, "/attachments", &attachments);
 	for (const auto &a : attachments) {
 		json_object o;
 
@@ -322,11 +330,86 @@ static void read_story(const json_object &story, bool largest,
 		else
 			add_missing(out, "an attachment");
 	}
-	if (json_get(content, "/attached_story", &shared))
-		add_missing(out, "the post that it shares");
-	if (out->text.empty() && out->media.empty() && out->links.empty() &&
-	    out->complete)
+	if (!shares && out->text.empty() && out->media.empty() &&
+	    out->links.empty() && out->complete)
 		add_missing(out, "its content, which libsocial did not find");
+}
+
+/* The time is not in the object with the rest, but in the post's header. */
+static void read_shared_time(const json_object &story, std::int64_t *out)
+{
+	static const char kHeader[] = "/attached_story/comet_sections"
+		"/context_layout/story/comet_sections/metadata";
+	json_array parts;
+
+	if (!json_get(story, kHeader, &parts))
+		return;
+	for (const auto &p : parts) {
+		json_object part;
+
+		if (p.get(part) == simdjson::SUCCESS &&
+		    json_get(part, "/story/creation_time", out))
+			return;
+	}
+}
+
+/* nullptr when the page does not say what the shared post is. */
+static std::shared_ptr<post> read_shared(const json_object &story,
+					 const json_object &shared,
+					 bool largest, facebook_album *album)
+{
+	const auto out = std::make_shared<post>();
+	json_array attachments;
+	json_object another;
+	facebook_link l;
+	url u;
+
+	out->id = json_string(shared, "/post_id");
+	if (out->id.empty() ||
+	    !url::parse(json_string(shared, "/wwwURL"), &u) ||
+	    !parse_facebook_link(u, &l) || !l.share.empty() ||
+	    !json_get(shared, "/attachments", &attachments))
+		return nullptr;
+
+	const bool shares = json_get(shared, "/attached_story", &another);
+
+	read_content(shared, attachments, shares, largest, album, out.get());
+	read_shared_time(story, &out->created_at);
+	use_owner(l, &out->author);
+	if (l.video) {
+		/* As when the video itself is fetched. */
+		out->id = l.id;
+		out->url = kSite + ("reel/" + l.id);
+	} else if (l.located()) {
+		l.id = out->id;
+		out->url = l.address();
+	} else {
+		out->url = u.str();
+	}
+	if (shares)
+		add_missing(out.get(), "the post that it shares");
+	return out;
+}
+
+static void read_story(const json_object &story, bool largest,
+		       facebook_album *album, facebook_album *shared_album,
+		       post *out)
+{
+	json_object content, shared;
+	json_array attachments;
+
+	json_get(story, "/comet_sections/content/story", &content);
+	json_get(story, "/creation_time", &out->created_at);
+	json_get(story, "/attachments", &attachments);
+
+	const bool shares = json_get(content, "/attached_story", &shared);
+
+	read_content(content, attachments, shares, largest, album, out);
+	if (!shares)
+		return;
+	out->shared = read_shared(story, shared, largest, shared_album);
+	if (!out->shared)
+		add_missing(out, "the post that it shares");
 }
 
 /*
@@ -375,7 +458,7 @@ static error no_post(void)
 }
 
 error read_facebook_page(std::string_view page, bool largest_video, post *out,
-			 facebook_album *album)
+			 facebook_album *album, facebook_album *shared_album)
 {
 	const preview p = read_preview(page);
 	json_document doc;
@@ -396,17 +479,10 @@ error read_facebook_page(std::string_view page, bool largest_video, post *out,
 	out->id = l.id;
 	out->url = l.address();
 	if (find_story(page, l.id, &doc, &story))
-		read_story(story, largest_video, album, out);
+		read_story(story, largest_video, album, shared_album, out);
 	else
 		use_preview(p, l, out);
-	if (l.owner.empty())
-		return error();
-	if (l.owner.find_first_not_of("0123456789") != std::string::npos)
-		out->author.username = l.owner;
-	else if (out->author.id.empty())
-		out->author.id = l.owner;
-	if (out->author.url.empty())
-		out->author.url = kSite + l.owner;
+	use_owner(l, &out->author);
 	return error();
 }
 

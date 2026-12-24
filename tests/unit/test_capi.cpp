@@ -88,6 +88,28 @@ TEST(capi, lets_no_exception_out)
 	EXPECT_EQ(post, nullptr);
 }
 
+TEST(capi, gives_the_shared_post)
+{
+	const char *link = "https://www.facebook.com/example.owner/posts/"
+			   "2000000000000001";
+	auto http = std::make_shared<fake_http>();
+	const libsocial_post *shared;
+	libsocial_post *post = nullptr;
+	libsocial_client client;
+
+	client.options.http = http;
+	http->on(link, { 200, fixture("facebook/shared_photo.html"), {}, {} });
+	ASSERT_EQ(libsocial_fetch(&client, link, &post), LIBSOCIAL_OK);
+	shared = libsocial_post_shared(post);
+	ASSERT_NE(shared, nullptr);
+	EXPECT_STREQ(libsocial_post_text(shared), "The other's text");
+	EXPECT_EQ(libsocial_post_platform(shared),
+		  LIBSOCIAL_PLATFORM_FACEBOOK);
+	EXPECT_EQ(libsocial_post_media_count(shared), 1u);
+	EXPECT_EQ(libsocial_post_shared(shared), nullptr);
+	libsocial_post_free(post);
+}
+
 TEST(capi, gives_the_links)
 {
 	libsocial_post post;

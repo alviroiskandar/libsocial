@@ -42,11 +42,12 @@ struct facebook_album {
 
 /*
  * Reads the page of a permalink. A page without the post's data gives an
- * incomplete post, from the tags of the link preview. If the album is cut,
- * the post does not say so yet. A video can come without an address.
+ * incomplete post, from the tags of the link preview. If an album is cut,
+ * that of the post or of the one that it shares, the post does not say so
+ * yet. A video can come without an address.
  */
 error read_facebook_page(std::string_view page, bool largest_video, post *out,
-			 facebook_album *album);
+			 facebook_album *album, facebook_album *shared_album);
 
 /*
  * Adds the photos that only the album's own page lists, as far as that

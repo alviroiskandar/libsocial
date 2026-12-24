@@ -511,6 +511,92 @@ TEST_F(facebook_test, says_what_it_leaves_out)
 	EXPECT_FALSE(fetch(kPost + "3"));
 	EXPECT_FALSE(got.complete);
 	EXPECT_NE(got.missing.find("shares"), std::string::npos);
+	EXPECT_EQ(got.shared, nullptr) << "the page has only its number";
+}
+
+TEST_F(facebook_test, keeps_a_shared_post_apart_from_the_one_that_shares)
+{
+	on(kPost, "shared_photo.html");
+	EXPECT_FALSE(fetch(kPost));
+	EXPECT_TRUE(got.complete) << got.missing;
+	EXPECT_EQ(got.id, "2000000000000001");
+	EXPECT_EQ(got.text, "Look at this");
+	EXPECT_EQ(got.author.name, "Example Owner");
+	EXPECT_EQ(got.created_at, 1700000000);
+	EXPECT_TRUE(got.media.empty()) << "the photo is the other's";
+
+	ASSERT_NE(got.shared, nullptr);
+	EXPECT_EQ(got.shared->platform, platform_id::facebook);
+	EXPECT_EQ(got.shared->id, "2000000000000009");
+	EXPECT_EQ(got.shared->url,
+		  kSite + "other.owner/posts/2000000000000009");
+	EXPECT_EQ(got.shared->source_url, "");
+	EXPECT_EQ(got.shared->text, "The other's text");
+	EXPECT_EQ(got.shared->author.id, "3000000000000009");
+	EXPECT_EQ(got.shared->author.name, "Other Owner");
+	EXPECT_EQ(got.shared->author.username, "other.owner");
+	EXPECT_EQ(got.shared->created_at, 1600000000);
+	EXPECT_TRUE(got.shared->complete) << got.shared->missing;
+	EXPECT_EQ(got.shared->shared, nullptr);
+	ASSERT_EQ(got.shared->media.size(), 1u);
+	EXPECT_EQ(got.shared->media[0].url, kPhoto);
+	EXPECT_EQ(http.requests.size(), 1u);
+}
+
+TEST_F(facebook_test, reads_a_shared_album_and_a_post_without_a_text)
+{
+	const std::string kAlbum =
+		kSite + "media/set/?set=pcb.2000000000000001";
+
+	on(kPost, "shared_silent.html");
+	on(kAlbum, "album_page.html");
+	EXPECT_FALSE(fetch(kPost));
+	EXPECT_TRUE(got.complete) << got.missing;
+	EXPECT_EQ(got.text, "") << "the other's text is not its own";
+	EXPECT_TRUE(got.media.empty());
+	ASSERT_NE(got.shared, nullptr);
+	EXPECT_EQ(got.shared->media.size(), 9u);
+
+	http = fake_http();
+	on(kPost, "shared_silent.html");
+	on(kAlbum, "missing.html");
+	EXPECT_FALSE(fetch(kPost));
+	ASSERT_NE(got.shared, nullptr);
+	EXPECT_FALSE(got.shared->complete);
+	EXPECT_FALSE(got.complete) << "nor is the one that shares it";
+	EXPECT_NE(got.missing.find(got.shared->missing), std::string::npos);
+}
+
+TEST_F(facebook_test, reads_a_shared_video)
+{
+	on(kPost, "shared_video.html");
+	EXPECT_FALSE(fetch(kPost));
+	ASSERT_NE(got.shared, nullptr);
+	EXPECT_EQ(got.shared->id, "4000000000000001") << "that of the video";
+	EXPECT_EQ(got.shared->url, kSite + "reel/4000000000000001");
+	ASSERT_EQ(got.shared->media.size(), 1u);
+	EXPECT_EQ(got.shared->media[0].type, media_type::video);
+	EXPECT_NE(got.shared->media[0].url, "");
+}
+
+TEST_F(facebook_test, reads_a_post_shared_from_a_group)
+{
+	const std::string profile = kSite + "profile.php?id=pfbid0Author";
+
+	options.find_username = true;
+	on(kPost, "shared_group.html");
+	http.redirect(profile, kSite + "other.owner/");
+	EXPECT_FALSE(fetch(kPost));
+	ASSERT_NE(got.shared, nullptr);
+	EXPECT_EQ(got.shared->url,
+		  kSite + "groups/88/posts/2000000000000009");
+	EXPECT_EQ(got.shared->author.username, "other.owner");
+	EXPECT_EQ(http.urls(), (std::vector<std::string>{ kPost, profile }));
+
+	/* That one shares yet another, of which the page says no more. */
+	EXPECT_EQ(got.shared->shared, nullptr);
+	EXPECT_FALSE(got.shared->complete);
+	EXPECT_FALSE(got.complete);
 }
 
 TEST_F(facebook_test, reads_a_video_by_every_link)

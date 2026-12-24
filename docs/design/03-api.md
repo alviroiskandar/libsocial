@@ -50,9 +50,20 @@ a shortened text, and does not say so.
 something is left out, and `post.missing` says what. The rule for the
 modules is that doubt means incomplete: a post is complete only when
 the platform's own data on it was read, and every part of it was
-understood. A post that quotes or shares another one is incomplete as
-well, since the other post is not returned. When what is left would mislead more than it helps, such as
+understood. When what is left would mislead more than it helps, such as
 a cropped thumbnail, the call fails instead.
+
+### Posts that share another one
+
+`post.shared` is the other post, with an author, a text, a time and media
+of its own. Nothing of it is in the fields of the post that shares it: a
+program that shows the text under the author's name must not put words
+into someone's mouth.
+
+A post is complete only if the one it shares is. A module that cannot read
+the other one leaves `shared` empty and the post incomplete; so do all but
+Facebook's today. One level is read: what the shared post shares in turn is
+missing.
 
 ### Errors
 

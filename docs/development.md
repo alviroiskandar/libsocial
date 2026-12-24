@@ -103,6 +103,7 @@ with every form of link. `"complete": false` is for posts that are
 expected to lack something, and `"largest_video": true` for videos in
 more than 720 pixels, whose size is checked too. With a `"username"` the
 post is fetched with `find_username`, and the author has to have that one.
+`"shared"` describes the post that it shares, by `id`, `text` and `media`.
 
 ## Releases
 

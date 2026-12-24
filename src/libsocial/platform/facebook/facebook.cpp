@@ -161,6 +161,15 @@ static void complete_videos(const fetch_context &ctx, post *out)
 	out->media = std::move(media);
 }
 
+/* Fetches what the post's page names only, with requests of their own. */
+static void complete(const fetch_context &ctx, const facebook_album &album,
+		     post *out)
+{
+	if (album.cut())
+		complete_album(ctx, album, out);
+	complete_videos(ctx, out);
+}
+
 /*
  * Asks for the author's profile by its ID. Facebook redirects to the
  * address with the user name, which is not followed. The post is whole
@@ -168,6 +177,9 @@ static void complete_videos(const fetch_context &ctx, post *out)
  */
 static void find_username(const fetch_context &ctx, post_author *author)
 {
+	if (!author->username.empty() || author->id.empty())
+		return;
+
 	const url profile = make_url("profile.php?id=" +
 				     url_encode(author->id));
 	std::string name;
@@ -221,7 +233,7 @@ static error fetch_link(const fetch_context &ctx, const url &link, post *out)
 	url::parse(embed.permalink.address(), &address);
 
 	for (int attempt = 1;; attempt++) {
-		facebook_album album;
+		facebook_album album, shared_album;
 		std::string video;
 		post found;
 		page p;
@@ -232,14 +244,21 @@ static error fetch_link(const fetch_context &ctx, const url &link, post *out)
 		if (is_facebook_video_page(p.body, &video))
 			return fetch_video(ctx, video, out);
 		if (error e = read_facebook_page(p.body, ctx.largest_video,
-						 &found, &album))
+						 &found, &album,
+						 &shared_album))
 			return e;
 		if (found.created_at != 0 || attempt == kAttempts) {
 			if (found.created_at == 0)
 				found.created_at = embed.created_at;
-			if (album.cut())
-				complete_album(ctx, album, &found);
-			complete_videos(ctx, &found);
+			complete(ctx, album, &found);
+			if (found.shared) {
+				complete(ctx, shared_album,
+					 found.shared.get());
+				if (!found.shared->complete)
+					add_missing(&found, "of the post that "
+						    "it shares: " +
+						    found.shared->missing);
+			}
 			*out = std::move(found);
 			return error();
 		}
@@ -252,9 +271,11 @@ error facebook_module::fetch(const fetch_context &ctx, const url &link,
 {
 	if (error e = fetch_link(ctx, link, out))
 		return e;
-	if (ctx.find_username && out->author.username.empty() &&
-	    !out->author.id.empty())
+	if (ctx.find_username) {
 		find_username(ctx, &out->author);
+		if (out->shared)
+			find_username(ctx, &out->shared->author);
+	}
 	return error();
 }
 
