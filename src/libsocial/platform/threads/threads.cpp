@@ -19,6 +19,9 @@ namespace {
 struct threads_link {
 	std::string	user;	/* without the "@"; may be empty */
 	std::string	code;
+
+	/* The code is that of a shared link, which says nothing itself. */
+	bool		share = false;
 };
 
 } /* namespace */
@@ -49,6 +52,8 @@ static bool parse_link(const url &u, threads_link *out)
 		l.user = path[0].substr(1);
 		if (!is_user(l.user))
 			return false;
+	} else if (path.size() == 2 && path[0] == "share") {
+		l.share = true;
 	} else if (path.size() != 2 || (path[0] != "t" && path[0] != "post")) {
 		return false;
 	}
@@ -91,11 +96,51 @@ static error check_page(const url &u)
 	if (!is_threads(u))
 		return error(errc::refused_host,
 			     u.host() + " is not Threads'");
-	if (parse_link(u, &l))
+	if (parse_link(u, &l) && !l.share)
 		return error();
 	if (!path.empty() && path[0] == "login")
 		return login_wanted("Threads");
 	return no_post();
+}
+
+/*
+ * Finds the post that a shared link leads to. The redirect says it, and is
+ * not followed: it carries a mark of who shared the link.
+ */
+static error resolve_share(const fetch_context &ctx, const std::string &code,
+			   threads_link *out)
+{
+	bool found = false;
+	page p;
+	url u;
+
+	url::parse("https://www.threads.com/share/" + code, &u);
+
+	const error e = ctx.http.get_page(u, ctx.headers, [&](const url &to) {
+		const std::vector<std::string> path = to.segments();
+		threads_link l;
+
+		if (parse_link(to, &l)) {
+			if (l.share)
+				return error();
+			*out = std::move(l);
+			found = true;
+			return error(errc::internal, "this is far enough");
+		}
+		if (is_threads(to) && path.size() == 1 && path[0][0] == '@')
+			return error(errc::unsupported_url, "the shared link "
+				     "leads to a profile and not to a post: " +
+				     to.str());
+		return check_page(to);
+	}, &p);
+
+	if (found)
+		return error();
+	if (e)
+		return e;
+	return error(errc::unavailable, "Threads does not say where the shared "
+		     "link leads: it may be wrong, or its post deleted or "
+		     "private");
 }
 
 static bool is_set(const json_object &o, const char *pointer)
@@ -219,6 +264,12 @@ error threads_module::fetch(const fetch_context &ctx, const url &link,
 	url u;
 
 	parse_link(link, &l);
+	if (l.share) {
+		const std::string code = l.code;
+
+		if (error e = resolve_share(ctx, code, &l))
+			return e;
+	}
 	/* Without the user it takes one redirect more. */
 	url::parse("https://www.threads.com/" +
 		   (l.user.empty() ? "t/" : "@" + l.user + "/post/") + l.code,
