@@ -83,6 +83,27 @@ TEST(facebook_link, knows_the_links_of_videos)
 	}
 }
 
+TEST(facebook_link, knows_the_short_links_of_videos)
+{
+	const auto code = [](const std::string &link) {
+		facebook_link l;
+		url u;
+
+		EXPECT_TRUE(url::parse(link, &u)) << link;
+		return parse_facebook_link(u, &l) ? l.watch : "no";
+	};
+
+	EXPECT_EQ(code("https://fb.watch/aB1-x_Y/"), "aB1-x_Y");
+	EXPECT_EQ(code("https://fb.watch/aB1?mibextid=x"), "aB1");
+	EXPECT_EQ(code("https://www.fb.watch/aB1/"), "aB1");
+	EXPECT_EQ(code("https://fb.watch/"), "no");
+	EXPECT_EQ(code("https://fb.watch/a/b/"), "no");
+	EXPECT_EQ(code("https://fb.watch/a%2Fb/"), "no");
+	EXPECT_EQ(code("https://fb.watch/login/?next=x"), "no");
+	EXPECT_EQ(code("https://fb.watch.evil.example/aB1/"), "no");
+	EXPECT_EQ(platform_of("http://fb.watch/aB1/"), platform_id::facebook);
+}
+
 TEST(facebook_link, refuses_what_is_no_post)
 {
 	const char *const kOthers[] = {
@@ -373,6 +394,42 @@ TEST_F(facebook_test, finds_what_a_shared_link_leads_to)
 	EXPECT_EQ(got.id, "2000000000000001");
 	EXPECT_FALSE(fetch(kSite + "share/r/1AbE/"));
 	EXPECT_EQ(got.id, "4000000000000001");
+}
+
+TEST_F(facebook_test, finds_the_video_of_a_short_link)
+{
+	const std::string embed = kSite + "plugins/video.php?href="
+		"https%3A%2F%2Ffb.watch%2FaB1-x%2F&show_text=true";
+	const std::string reel = kSite + "reel/4000000000000001";
+
+	/* Another video, which the text links to, comes first there. */
+	on(embed, "embed_video.html");
+	on(reel, "reel.html");
+	EXPECT_FALSE(fetch("https://fb.watch/aB1-x/?mibextid=y"));
+	EXPECT_EQ(got.id, "4000000000000001");
+	EXPECT_EQ(got.media.size(), 1u);
+	EXPECT_EQ(http.urls(), (std::vector<std::string>{ embed, reel }));
+
+	/* The share button may give out one. */
+	http.redirect(kSite + "share/v/1AbC/", "https://fb.watch/aB1-x/");
+	EXPECT_FALSE(fetch(kSite + "share/v/1AbC/"));
+	EXPECT_EQ(got.id, "4000000000000001");
+}
+
+TEST_F(facebook_test, says_why_a_short_link_has_no_video)
+{
+	const std::string embed = kSite + "plugins/video.php?href="
+		"https%3A%2F%2Ffb.watch%2FaB1%2F&show_text=true";
+
+	on(embed, "embed_video_missing.html");
+	EXPECT_EQ(fetch("https://fb.watch/aB1/").code(), errc::unavailable);
+
+	http = fake_http();
+	http.on(embed, { 200, "<script>{\"video_id\":\"1\"}</script>",
+			 {}, {} });
+	EXPECT_EQ(fetch("https://fb.watch/aB1/").code(),
+		  errc::layout_changed);
+	EXPECT_EQ(http.requests.size(), 1u);
 }
 
 TEST_F(facebook_test, says_why_a_shared_link_leads_nowhere)

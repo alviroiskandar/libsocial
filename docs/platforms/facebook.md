@@ -22,6 +22,7 @@ which Facebook uses in addresses today.
 | `/groups/<group>/?multi_permalinks=<id>` | the same |
 | `/share/<code>/`, `/share/p/<code>/`, `/share/r/<code>/`, `/share/v/<code>/` | any of the above and below, or something else |
 | `/reel/<id>`, `/watch/?v=<id>`, `/video.php?v=<id>` | a video |
+| `https://fb.watch/<code>/` | a video |
 | `/<owner>/videos/<id>`, `/<owner>/videos/<title>/<id>` | a video |
 | `/permalink.php?story_fbid=<id>&id=<owner>` (also pfbid) | a post |
 | `/story.php?story_fbid=<id>&id=<owner>` (also pfbid) | a post |
@@ -46,6 +47,19 @@ wants a login. The module takes the address out of the redirect without
 following it. For a code that does not exist the page asks for a login
 (`login_required`), and one that leads to a profile is
 `unsupported_url`.
+
+The short links that videos used to have, on `fb.watch`, have a code as
+well. That host redirects all of them to a login page, which redirects to
+itself without end. The page that shows a video in other web sites knows
+them:
+
+    /plugins/video.php?href=<https://fb.watch/CODE/>&show_text=true
+
+Its button for sharing, `/sharer/sharer.php` with `ref=embed_video`, has
+the address of the video in `u`. Other links on the page do not do: those
+in the video's text have the same `ref`. For a code that it does not know,
+or a video that is gone, the page shows a notice and has no `video_id`
+(`unavailable`).
 
 A post in a public group is requested as
 `https://www.facebook.com/groups/<group>/posts/<id>`. The form with
@@ -192,7 +206,6 @@ is how those pages always answer has not been found out.
 
 ## Not supported
 
-- `fb.watch/<code>`: `facebook-watch-links`
 - posts behind a login: `cookies-login`
 
 ## Measurements
@@ -217,6 +230,10 @@ On 2026-12-23, without a login, from an address of a data center:
   and one without, on 2026-12-25. Shared videos, albums and posts of
   groups have not been seen, nor what the page says when the shared post
   is deleted or private; the module takes them to look like others.
+
+- Seven old links to `fb.watch` on 2026-12-25. Five gave their video, one
+  of them tried with a program's own `User-Agent` too; the two others got
+  the same answer as codes that were made up.
 
 Attachments of other kinds have not been seen; the module recognizes them
 by what they lack.

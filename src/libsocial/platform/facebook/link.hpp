@@ -32,6 +32,9 @@ struct facebook_link {
 	 */
 	std::string	share;
 
+	/* The code of a link to fb.watch, a video's; all else is empty then. */
+	std::string	watch;
+
 	/* Whether it says enough to be a permalink. */
 	bool located(void) const { return !owner.empty() || !group.empty(); }
 

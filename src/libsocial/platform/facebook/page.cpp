@@ -62,6 +62,38 @@ bool read_facebook_embed(std::string_view page, facebook_embed *out)
 	return true;
 }
 
+/*
+ * The page's button for sharing has the address. Other links do not do:
+ * those in the video's text have the same "ref" and may lead to other
+ * videos.
+ */
+error read_facebook_video_embed(std::string_view page, std::string *id)
+{
+	html_scanner tag(page);
+	url base;
+
+	url::parse(kSite, &base);
+	while (tag.next()) {
+		facebook_link l;
+		std::string v;
+		url u, video;
+
+		if (tag.name() == "a" && tag.attribute("href", &v) &&
+		    base.resolve(v, &u) && u.path() == "/sharer/sharer.php" &&
+		    u.parameter("ref", &v) && v == "embed_video" &&
+		    u.parameter("u", &v) && url::parse(v, &video) &&
+		    parse_facebook_link(video, &l) && l.video) {
+			*id = l.id;
+			return error();
+		}
+	}
+	if (page.find("video_id") != std::string_view::npos)
+		return error(errc::layout_changed, "Facebook's page of the "
+			     "video is not as libsocial knows it");
+	return error(errc::unavailable, "Facebook shows no video there: it is "
+		     "deleted, private, or never was");
+}
+
 namespace {
 
 /* The tags that describe the page to those who link to it. */
@@ -368,6 +400,7 @@ static std::shared_ptr<post> read_shared(const json_object &story,
 	if (out->id.empty() ||
 	    !url::parse(json_string(shared, "/wwwURL"), &u) ||
 	    !parse_facebook_link(u, &l) || !l.share.empty() ||
+	    !l.watch.empty() ||
 	    !json_get(shared, "/attachments", &attachments))
 		return nullptr;
 

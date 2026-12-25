@@ -26,6 +26,12 @@ struct facebook_embed {
 bool read_facebook_embed(std::string_view page, facebook_embed *out);
 
 /*
+ * Finds the ID of the video that the page for embedding a video shows.
+ * Without one it is unavailable.
+ */
+error read_facebook_video_embed(std::string_view page, std::string *id);
+
+/*
  * The photos of a post with several. The post's page lists the first five
  * and says how many there are.
  */

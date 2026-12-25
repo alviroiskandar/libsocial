@@ -103,13 +103,32 @@ static error resolve_share(const fetch_context &ctx, const std::string &path,
 	const error e = ctx.http.get_page(make_url(path), ctx.headers, check,
 					  &p);
 
-	if (!out->id.empty())
+	if (!out->id.empty() || !out->watch.empty())
 		return error();
 	if (e)
 		return e;
 	return error(errc::login_required,
 		     "Facebook does not say without a login where the shared "
 		     "link leads; it may be wrong, or the post not public");
+}
+
+/*
+ * Finds the video of a link to fb.watch. That host itself wants a login,
+ * also for good links, but the page that shows a video in other web sites
+ * knows them.
+ */
+static error resolve_watch(const fetch_context &ctx, const std::string &code,
+			   std::string *id)
+{
+	const std::string link = "https://fb.watch/" + code + "/";
+	page p;
+
+	if (error e = ctx.http.get_page(
+			make_url("plugins/video.php?href=" + url_encode(link) +
+				 "&show_text=true"),
+			ctx.headers, check_page, &p))
+		return e;
+	return read_facebook_video_embed(p.body, id);
 }
 
 static error fetch_video(const fetch_context &ctx, const std::string &id,
@@ -211,6 +230,13 @@ static error fetch_link(const fetch_context &ctx, const url &link, post *out)
 		embed.permalink = facebook_link();
 		if (error e = resolve_share(ctx, path, &embed.permalink))
 			return e;
+	}
+	if (!embed.permalink.watch.empty()) {
+		std::string id;
+
+		if (error e = resolve_watch(ctx, embed.permalink.watch, &id))
+			return e;
+		return fetch_video(ctx, id, out);
 	}
 	if (embed.permalink.video)
 		return fetch_video(ctx, embed.permalink.id, out);

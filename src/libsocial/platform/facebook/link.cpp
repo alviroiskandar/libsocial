@@ -53,11 +53,29 @@ static bool from_query(const url &u, const char *name, facebook_link *out)
 	return u.parameter(name, &out->id) && is_id(out->id);
 }
 
+/* "fb.watch/<code>/", the short links that videos used to have. */
+static bool parse_watch_link(const std::vector<std::string> &path,
+			     facebook_link *out)
+{
+	facebook_link l;
+
+	if (path.size() != 1 || path[0] == "login" ||
+	    !all_of(path[0], [](char c) {
+		return is_alnum(c) || c == '-' || c == '_';
+	    }))
+		return false;
+	l.watch = path[0];
+	*out = std::move(l);
+	return true;
+}
+
 bool parse_facebook_link(const url &u, facebook_link *out)
 {
 	const std::vector<std::string> path = u.segments();
 	facebook_link l;
 
+	if (u.host() == "fb.watch" || u.host() == "www.fb.watch")
+		return parse_watch_link(path, out);
 	if (!is_facebook(u.host()) || path.empty())
 		return false;
 
