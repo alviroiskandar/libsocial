@@ -28,11 +28,11 @@ does not take them. `client::platform_of()` does.
 ## Access
 
 YouTube refuses addresses that it takes for a program's, those of data
-centers above all, with "Sign in to confirm you're not a bot"
-(`login_required`). What yt-dlp's documentation names against that are
-cookies of an account, for which `ytdlp_options::cookies` is there, and an
-address of another kind, `ytdlp_options::proxy`. An account that is used by a
-program may be blocked.
+centers and of Tor among them, with "Sign in to confirm you're not a bot"
+(`login_required`). A proxy with a residential address helps, for which
+`ytdlp_options::proxy` is there. yt-dlp's documentation also names cookies of
+an account, `ytdlp_options::cookies`; an account that is used by a program may
+be blocked.
 
 YouTube's addresses are signed by JavaScript, which yt-dlp has to run: it
 needs deno, or another runtime that `ytdlp_options::js_runtime` names. Without
@@ -60,9 +60,11 @@ expired, yt-dlp starts from the link once more.
 
 The default is yt-dlp's own choice for files that play everywhere (`-t mp4`):
 H.264 with AAC, in an MP4 file, as large as there is in that format. With
-`client_options::largest_video` it is the best of any format, and
+`client_options::largest_video` it is the best of any format, which may come as
+a Matroska file, and
 `ytdlp_options::format` chooses freely. `ba` gives the sound alone, which is
-`media_type::audio`.
+`media_type::audio`, and is saved as `m4a` or `webm`. `arguments` can have it
+converted: `{ "--extract-audio", "--audio-format", "mp3" }`.
 
 Larger videos have picture and sound apart, and yt-dlp joins them with ffmpeg.
 Without ffmpeg it takes a file that has both, which is a small one, and says so
@@ -91,10 +93,33 @@ hour". `client_options::request_interval` keeps yt-dlp's requests apart as well.
 
 ## Measurements
 
-On 2026-12-28, with yt-dlp 2026.12.12, from an address of a data center, one
-video: six of six runs were refused with "Sign in to confirm you're not a
-bot", over IPv4 and IPv6 and with two other kinds of client that yt-dlp can
-play. So no video has been fetched from YouTube itself with this module yet.
-What is said above about the fields and about the wording of errors is from
-yt-dlp's source, and how the program behaves was tried with a server of our own
-in the place of YouTube's (`tests/network/test_real_ytdlp.cpp`).
+On 2026-12-28, with yt-dlp 2026.12.12, node 26 as the JavaScript runtime and,
+where it is named, ffmpeg.
+
+From an address of a data center, all of six runs were refused with "Sign in to
+confirm you're not a bot", over IPv4 and IPv6 and with two other kinds of
+client that yt-dlp can play. One run through Tor got the same answer.
+
+Through a proxy with a residential address, without cookies, every run was
+answered:
+
+| Asked for | Got |
+|---|---|
+| an old video that is in one file | saved, H.264 with AAC |
+| a video of three minutes, and a short, with ffmpeg | saved in 1080 pixels, joined from two files |
+| the same kind with `largest_video` | saved as a Matroska file, H.264 with Opus |
+| `format` set to `ba`, for two videos | the sound alone, as `m4a` |
+| the sound as WebM, and converted to MP3 with `arguments` | saved as `webm` and `mp3` |
+| the recording of a stream | described, not saved |
+| a video that is larger than `max_media_size` | `too_large`, before it was downloaded |
+| a private one, a removed one, two that do not exist | `unavailable` |
+| a stream that is live, one that is over and was not recorded | `unavailable` |
+| one with a limit of age | `login_required` |
+
+Describing a video took 10 to 12 seconds, and saving a short one 5 more, much
+of it for the start of yt-dlp and the way through the proxy.
+
+Not seen: videos for members, for other countries or behind a premiere, a
+stream that is still being processed, addresses that have expired, and the
+answer to too many requests. What is said about them above is from yt-dlp's
+source.
