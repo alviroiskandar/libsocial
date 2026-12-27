@@ -58,22 +58,64 @@ const platform_module *find_platform(const platform_table &table,
 	return nullptr;
 }
 
+/* The Chrome that requests say they come from. */
+static const int kChromeVersion = 143;
+
 /*
+ * Chrome names itself, Chromium, and a brand that does not exist, so that
+ * servers do not rely on a fixed list. The name of the last one, its version
+ * and the order depend on Chrome's version alone.
+ */
+std::string chrome_brands(int version)
+{
+	static const char kMarks[] = " (:-./);=?_";
+	static const int kMarkCount = sizeof(kMarks) - 1;
+	static const char *const kVersions[] = { "8", "99", "24" };
+	static const int kOrders[][3] = {
+		{ 0, 1, 2 }, { 0, 2, 1 }, { 1, 0, 2 },
+		{ 1, 2, 0 }, { 2, 0, 1 }, { 2, 1, 0 },
+	};
+	const std::string own = "\";v=\"" + std::to_string(version) + "\"";
+	const std::string brands[] = {
+		std::string("\"Not") + kMarks[version % kMarkCount] + "A" +
+			kMarks[(version + 1) % kMarkCount] + "Brand\";v=\"" +
+			kVersions[version % 3] + "\"",
+		"\"Chromium" + own,
+		"\"Google Chrome" + own,
+	};
+	const int *order = kOrders[version % 6];
+	std::string out[3];
+
+	for (int i = 0; i < 3; i++)
+		out[order[i]] = brands[i];
+	return out[0] + ", " + out[1] + ", " + out[2];
+}
+
+/*
+ * In Chrome's order, and with all that it sends but the types of pictures
+ * in "Accept": a server could answer with another file than the photo that
+ * was uploaded.
+ *
  * They have to fit each other: Facebook refuses a browser's User-Agent
  * without the Sec-Fetch headers that such a browser would send.
  */
 std::vector<http_header> browser_headers(void)
 {
 	return {
+		{ "sec-ch-ua", chrome_brands(kChromeVersion) },
+		{ "sec-ch-ua-mobile", "?0" },
+		{ "sec-ch-ua-platform", "\"Linux\"" },
+		{ "Upgrade-Insecure-Requests", "1" },
 		{ "User-Agent", "Mozilla/5.0 (X11; Linux x86_64) "
-		  "AppleWebKit/537.36 (KHTML, like Gecko) "
-		  "Chrome/143.0.0.0 Safari/537.36" },
+		  "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/" +
+		  std::to_string(kChromeVersion) + ".0.0.0 Safari/537.36" },
 		{ "Accept", "text/html,application/xhtml+xml,"
 		  "application/xml;q=0.9,*/*;q=0.8" },
-		{ "Accept-Language", "en-US,en;q=0.9" },
-		{ "Sec-Fetch-Dest", "document" },
-		{ "Sec-Fetch-Mode", "navigate" },
 		{ "Sec-Fetch-Site", "none" },
+		{ "Sec-Fetch-Mode", "navigate" },
+		{ "Sec-Fetch-User", "?1" },
+		{ "Sec-Fetch-Dest", "document" },
+		{ "Accept-Language", "en-US,en;q=0.9" },
 	};
 }
 

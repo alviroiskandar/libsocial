@@ -82,11 +82,16 @@ default would be a guess that slows down everybody who fetches one post.
 
 Platforms decide by the request headers what they serve. A module
 defines the headers its platform is asked with; by default they are
-those a browser sends when a person opens a link: a browser's
-`User-Agent`, `Accept`, `Accept-Language` and the `Sec-Fetch-*` headers.
-Without them Instagram answers with a cropped thumbnail instead of the
-post, and Facebook leaves out most of it
-([decision](decisions/2026-12-23-browser-like-headers.md)).
+those that Chrome sends when a person opens a link, in its order: the client
+hints (`sec-ch-ua` and two more), `Upgrade-Insecure-Requests`,
+`User-Agent`, `Accept`, the `Sec-Fetch-*` headers and `Accept-Language`.
+Without a browser's headers Instagram answers with a cropped thumbnail
+instead of the post, and Facebook leaves out most of it
+([decision](decisions/2026-12-23-browser-like-headers.md)). The client hints
+make no difference today; they are there so that the headers do not contradict
+each other ([decision](decisions/2026-12-28-client-hints.md)). Chrome's version
+is named in one place, `kChromeVersion` in `platform/registry.cpp`, from which
+the brands in `sec-ch-ua` are computed.
 
 `client_options::user_agent` replaces all of them with that one
 `User-Agent`, for a program that wants to be known by its own name. It
@@ -182,8 +187,9 @@ another version would contradict the handshake.
 | a program's own name | that name alone, and still Chrome's handshake, which contradicts it: libcurl's backend is the better one for this |
 | a `User-Agent` of Chrome | that one with crnet's version, and the handshake that belongs to it |
 
-It is not all that Chrome would send: the modules leave out the client
-hints (`sec-ch-ua` and the like), and their order is not Chrome's.
+With the modules' headers it is all that Chrome sends, in its order, but for
+`Accept`, which does not ask for AVIF, WebP and the like, and for
+`Accept-Encoding` and `priority`, which the stack adds at the end.
 
 **What Chromium would do by itself.** Its cookies, redirects and cache are
 off, and an answer that asks for a login is passed on like any other.

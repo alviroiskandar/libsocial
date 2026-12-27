@@ -231,6 +231,10 @@ On 2026-12-23, without a login, from an address of a data center:
   groups have not been seen, nor what the page says when the shared post
   is deleted or private; the module takes them to look like others.
 
+- On 2026-12-28 every page of a post had its data: 64 pages that were asked for
+  by themselves, and 12 fetches that took one page each. It is not known
+  whether Facebook has stopped sending the other variant for good.
+
 - Seven old links to `fb.watch` on 2026-12-25. Five gave their video, one
   of them tried with a program's own `User-Agent` too; the two others got
   the same answer as codes that were made up.

@@ -77,13 +77,37 @@ TEST_F(client_test, looks_like_a_browser_unless_told_otherwise)
 {
 	http.on("https://example.com/1", { 200, "text", {}, {} });
 	EXPECT_FALSE(fetch("https://example.com/1"));
-	EXPECT_EQ(http.requests[0].headers.size(), 6u);
+	EXPECT_EQ(http.requests[0].headers.size(), 11u);
 
 	options.user_agent = "me/1.0";
 	EXPECT_FALSE(fetch("https://example.com/1"));
 	ASSERT_EQ(http.requests[1].headers.size(), 1u);
 	EXPECT_EQ(http.requests[1].headers[0].name, "User-Agent");
 	EXPECT_EQ(http.requests[1].headers[0].value, "me/1.0");
+}
+
+/* A browser never says one thing in one header and another in the next. */
+TEST(browser_headers, name_one_version)
+{
+	std::string brands, agent;
+
+	for (const http_header &h : browser_headers()) {
+		if (h.name == "sec-ch-ua")
+			brands = h.value;
+		else if (h.name == "User-Agent")
+			agent = h.value;
+	}
+
+	const std::size_t at = agent.find("Chrome/");
+
+	ASSERT_NE(at, std::string::npos);
+	EXPECT_EQ(brands, chrome_brands(std::atoi(&agent[at + 7])));
+
+	/* As two versions of Chrome have sent it. */
+	EXPECT_EQ(chrome_brands(155), "\"Google Chrome\";v=\"155\", "
+		  "\"Chromium\";v=\"155\", \"Not(A:Brand\";v=\"24\"");
+	EXPECT_EQ(chrome_brands(124), "\"Chromium\";v=\"124\", "
+		  "\"Google Chrome\";v=\"124\", \"Not-A.Brand\";v=\"99\"");
 }
 
 TEST_F(client_test, applies_its_limits)

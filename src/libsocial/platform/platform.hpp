@@ -99,6 +99,9 @@ error login_wanted(const std::string &platform);
 /* Marks a post incomplete and adds what it lacks to post::missing. */
 void add_missing(post *p, const std::string &what);
 
+/* What Chrome of that version says it is, in the header "sec-ch-ua". */
+std::string chrome_brands(int version);
+
 /* The headers of a browser in which a person opens a link. */
 std::vector<http_header> browser_headers(void);
 
