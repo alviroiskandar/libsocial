@@ -105,3 +105,57 @@ it.
 
 libcurl's global state is set up once per process, by the first
 backend.
+
+### The Asio backend
+
+`make_http_client(http_backend::asio)` returns it when the library was built
+with `LIBSOCIAL_ASIO`
+([decision](decisions/2026-12-28-asio-backend.md)). It is made of three
+parts in `src/libsocial/http/`:
+
+- `asio_client.cpp`: connections, names, timeouts and TLS;
+- `asio_answer.cpp`: HTTP/1.1, from bytes to a status, headers and a body;
+- `asio_proxy.cpp`: which proxy the environment names.
+
+**Timeouts.** Asio's operations are asynchronous. `send()` starts one, and
+runs the `io_context` on the caller's thread until it is done or its time is
+up. So the code reads from top to bottom, and no operation is without a
+timeout, if the request has one. The time to connect covers looking up the
+name (section 2, Threads), the proxy and TLS as well. The stall timeout is
+for each piece that arrives, however small.
+
+**Connecting.** The addresses of a host are tried in turn, IPv6 and IPv4 by
+turns. The next one is started after 250 ms without an answer, beside those
+before it, so that a network whose IPv6 leads nowhere costs a moment and not
+the whole timeout.
+
+**TLS** is OpenSSL's, at least version 1.2, with the certificates that
+OpenSSL finds on the system. The certificate has to be for the host name or
+IP address; a name only in its subject does not count. A connection that
+ends without `close_notify` is cut off, unless the answer said how long it
+is.
+
+**Answers** are read strictly, since a server, or somebody between, may want
+them to be read in two ways. These are errors: a length together with a
+transfer encoding, two different lengths, a length that is no plain number,
+any transfer encoding but `chunked`, lines that do not end in CR LF, and a
+change of the protocol. Headers, trailers, interim answers and the
+extensions of chunks may take 256 KiB together. The body is passed on in
+pieces of at most 64 KiB, and uncompressed ones as they come out, so that the
+sink can stop a bomb.
+
+**Connections** are kept for the next request, four of them for up to a
+minute. One is used again only if its last answer was read to its end and
+nothing has come since. If the server closes one just when a request is on
+its way, a GET is sent again over a new connection; a POST is not, since the
+server may have acted on it.
+
+**Proxies** come from the variables that curl reads, with the same meaning:
+`http_proxy` in lower case only, `https_proxy`, `all_proxy` and `no_proxy`
+in both. Only proxies that speak `http` are supported. Any other one is an
+error: a request that went around it could show the address of the user to
+somebody who should not see it.
+
+What it does not do, and the libcurl backend does: HTTP/2, brotli and
+zstd, proxies over TLS or SOCKS, and IPv6 addresses in a URL, which
+libsocial does not take from a link either.
