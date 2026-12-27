@@ -5,6 +5,9 @@
  * The HTTP clients that this build of the library has.
  */
 #include <libsocial/http.hpp>
+#ifdef LIBSOCIAL_ASIO
+#include <libsocial/http/asio_client.hpp>
+#endif
 
 namespace libsocial {
 
@@ -16,6 +19,9 @@ static const struct {
 	maker		make;
 } kBackends[] = {
 	{ http_backend::curl, make_curl_http_client },
+#ifdef LIBSOCIAL_ASIO
+	{ http_backend::asio, make_asio_http_client },
+#endif
 };
 
 static maker maker_of(http_backend b)

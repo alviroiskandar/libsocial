@@ -28,6 +28,7 @@ help:
 	@echo "  ci             every check; make -j ci runs them side by side"
 	@echo "  ci-gcc, ci-clang  build with that compiler, warnings as errors, and test"
 	@echo "  ci-sanitize    the same with AddressSanitizer and UndefinedBehaviorSanitizer"
+	@echo "  ci-asio        the checks of the HTTP client made with Asio, not part of ci"
 	@echo "  check-install  install into a scratch directory and build programs against it"
 	@echo "  check-symbols  check what the library exports against its headers"
 	@echo "  check-man      check the manual pages against the C headers, and with groff"
@@ -66,12 +67,30 @@ CI_ARGS_sanitize := -DCMAKE_BUILD_TYPE=Debug \
 	-DLIBSOCIAL_ASAN=ON -DLIBSOCIAL_UBSAN=ON
 
 .PHONY: ci-gcc ci-clang ci-sanitize
-ci-gcc ci-clang ci-sanitize: ci-%:
+ci-gcc ci-clang ci-sanitize ci-asio-gcc ci-asio-sanitize: ci-%:
 	@cmake -S . -B build-ci/$* -DLIBSOCIAL_WERROR=ON $(CI_ARGS_$*) \
 		-DLIBSOCIAL_SIMDJSON_DIR=$(CURDIR)/build-ci/simdjson
 	@cmake --build build-ci/$* --parallel $(JOBS)
 	@ctest --test-dir build-ci/$* --parallel $(JOBS) --output-on-failure \
 		--label-exclude live
+
+# The HTTP client made with Asio (docs/development.md), which takes packages
+# that the rest does without.
+CI_ARGS_asio := -DLIBSOCIAL_ASIO=ON \
+	-DLIBSOCIAL_ASIO_DIR=$(CURDIR)/build-ci/asio-source
+CI_ARGS_asio-gcc = $(CI_ARGS_asio) $(CI_ARGS_gcc)
+CI_ARGS_asio-sanitize = $(CI_ARGS_asio) $(CI_ARGS_sanitize)
+
+# check-symbols leaves out weak symbols, as Asio's would be.
+.PHONY: ci-asio ci-asio-gcc ci-asio-sanitize
+ci-asio: ci-asio-gcc ci-asio-sanitize
+	@scripts/check-install.sh build-ci/asio-gcc
+	@scripts/check-symbols.py build-ci/asio-gcc/libsocial.so
+	@if nm -D -C --defined-only build-ci/asio-gcc/libsocial.so | \
+		grep -i asio; then \
+		echo "ci-asio: libsocial.so exports Asio's symbols above" >&2; \
+		exit 1; \
+	fi
 
 # Uses the build of ci-gcc.
 .PHONY: check-install
