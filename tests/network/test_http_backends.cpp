@@ -188,7 +188,12 @@ TEST_P(backend_test, sends_a_body)
 
 TEST_P(backend_test, does_not_follow_redirects)
 {
-	http_server server([](const std::string &, int fd) {
+	std::atomic<int> requests{0};
+	http_server server([&](const std::string &, int fd) {
+		if (requests++ > 0) {
+			http_server::send_all(fd, answer("the page at /b"));
+			return true;
+		}
 		http_server::send_all(fd, "HTTP/1.1 302 Found\r\nLocation: /b"
 				      "\r\nContent-Length: 0\r\n\r\n");
 		return true;
@@ -197,7 +202,9 @@ TEST_P(backend_test, does_not_follow_redirects)
 	req.url = server.url("/a");
 	EXPECT_FALSE(get(req));
 	EXPECT_EQ(res.status, 302);
+	ASSERT_NE(res.header("Location"), nullptr);
 	EXPECT_EQ(*res.header("Location"), "/b");
+	EXPECT_EQ(requests, 1);
 }
 
 TEST_P(backend_test, an_error_status_is_an_answer)
