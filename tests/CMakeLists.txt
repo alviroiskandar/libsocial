@@ -45,4 +45,5 @@ libsocial_add_test(test_dash LABEL unit SOURCES unit/test_dash.cpp)
 
 if (LIBSOCIAL_ASIO)
 	libsocial_add_test(test_asio_answer LABEL unit SOURCES unit/test_asio_answer.cpp)
+	libsocial_add_test(test_asio_proxy LABEL unit SOURCES unit/test_asio_proxy.cpp)
 endif()

@@ -13,6 +13,7 @@ if (NOT ZLIB_FOUND)
 endif()
 
 target_sources(libsocial_objects PRIVATE
-	src/libsocial/http/asio_answer.cpp)
+	src/libsocial/http/asio_answer.cpp
+	src/libsocial/http/asio_proxy.cpp)
 target_link_libraries(libsocial_objects PRIVATE ZLIB::ZLIB)
 target_link_libraries(libsocial PRIVATE ZLIB::ZLIB)
