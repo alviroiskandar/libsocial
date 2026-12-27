@@ -119,7 +119,7 @@ static const struct {
 	{ "in your country", errc::unavailable },
 	{ "Video unavailable", errc::unavailable },
 	{ "This video is unavailable", errc::unavailable },
-	{ "This video is not available", errc::unavailable },
+	{ "is not available", errc::unavailable },
 	{ "This video isn't available", errc::unavailable },
 	{ "no longer available", errc::unavailable },
 	{ "has been removed", errc::unavailable },

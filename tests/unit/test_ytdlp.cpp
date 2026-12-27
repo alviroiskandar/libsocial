@@ -166,6 +166,8 @@ TEST(ytdlp, tells_failures_apart)
 		  "granted access to this video", errc::unavailable, nullptr },
 		{ "ERROR: [youtube] a: Video unavailable. This video has been "
 		  "removed by the uploader", errc::unavailable, nullptr },
+		{ "ERROR: [youtube] a: This live stream recording is not "
+		  "available.", errc::unavailable, nullptr },
 		{ "ERROR: [youtube] a: Sign in to confirm your age. This "
 		  "video may be inappropriate for some users.",
 		  errc::login_required, nullptr },
