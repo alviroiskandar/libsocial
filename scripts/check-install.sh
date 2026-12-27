@@ -67,6 +67,17 @@ check "$work/version"
 check_example "$work/fetch_c"
 check_example "$work/fetch_cpp"
 
+# crnet is not linked: only a request shows whether the library finds it.
+if grep -q '^LIBSOCIAL_CRNET:BOOL=ON' "$build/CMakeCache.txt"; then
+	c++ -std=c++17 -o "$work/crnet" -Wl,-rpath,"$libdir" -pthread \
+		"$root/tests/network/test_crnet_program.cpp" "${flags[@]}"
+	env -u LD_LIBRARY_PATH "$work/crnet" >"$work/crnet.log" || {
+		echo "check-install: no request with crnet:" \
+			"$(cat "$work/crnet.log")" >&2
+		exit 1
+	}
+fi
+
 # An alias leads to the page it names.
 if ! man -M "$work/prefix/share/man" -P cat libsocial_post_text 2>/dev/null |
 	grep -q libsocial_post_text; then

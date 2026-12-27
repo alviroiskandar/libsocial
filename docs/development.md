@@ -93,6 +93,10 @@ with it need `LD_LIBRARY_PATH`. libsocial's own code can be checked with
 the sanitizers; `libcrnet.so` is a release build that they do not see
 into.
 
+`CMAKE_PREFIX_PATH=~/crnet make ci-crnet` builds and tests with it, also
+with the sanitizers, and checks an installed tree. It is not part of
+`make ci`.
+
 Whoever passes on `libcrnet.so` has to add crnet's license and the notices
 of what Chromium contains; crnet's README says how to get them. libsocial
 contains nothing of either.
