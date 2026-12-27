@@ -12,6 +12,7 @@ incomplete.
 |---|---|
 | `/@<user>/post/<code>` | requested as it is |
 | `/t/<code>`, `/post/<code>` | requested as `/t/<code>`, which redirects to the form above |
+| `/share/<code>` | a link of the share button; where it redirects to says the post |
 
 Hosts are `threads.com` and `threads.net`, with or without `www`;
 requests go to `www.threads.com`. A wrong user name redirects to the
@@ -22,12 +23,19 @@ Each part of a thread by one author is a post with a link of its own.
 The link of a single photo of a post opens too, as a page that does not
 name the post it belongs to; such a post is marked incomplete.
 
+The links of the app's share button have a code of their own, which is
+not the post's, and in which upper and lower case differ. Threads answers
+with a redirect to `/@<user>/post/<code>`, with a mark in the parameter
+`xmt` that is the same every time. The module takes the address out of
+the redirect without following it and requests it without the mark, so
+such a link takes one request more.
+
 ## Access
 
 Public posts are shown without a login to requests with a browser's
 headers. A program's own `User-Agent` gets the tags of a link preview,
 whose image can be the author's picture; the call fails with
-`layout_changed` then.
+`layout_changed` then. Shared links redirect for it as well.
 
 ## Pages
 
@@ -78,6 +86,10 @@ page with `?error=invalid_post`. That page is full of other people's
 posts and is not requested. `/t/<code>` does not redirect then, and its
 page has no post. Both are `unavailable`.
 
+`/share/<code>` with a code that does not exist does not redirect either,
+and its page does not say why (`unavailable`). A shared link that leads to a
+profile is `unsupported_url`.
+
 ## Rate limits
 
 Not known. 47 pages in seven minutes were answered.
@@ -93,3 +105,9 @@ On 2026-12-23, without a login, from an address of a data center: 25 of
 of 5 with others. The one failure was a broken connection. Reposts, long
 texts as attachments, private posts and posts known to be deleted have
 not been seen.
+
+On 2026-12-28, from the same kind of address: one shared link, of a post
+with a text, redirected to it in all of six requests, one of them with a
+program's own `User-Agent`. Three codes that were made up did not. Shared
+links to profiles and to deleted or private posts have not been seen; the
+module takes them to redirect like others.

@@ -72,9 +72,79 @@ TEST_F(threads_test, takes_every_form_of_link)
 	for (const char *other : { "", "@example.owner", "@example.owner/post/",
 				   "example.owner/post/a", "@/post/a",
 				   "@a%2Fb/post/a", "@a/post/a%2Fb",
-				   "@a/replies/b", "search/a", "t/" })
+				   "@a/replies/b", "search/a", "t/", "share/",
+				   "share/a/b", "share/a%2Fb" })
 		EXPECT_EQ(platform_of(kSite + other), platform_id::unknown)
 			<< other;
+}
+
+TEST_F(threads_test, finds_the_post_of_a_shared_link)
+{
+	const std::string mark = "?xmt=x&slof=1";
+	const std::string page = fixture("threads/text.html");
+	const std::string link = "https://threads.net/share/ExampleShr/?xmt=y";
+	fake_http http;
+
+	const auto fetch = [&](const std::string &from) {
+		http.requests.clear();
+		return fetch_post(all_platforms(), http, options, from, &got);
+	};
+
+	/* The addresses with the mark are not asked, nor is it passed on. */
+	http.redirect(kSite + "share/ExampleShr", kPost + mark);
+	http.redirect(kSite + "share/ExampleSh2",
+		      kSite + "t/ExampleCod1" + mark);
+	http.redirect(kSite + "share/ExampleSh3",
+		      kSite + "share/ExampleShr");
+	http.redirect(kSite + "t/ExampleCod1", kPost);
+	http.on(kPost, { 200, page, {}, {} });
+
+	EXPECT_EQ(platform_of(link), platform_id::threads);
+	EXPECT_FALSE(fetch(link));
+	EXPECT_EQ(got.id, "ExampleCod1") << "not the code of the link";
+	EXPECT_EQ(got.url, kPost);
+	EXPECT_EQ(got.source_url, link);
+	EXPECT_EQ(got.text, "Only text");
+	EXPECT_EQ(http.urls(), (std::vector<std::string>{
+				kSite + "share/ExampleShr", kPost }));
+
+	EXPECT_FALSE(fetch(kSite + "share/ExampleSh2"));
+	EXPECT_EQ(http.urls(), (std::vector<std::string>{
+				kSite + "share/ExampleSh2",
+				kSite + "t/ExampleCod1", kPost }));
+
+	EXPECT_FALSE(fetch(kSite + "share/ExampleSh3"));
+	EXPECT_EQ(got.id, "ExampleCod1");
+}
+
+TEST_F(threads_test, says_why_a_shared_link_leads_nowhere)
+{
+	fake_http http;
+
+	const auto code = [&](const std::string &share) {
+		return fetch_post(all_platforms(), http, options,
+				  kSite + "share/" + share, &got).code();
+	};
+
+	http.on(kSite + "share/Wrong",
+		{ 200, fixture("threads/missing.html"), {}, {} });
+	http.redirect(kSite + "share/Front", kSite + "?error=invalid_post");
+	http.redirect(kSite + "share/Profile", kSite + "@example.owner?xmt=x");
+	http.redirect(kSite + "share/Login", kSite + "login/?next=x");
+	http.redirect(kSite + "share/Evil", "https://evil.example/");
+	http.on(kSite + "share/Often", { 429, "", {}, {} });
+	EXPECT_EQ(code("Wrong"), errc::unavailable);
+	EXPECT_EQ(code("Front"), errc::unavailable);
+	EXPECT_EQ(code("Profile"), errc::unsupported_url);
+	EXPECT_EQ(code("Login"), errc::login_required);
+	EXPECT_EQ(code("Evil"), errc::refused_host);
+	EXPECT_EQ(code("Often"), errc::rate_limited);
+	EXPECT_EQ(http.requests.size(), 6u) << "followed a redirect";
+
+	/* The link still works, and its post is gone. */
+	http.redirect(kSite + "share/Gone", kPost + "?xmt=x");
+	http.redirect(kPost, kSite + "?error=invalid_post");
+	EXPECT_EQ(code("Gone"), errc::unavailable);
 }
 
 TEST_F(threads_test, reads_every_item_in_order)
