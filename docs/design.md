@@ -41,6 +41,7 @@ changes when the platform does, and is in
 - [7. Security and limits](design/07-security.md): what is not trusted, what bounds a call, and what a request tells the platform.
 - [8. Development workflow](design/08-development.md): branches, documentation, the build, the tests and their fixtures.
 - [9. Open points](design/09-open-points.md): what is still to settle, each with the TODO item that is to settle it.
+- [10. Other programs](design/10-programs.md): how the library runs another program, and what it makes sure of.
 
 ## Finding a section
 
@@ -93,6 +94,8 @@ changes when the platform does, and is in
 | 8 | Tests | [design/08-development.md](design/08-development.md) |
 | 8 | Fixtures | [design/08-development.md](design/08-development.md) |
 | 9 | Open points | [design/09-open-points.md](design/09-open-points.md) |
+| 10 | Other programs | [design/10-programs.md](design/10-programs.md) |
+| 10 | Running a program | [design/10-programs.md](design/10-programs.md) |
 
 ## Appendix: decision log
 

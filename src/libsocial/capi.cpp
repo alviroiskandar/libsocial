@@ -31,6 +31,8 @@ SAME(LIBSOCIAL_ERR_ALREADY_EXISTS, errc::already_exists);
 SAME(LIBSOCIAL_ERR_IO_FAILED, errc::io_failed);
 SAME(LIBSOCIAL_ERR_OUT_OF_MEMORY, errc::out_of_memory);
 SAME(LIBSOCIAL_ERR_INTERNAL, errc::internal);
+SAME(LIBSOCIAL_ERR_PROGRAM_MISSING, errc::program_missing);
+SAME(LIBSOCIAL_ERR_PROGRAM_FAILED, errc::program_failed);
 SAME(LIBSOCIAL_PLATFORM_FACEBOOK, platform_id::facebook);
 SAME(LIBSOCIAL_PLATFORM_INSTAGRAM, platform_id::instagram);
 SAME(LIBSOCIAL_PLATFORM_THREADS, platform_id::threads);

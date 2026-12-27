@@ -46,6 +46,10 @@ enum class errc {
 
 	out_of_memory = 16,	/* from the C API only */
 	internal = 17,		/* a bug in libsocial */
+
+	/* Another program, such as yt-dlp. */
+	program_missing = 18,	/* it cannot be started */
+	program_failed = 19,	/* it did not do what it was started for */
 };
 
 /* "login_required" for errc::login_required. */

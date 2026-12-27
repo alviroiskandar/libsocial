@@ -89,6 +89,8 @@ people. The codes tell apart what a program can do about them:
 | `io_failed` | the file system refused |
 | `out_of_memory` | only from the C API |
 | `internal` | a bug in libsocial |
+| `program_missing` | another program that the call needs cannot be started (section 10) |
+| `program_failed` | that program failed, for a reason that is none of the above |
 
 `login_required` is no proof that a post is not public. A platform may
 send an address that has asked for much to its login page, and that looks

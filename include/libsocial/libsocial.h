@@ -43,6 +43,8 @@ enum libsocial_error {
 	LIBSOCIAL_ERR_IO_FAILED		= 15,
 	LIBSOCIAL_ERR_OUT_OF_MEMORY	= 16,
 	LIBSOCIAL_ERR_INTERNAL		= 17,
+	LIBSOCIAL_ERR_PROGRAM_MISSING	= 18,
+	LIBSOCIAL_ERR_PROGRAM_FAILED	= 19,
 };
 
 /* What a code means, in a few words. */

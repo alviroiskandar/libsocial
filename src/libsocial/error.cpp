@@ -34,6 +34,9 @@ static const struct {
 	{ errc::io_failed, "io_failed", "input/output error" },
 	{ errc::out_of_memory, "out_of_memory", "out of memory" },
 	{ errc::internal, "internal", "internal error" },
+	{ errc::program_missing, "program_missing",
+	  "another program that is needed cannot be started" },
+	{ errc::program_failed, "program_failed", "another program failed" },
 };
 
 const char *errc_name(errc c) noexcept

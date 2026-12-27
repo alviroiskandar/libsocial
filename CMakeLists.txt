@@ -76,6 +76,7 @@ add_library(libsocial_objects OBJECT
 	src/libsocial/util/html.cpp
 	src/libsocial/util/json.cpp
 	src/libsocial/util/json_writer.cpp
+	src/libsocial/util/process.cpp
 	src/libsocial/util/time.cpp
 	src/libsocial/util/url.cpp
 	src/libsocial/version.cpp)
