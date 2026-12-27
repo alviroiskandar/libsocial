@@ -25,6 +25,12 @@ constexpr std::size_t kFileTypeBytes = 64;
 /* nullptr when it is none of the types known here. */
 const file_type *detect_file_type(std::string_view start);
 
+/*
+ * The type of a file that is known to hold sound alone. MP4 and WebM files
+ * begin in the same way with a picture and without.
+ */
+const file_type *sound_type(const file_type *t);
+
 } /* namespace libsocial */
 
 #endif /* #ifndef LIBSOCIAL__UTIL__FILE_TYPE__HPP */

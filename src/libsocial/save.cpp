@@ -338,6 +338,8 @@ static error download_apart(const platform_module &m, const call_context &ctx,
 		return error(errc::too_large, "a file of " +
 			     std::to_string(out->file->size()) + " bytes");
 	out->type = detect_file_type(out->file->start());
+	if (item.type == media_type::audio)
+		out->type = sound_type(out->type);
 	if (!out->type)
 		return error(errc::program_failed, "the file that was made "
 			     "for " + item.id + " is of an unknown type");

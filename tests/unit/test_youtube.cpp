@@ -318,6 +318,34 @@ TEST_F(youtube_test, saves_a_post_of_another_client)
 	EXPECT_EQ(fake.runs(), 2);
 }
 
+TEST_F(youtube_test, names_a_file_of_sound_for_what_it_is)
+{
+	/* YouTube's own files of sound have the marks of a video. */
+	const std::string dash("\0\0\0\x18" "ftypdash........", 20);
+	const std::string webm("\x1a\x45\xdf\xa3\1\x42\x82\x84webm....", 16);
+
+	answers("sound.json");
+	ASSERT_FALSE(fetch());
+	downloads(dash, "m4a");
+	ASSERT_FALSE(c.save(got, dir.string()));
+	EXPECT_EQ(names()[0], "youtube-ExampleVid1-1.m4a");
+
+	std::ifstream in(dir / "youtube-ExampleVid1.json");
+	const std::string about(std::istreambuf_iterator<char>(in), {});
+
+	EXPECT_NE(about.find("\"audio/mp4\""), std::string::npos) << about;
+	EXPECT_NE(about.find("\"type\": \"audio\""), std::string::npos);
+
+	fs::remove_all(dir);
+	fs::create_directory(dir);
+	downloads(webm, "webm");
+	ASSERT_FALSE(c.save(got, dir.string()));
+	EXPECT_EQ(names()[0], "youtube-ExampleVid1-1.webm");
+	in = std::ifstream(dir / "youtube-ExampleVid1.json");
+	EXPECT_NE(std::string(std::istreambuf_iterator<char>(in), {})
+		  .find("\"audio/webm\""), std::string::npos);
+}
+
 TEST_F(youtube_test, asks_again_when_the_addresses_have_expired)
 {
 	answers("joined.json");

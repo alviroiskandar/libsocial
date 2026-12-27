@@ -23,6 +23,9 @@ static const file_type kOgg = { "ogg", "audio/ogg", true };
 static const file_type kFlac = { "flac", "audio/flac", true };
 static const file_type kWav = { "wav", "audio/wav", true };
 
+static const file_type kSoundWebm = { "webm", "audio/webm", true };
+static const file_type kMka = { "mka", "audio/x-matroska", true };
+
 static bool begins(std::string_view s, std::string_view with)
 {
 	return s.substr(0, with.size()) == with;
@@ -74,6 +77,15 @@ const file_type *detect_file_type(std::string_view start)
 			return &kMp4;
 	}
 	return nullptr;
+}
+
+const file_type *sound_type(const file_type *t)
+{
+	if (t == &kMp4)
+		return &kM4a;
+	if (t == &kWebm)
+		return &kSoundWebm;
+	return t == &kMkv ? &kMka : t;
 }
 
 } /* namespace libsocial */
