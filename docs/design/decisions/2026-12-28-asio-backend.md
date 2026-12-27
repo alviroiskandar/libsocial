@@ -54,8 +54,10 @@ left alone instead, as libcurl's is.
 
 **HTTP/1.1 only.** A client that asks for one page or file at a time gains
 little from HTTP/2, which would need another library, or a second protocol
-written here. Whether a platform treats such a client differently was not
-measured: all of its answers so far were in HTTP/2, through libcurl.
+written here. The platforms do not seem to mind: on the same day, one post
+each of Facebook, Instagram, Threads and X came out the same as with
+libcurl, which speaks HTTP/2 to them, to the last byte of the photos and
+videos.
 
 **gzip and deflate.** Pages of a megabyte compress well, and zlib is
 everywhere. brotli and zstd would each be another dependency.

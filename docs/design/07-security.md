@@ -36,9 +36,8 @@ visitor.
 
 By default the headers are a browser's (section 4, Request headers).
 The platforms can still tell that no browser is there: no scripts run,
-and the TLS handshake is libcurl's, unless the program chose the crnet
-backend (section 4, The crnet backend). libsocial does not try to hide
-that.
+and the TLS handshake is that of the HTTP client, which is a browser's only
+with the crnet backend (section 4, The crnet backend).
 
 A module may pass a check that a platform puts before programs, as yt-dlp
 does with YouTube's scripts
