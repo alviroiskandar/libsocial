@@ -12,13 +12,13 @@ if (CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR)
 endif()
 
 project(libsocial
-	VERSION 0.1.0
+	VERSION 0.2.0
 	DESCRIPTION "Download the content of social media posts"
 	LANGUAGES C CXX)
 
 # Changes with every release that breaks programs built before
 # (docs/design/03-api.md, Versions and the ABI).
-set(LIBSOCIAL_SOVERSION 0)
+set(LIBSOCIAL_SOVERSION 1)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
