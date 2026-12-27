@@ -130,16 +130,18 @@ TEST_F(threads_test, says_why_a_shared_link_leads_nowhere)
 		{ 200, fixture("threads/missing.html"), {}, {} });
 	http.redirect(kSite + "share/Front", kSite + "?error=invalid_post");
 	http.redirect(kSite + "share/Profile", kSite + "@example.owner?xmt=x");
+	http.redirect(kSite + "share/Feed", kSite + "custom_feed/1/?xmt=x");
 	http.redirect(kSite + "share/Login", kSite + "login/?next=x");
 	http.redirect(kSite + "share/Evil", "https://evil.example/");
 	http.on(kSite + "share/Often", { 429, "", {}, {} });
 	EXPECT_EQ(code("Wrong"), errc::unavailable);
 	EXPECT_EQ(code("Front"), errc::unavailable);
 	EXPECT_EQ(code("Profile"), errc::unsupported_url);
+	EXPECT_EQ(code("Feed"), errc::unsupported_url) << "no post is gone";
 	EXPECT_EQ(code("Login"), errc::login_required);
 	EXPECT_EQ(code("Evil"), errc::refused_host);
 	EXPECT_EQ(code("Often"), errc::rate_limited);
-	EXPECT_EQ(http.requests.size(), 6u) << "followed a redirect";
+	EXPECT_EQ(http.requests.size(), 7u) << "followed a redirect";
 
 	/* The link still works, and its post is gone. */
 	http.redirect(kSite + "share/Gone", kPost + "?xmt=x");

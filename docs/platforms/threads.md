@@ -87,8 +87,9 @@ posts and is not requested. `/t/<code>` does not redirect then, and its
 page has no post. Both are `unavailable`.
 
 `/share/<code>` with a code that does not exist does not redirect either,
-and its page does not say why (`unavailable`). A shared link that leads to a
-profile is `unsupported_url`.
+and its page does not say why (`unavailable`). A shared link that
+leads to something else than a post, such as a profile, is
+`unsupported_url`.
 
 ## Rate limits
 

@@ -127,10 +127,11 @@ static error resolve_share(const fetch_context &ctx, const std::string &code,
 			found = true;
 			return error(errc::internal, "this is far enough");
 		}
-		if (is_threads(to) && path.size() == 1 && path[0][0] == '@')
+		/* The front page is where posts that are gone lead. */
+		if (is_threads(to) && !path.empty() && path[0] != "login")
 			return error(errc::unsupported_url, "the shared link "
-				     "leads to a profile and not to a post: " +
-				     to.str());
+				     "does not lead to a post: https://" +
+				     to.host() + to.path());
 		return check_page(to);
 	}, &p);
 
