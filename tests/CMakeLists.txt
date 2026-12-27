@@ -42,3 +42,7 @@ set_tests_properties(test_live PROPERTIES TIMEOUT 600)
 libsocial_add_test(test_x LABEL unit SOURCES unit/test_x.cpp)
 libsocial_add_test(test_mp4_join LABEL unit SOURCES unit/test_mp4_join.cpp)
 libsocial_add_test(test_dash LABEL unit SOURCES unit/test_dash.cpp)
+
+if (LIBSOCIAL_ASIO)
+	libsocial_add_test(test_asio_answer LABEL unit SOURCES unit/test_asio_answer.cpp)
+endif()

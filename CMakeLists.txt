@@ -40,6 +40,7 @@ endif()
 
 option(LIBSOCIAL_BUILD_TESTS "Build the tests" ${libsocial_top_level})
 option(LIBSOCIAL_BUILD_EXAMPLES "Build the examples" ${libsocial_top_level})
+option(LIBSOCIAL_ASIO "Build the HTTP client made with Asio" OFF)
 option(LIBSOCIAL_WERROR "Treat warnings as errors" OFF)
 option(LIBSOCIAL_ASAN "Build with AddressSanitizer" OFF)
 option(LIBSOCIAL_UBSAN "Build with UndefinedBehaviorSanitizer" OFF)
@@ -109,6 +110,10 @@ set_target_properties(libsocial PROPERTIES
 	OUTPUT_NAME social
 	VERSION ${PROJECT_VERSION}
 	SOVERSION ${LIBSOCIAL_SOVERSION})
+
+if (LIBSOCIAL_ASIO)
+	include(LibsocialAsio)
+endif()
 
 include(LibsocialInstall)
 
