@@ -10,6 +10,12 @@
 
 #include <stdio.h>
 
+static const char *kind(int type)
+{
+	return type == LIBSOCIAL_MEDIA_VIDEO ? "video" :
+		type == LIBSOCIAL_MEDIA_AUDIO ? "audio" : "photo";
+}
+
 static void show(const struct libsocial_post *post)
 {
 	const struct libsocial_post *shared = libsocial_post_shared(post);
@@ -22,9 +28,7 @@ static void show(const struct libsocial_post *post)
 		printf("%s\n\n", libsocial_post_title(post));
 	printf("%s\n", libsocial_post_text(post));
 	for (i = 0; i < libsocial_post_media_count(post); i++)
-		printf("%s: %s\n",
-		       libsocial_post_media_type(post, i) ==
-		       LIBSOCIAL_MEDIA_VIDEO ? "video" : "photo",
+		printf("%s: %s\n", kind(libsocial_post_media_type(post, i)),
 		       libsocial_post_media_url(post, i));
 	for (i = 0; i < libsocial_post_link_count(post); i++)
 		printf("link: %s\n", libsocial_post_link_url(post, i));

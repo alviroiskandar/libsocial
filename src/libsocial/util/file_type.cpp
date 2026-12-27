@@ -14,6 +14,14 @@ static const file_type kHeic = { "heic", "image/heic" };
 static const file_type kAvif = { "avif", "image/avif" };
 static const file_type kMp4 = { "mp4", "video/mp4" };
 static const file_type kWebm = { "webm", "video/webm" };
+static const file_type kMkv = { "mkv", "video/x-matroska" };
+static const file_type kM4a = { "m4a", "audio/mp4", true };
+static const file_type kMp3 = { "mp3", "audio/mpeg", true };
+static const file_type kAac = { "aac", "audio/aac", true };
+static const file_type kOpus = { "opus", "audio/ogg", true };
+static const file_type kOgg = { "ogg", "audio/ogg", true };
+static const file_type kFlac = { "flac", "audio/flac", true };
+static const file_type kWav = { "wav", "audio/wav", true };
 
 static bool begins(std::string_view s, std::string_view with)
 {
@@ -28,16 +36,33 @@ const file_type *detect_file_type(std::string_view start)
 		return &kPng;
 	if (begins(start, "GIF87a") || begins(start, "GIF89a"))
 		return &kGif;
-	if (begins(start, "RIFF") && start.size() >= 12 &&
-	    start.substr(8, 4) == "WEBP")
-		return &kWebp;
+	if (begins(start, "RIFF") && start.size() >= 12) {
+		if (start.substr(8, 4) == "WEBP")
+			return &kWebp;
+		if (start.substr(8, 4) == "WAVE")
+			return &kWav;
+	}
+	/* WebM is Matroska with fewer formats, and names itself. */
 	if (begins(start, "\x1a\x45\xdf\xa3"))
-		return &kWebm;
+		return start.find("matroska") == std::string_view::npos ?
+			&kWebm : &kMkv;
+	if (begins(start, "ID3") || begins(start, "\xff\xfb") ||
+	    begins(start, "\xff\xf3") || begins(start, "\xff\xf2"))
+		return &kMp3;
+	if (begins(start, "\xff\xf1") || begins(start, "\xff\xf9"))
+		return &kAac;
+	if (begins(start, "OggS"))
+		return start.find("OpusHead") == std::string_view::npos ?
+			&kOgg : &kOpus;
+	if (begins(start, "fLaC"))
+		return &kFlac;
 
 	/* ISO media files name their brand after "ftyp". */
 	if (start.size() >= 12 && start.substr(4, 4) == "ftyp") {
 		const std::string_view brand = start.substr(8, 4);
 
+		if (begins(brand, "M4A"))
+			return &kM4a;
 		if (brand == "avif" || brand == "avis")
 			return &kAvif;
 		if (begins(brand, "hei") || begins(brand, "hev") ||

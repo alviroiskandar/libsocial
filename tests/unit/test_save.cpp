@@ -250,6 +250,12 @@ TEST_F(save_test, a_failure_leaves_nothing_behind)
 	EXPECT_EQ(save().code(), errc::layout_changed);
 	EXPECT_EQ(names(), list{});
 
+	p.media.back().url = kCdn + "sound";
+	http.on(kCdn + "sound", { 200, "ID3 and sound that nobody asked for",
+				  {}, {} });
+	EXPECT_EQ(save().code(), errc::layout_changed);
+	EXPECT_EQ(names(), list{});
+
 	p.media.back().url = kCdn + "expired";
 	http.on(kCdn + "expired", { 403, "URL signature expired", {}, {} });
 	EXPECT_EQ(save().code(), errc::http_status);

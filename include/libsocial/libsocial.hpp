@@ -49,6 +49,7 @@ LIBSOCIAL_API platform_id platform_of(const std::string &link);
 enum class media_type {
 	photo = 1,
 	video = 2,
+	audio = 3,	/* sound alone, when a program asked for that */
 };
 
 struct media_item {

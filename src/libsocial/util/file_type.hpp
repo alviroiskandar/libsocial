@@ -16,12 +16,13 @@ namespace libsocial {
 struct file_type {
 	const char	*extension;	/* without a dot */
 	const char	*mime_type;
+	bool		sound = false;	/* and nothing to see */
 };
 
 /* As many bytes are enough for every type. */
-constexpr std::size_t kFileTypeBytes = 16;
+constexpr std::size_t kFileTypeBytes = 64;
 
-/* nullptr when it is none of the photo and video types known here. */
+/* nullptr when it is none of the types known here. */
 const file_type *detect_file_type(std::string_view start);
 
 } /* namespace libsocial */

@@ -174,6 +174,7 @@ enum libsocial_media_type {
 	LIBSOCIAL_MEDIA_NONE	= 0,
 	LIBSOCIAL_MEDIA_PHOTO	= 1,
 	LIBSOCIAL_MEDIA_VIDEO	= 2,
+	LIBSOCIAL_MEDIA_AUDIO	= 3,	/* only when it was asked for */
 };
 
 /*

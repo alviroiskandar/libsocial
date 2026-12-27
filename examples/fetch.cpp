@@ -10,6 +10,12 @@
 
 #include <iostream>
 
+static const char *kind(libsocial::media_type type)
+{
+	return type == libsocial::media_type::video ? "video" :
+		type == libsocial::media_type::audio ? "audio" : "photo";
+}
+
 static void show(const libsocial::post &post)
 {
 	std::cout << post.url << "\n" << post.author.name << " ("
@@ -18,8 +24,7 @@ static void show(const libsocial::post &post)
 		std::cout << post.title << "\n\n";
 	std::cout << post.text << "\n";
 	for (const libsocial::media_item &m : post.media)
-		std::cout << (m.type == libsocial::media_type::video ?
-			      "video: " : "photo: ") << m.url << "\n";
+		std::cout << kind(m.type) << ": " << m.url << "\n";
 	for (const libsocial::post_link &l : post.links)
 		std::cout << "link: " << l.url << "\n";
 	if (!post.complete)

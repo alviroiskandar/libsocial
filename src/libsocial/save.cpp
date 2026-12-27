@@ -236,7 +236,10 @@ static error download_file(const platform_module &m, fetcher &http,
 		return m.check_media(to);
 	}, *out, &res))
 		return e;
-	if (!detect_file_type(out->start()))
+
+	const file_type *type = detect_file_type(out->start());
+
+	if (!type || type->sound)
 		return error(errc::layout_changed, "https://" + u.host() +
 			     u.path() + " is neither a photo nor a video");
 	if (const std::string *date = res.header("Last-Modified"))
@@ -323,6 +326,18 @@ struct post_files {
 
 } /* namespace */
 
+static const char *name_of(media_type t)
+{
+	switch (t) {
+	case media_type::video:
+		return "video";
+	case media_type::audio:
+		return "audio";
+	default:
+		return "photo";
+	}
+}
+
 /* The object of a post in the metadata, "in" being its indentation. */
 static object_writer describe(const platform_module &m,
 			      const post_files &files, const std::string &in)
@@ -343,8 +358,7 @@ static object_writer describe(const platform_module &m,
 		object_writer f(deeper);
 
 		f.text("file", file.name);
-		f.text("type", item.type == media_type::video ? "video" :
-		       "photo");
+		f.text("type", name_of(item.type));
 		f.text("mime_type", file.type->mime_type);
 		f.number("size", file.file->size());
 		f.number("width", static_cast<std::uint64_t>(item.width));

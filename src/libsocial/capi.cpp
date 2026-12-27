@@ -42,6 +42,7 @@ SAME(LIBSOCIAL_HTTP_ASIO, http_backend::asio);
 SAME(LIBSOCIAL_HTTP_CRNET, http_backend::crnet);
 SAME(LIBSOCIAL_MEDIA_PHOTO, media_type::photo);
 SAME(LIBSOCIAL_MEDIA_VIDEO, media_type::video);
+SAME(LIBSOCIAL_MEDIA_AUDIO, media_type::audio);
 
 /* Runs a call that returns an error, and turns exceptions into one. */
 template <typename F>

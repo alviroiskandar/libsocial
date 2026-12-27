@@ -28,7 +28,8 @@ new directory.
 The extension comes from the first bytes of the file. The platforms'
 own hints are not reliable: Instagram serves JPEG files from paths that
 end in `.heic`. A file of an unknown type, or an HTML page where a
-photo should be, is an error.
+photo should be, is an error, and so is sound alone from a platform whose
+posts have photos and videos.
 
 Media are saved as served and never converted. The platforms have
 re-encoded them and removed the camera's metadata (EXIF) long before,
