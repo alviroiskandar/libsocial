@@ -7,7 +7,8 @@
 cmake_minimum_required(VERSION 3.22)
 project(libsocial_install_test LANGUAGES C CXX)
 
-find_package(libsocial 0.1 REQUIRED CONFIG)
+# The version that check-install.sh has installed.
+find_package(libsocial ${LIBSOCIAL_WANTED} REQUIRED CONFIG)
 
 add_executable(version version.c)
 target_link_libraries(version PRIVATE libsocial::libsocial)

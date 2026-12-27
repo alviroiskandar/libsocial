@@ -86,7 +86,8 @@ if ! man -M "$work/prefix/share/man" -P cat libsocial_post_text 2>/dev/null |
 fi
 
 cmake -S "$root/tests/install" -B "$work/cmake" \
-	-DCMAKE_PREFIX_PATH="$work/prefix" >"$work/cmake.log"
+	-DCMAKE_PREFIX_PATH="$work/prefix" -DLIBSOCIAL_WANTED="$want" \
+	>"$work/cmake.log"
 cmake --build "$work/cmake" >>"$work/cmake.log"
 unset LD_LIBRARY_PATH
 check "$work/cmake/version"
