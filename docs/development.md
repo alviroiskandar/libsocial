@@ -47,6 +47,7 @@ CMAKE_ARGS=-DLIBSOCIAL_ASAN=ON`:
 | `LIBSOCIAL_BUILD_TESTS` | on, off within another project | build the tests |
 | `LIBSOCIAL_BUILD_EXAMPLES` | on, off within another project | build `examples/` |
 | `LIBSOCIAL_SIMDJSON_DIR` | `simdjson/` in the build directory | where simdjson's files are, or are downloaded to |
+| `LIBSOCIAL_YTDLP` | on | support platforms that need the program yt-dlp, which is not needed to build; off, the library cannot start any program |
 | `LIBSOCIAL_WERROR` | off | treat warnings as errors |
 | `LIBSOCIAL_ASAN` | off | build with AddressSanitizer |
 | `LIBSOCIAL_UBSAN` | off | build with UndefinedBehaviorSanitizer |

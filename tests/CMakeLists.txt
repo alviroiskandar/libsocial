@@ -14,7 +14,8 @@ function(libsocial_add_test name)
 		libsocial_objects libsocial_simdjson libsocial_flags
 		GTest::gtest_main)
 	target_compile_definitions(${name} PRIVATE
-		LIBSOCIAL_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures")
+		LIBSOCIAL_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures"
+		LIBSOCIAL_FAKE_YTDLP="${CMAKE_CURRENT_SOURCE_DIR}/support/fake-yt-dlp")
 	add_test(NAME ${name} COMMAND ${name})
 	set_tests_properties(${name} PROPERTIES
 		LABELS ${ARG_LABEL} TIMEOUT 60)
@@ -26,7 +27,6 @@ libsocial_add_test(test_html LABEL unit SOURCES unit/test_html.cpp)
 libsocial_add_test(test_json LABEL unit SOURCES unit/test_json.cpp)
 libsocial_add_test(test_time LABEL unit SOURCES unit/test_time.cpp)
 libsocial_add_test(test_file_type LABEL unit SOURCES unit/test_file_type.cpp)
-libsocial_add_test(test_process LABEL unit SOURCES unit/test_process.cpp)
 libsocial_add_test(test_fetcher LABEL unit SOURCES unit/test_fetcher.cpp)
 libsocial_add_test(test_http_backends LABEL network SOURCES network/test_http_backends.cpp)
 libsocial_add_test(test_client LABEL unit SOURCES unit/test_client.cpp)
@@ -42,3 +42,8 @@ set_tests_properties(test_live PROPERTIES TIMEOUT 600)
 libsocial_add_test(test_x LABEL unit SOURCES unit/test_x.cpp)
 libsocial_add_test(test_mp4_join LABEL unit SOURCES unit/test_mp4_join.cpp)
 libsocial_add_test(test_dash LABEL unit SOURCES unit/test_dash.cpp)
+
+if (LIBSOCIAL_YTDLP)
+	libsocial_add_test(test_process LABEL unit SOURCES unit/test_process.cpp)
+	libsocial_add_test(test_ytdlp LABEL unit SOURCES unit/test_ytdlp.cpp)
+endif()

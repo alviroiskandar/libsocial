@@ -18,6 +18,12 @@ struct libsocial_client {
 
 	/* Of the last failure. */
 	libsocial::error			failure;
+
+	std::string				ytdlp_version;
+};
+
+struct libsocial_ytdlp_result {
+	libsocial::ytdlp_result	r;
 };
 
 struct libsocial_post {

@@ -139,6 +139,61 @@ A class derived from `http_client` (`<libsocial/http.hpp>`) and passed in
 a POST, per call and passes on the answer; redirects, checks of the hosts and limits
 of size are the library's.
 
+### yt-dlp
+
+Some platforms are fetched with the help of
+[yt-dlp](https://github.com/yt-dlp/yt-dlp), a program that you install
+beside the library. A client uses it only if it is told to:
+
+```cpp
+libsocial::client_options options;
+
+options.ytdlp.enabled = true;
+options.ytdlp.path = "/opt/yt-dlp/yt-dlp";	/* else found in PATH */
+options.ytdlp.js_runtime = "node";		/* else deno */
+options.ytdlp.cookies = "/var/lib/program/cookies.txt";
+options.ytdlp.arguments = { "--retries", "3" };
+options.ytdlp.environment["TMPDIR"] = "/var/tmp";
+options.ytdlp.log = [](const std::string &line) {
+	std::cerr << line << "\n";
+};
+```
+
+`<libsocial/ytdlp.hpp>` describes each field. What to know first:
+
+- **Keep yt-dlp up to date.** When a platform changes, a new yt-dlp is what
+  helps, not a new libsocial.
+- **YouTube wants a JavaScript runtime**: deno, or another one that
+  `js_runtime` names. Without ffmpeg, videos come in small sizes only.
+- **Nothing from outside belongs in the options.** Arguments can make yt-dlp
+  run other programs. The links that you pass to `fetch()` are safe: only
+  the ID in them reaches yt-dlp.
+- **yt-dlp inherits the environment**, with whatever secrets are in it.
+  `unset_environment` leaves variables out, and `inherit_environment = false`
+  all of them; give it `PATH` and `HOME` then.
+- **A call takes seconds**, and up to `timeout`.
+- The `log` is where yt-dlp says what is wrong with its installation, for
+  example that it found no ffmpeg.
+
+Everything else that yt-dlp can do is one function away:
+
+```cpp
+libsocial::ytdlp_result result;
+
+if (libsocial::error e = libsocial::run_ytdlp(options.ytdlp,
+		{ "--write-subs", "--skip-download", "--", link }, &result))
+	std::cerr << e.message() << "\n";
+```
+
+It runs yt-dlp with the options above and these arguments, waits for it, and
+returns its status and outputs; a failure that yt-dlp reports is an error with
+a code that fits. Put `--` before a link that comes from someone else.
+`ytdlp_version()` finds out whether yt-dlp is there at all:
+`errc::program_missing` means that it is not.
+
+In C, `libsocial_client_set_ytdlp()` and the functions beside it set the same
+options, and `libsocial_ytdlp_run()` runs it.
+
 ## C
 
 `#include <libsocial/libsocial.h>`. The manual pages describe every

@@ -19,6 +19,7 @@
 #include <libsocial/export.h>
 #include <libsocial/http.hpp>
 #include <libsocial/version.h>
+#include <libsocial/ytdlp.hpp>
 
 #include <chrono>
 #include <cstdint>
@@ -189,6 +190,13 @@ struct client_options {
 
 	/* The client to send requests with; libcurl without one. */
 	std::shared_ptr<http_client>	http;
+
+	/*
+	 * Whether and how to use yt-dlp for the platforms that need it. It
+	 * sends its requests by itself: of the options above, http and
+	 * user_agent do not reach it.
+	 */
+	ytdlp_options			ytdlp;
 };
 
 struct save_options {

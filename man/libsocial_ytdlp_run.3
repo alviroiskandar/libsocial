@@ -1,0 +1,109 @@
+.\" SPDX-License-Identifier: LGPL-2.1-or-later
+.\" Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
+.TH LIBSOCIAL_YTDLP_RUN 3 2026-12-28 "libsocial 0.1.0" "Library Functions Manual"
+.SH NAME
+libsocial_ytdlp_run, libsocial_ytdlp_version, libsocial_ytdlp_result_free, libsocial_ytdlp_result_status, libsocial_ytdlp_result_output, libsocial_ytdlp_result_errors \- run yt\-dlp
+.SH SYNOPSIS
+.nf
+.B #include <libsocial/libsocial.h>
+.PP
+.BI "int libsocial_ytdlp_run(struct libsocial_client *" client ","
+.BI "                        const char *const *" arguments ","
+.BI "                        struct libsocial_ytdlp_result **" result ");"
+.PP
+.BI "int libsocial_ytdlp_version(struct libsocial_client *" client ","
+.BI "                            const char **" version ");"
+.PP
+.BI "void libsocial_ytdlp_result_free(struct libsocial_ytdlp_result *" result ");"
+.PP
+.BI "int libsocial_ytdlp_result_status("
+.BI "                                const struct libsocial_ytdlp_result *" result ");"
+.PP
+.BI "const char *libsocial_ytdlp_result_output("
+.BI "                                const struct libsocial_ytdlp_result *" result ","
+.BI "                                size_t *" size ");"
+.PP
+.BI "const char *libsocial_ytdlp_result_errors("
+.BI "                                const struct libsocial_ytdlp_result *" result ");"
+.fi
+.SH DESCRIPTION
+.BR libsocial_ytdlp_run ()
+runs the program
+.B yt\-dlp
+with
+.IR arguments ,
+which end with NULL, and waits for its end.
+They come after the options that were set with the functions in
+.BR libsocial_client_set_ytdlp (3),
+whose settings apply, the time limit included.
+It does not matter whether the client may use yt\-dlp by itself.
+.PP
+It is a way to everything that yt\-dlp can do and the library has no function
+for, such as listing formats or fetching subtitles.
+Put "\-\-" before a link that comes from someone else, so that it is not
+taken for an option.
+.PP
+If
+.I result
+is not NULL,
+.I *result
+is set to what yt\-dlp said, also when it reported a failure.
+.BR libsocial_ytdlp_result_status ()
+returns its exit status,
+.BR libsocial_ytdlp_result_output ()
+its standard output, and
+.BR libsocial_ytdlp_result_errors ()
+its standard error, of which a long one lacks the beginning.
+.BR libsocial_ytdlp_result_free ()
+frees it, and does nothing when
+.I result
+is NULL.
+.PP
+.BR libsocial_ytdlp_version ()
+stores the version of yt\-dlp in
+.IR *version .
+The string belongs to the client and is valid until the next call of this
+function.
+A program can find out with it whether yt\-dlp is there and works.
+.SH RETURN VALUE
+.BR libsocial_ytdlp_run ()
+and
+.BR libsocial_ytdlp_version ()
+return 0 on success.
+Otherwise they return an error of
+.BR libsocial_strerror (3),
+whose message
+.BR libsocial_client_error (3)
+has:
+.B LIBSOCIAL_ERR_PROGRAM_MISSING
+when yt\-dlp cannot be started or the library was built without support for
+it, and otherwise what fits its message best.
+.I *result
+is NULL then if yt\-dlp did not run to its end.
+.PP
+.BR libsocial_ytdlp_result_status ()
+returns \-1 in a program that ignores the signal
+.BR SIGCHLD ,
+where the status cannot be known.
+.PP
+.BR libsocial_ytdlp_result_output ()
+stores the number of bytes in
+.IR *size ,
+unless
+.I size
+is NULL.
+A null byte follows them.
+.SH EXAMPLES
+.EX
+const char *arguments[] = { "\-\-list\-formats", "\-\-", link, NULL };
+struct libsocial_ytdlp_result *result;
+
+if (!libsocial_ytdlp_run(client, arguments, &result)) {
+	fputs(libsocial_ytdlp_result_output(result, NULL), stdout);
+	libsocial_ytdlp_result_free(result);
+}
+.EE
+.SH SEE ALSO
+.BR libsocial (3),
+.BR libsocial_client_set_ytdlp (3),
+.BR libsocial_strerror (3)

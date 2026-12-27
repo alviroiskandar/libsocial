@@ -36,7 +36,8 @@ directory that has them already, for builds without a network.
   user reports `layout_changed`.
 
 `make ci` builds with GCC and Clang, runs the unit and network tests,
-runs them again with AddressSanitizer and UndefinedBehaviorSanitizer,
+runs them again with AddressSanitizer and UndefinedBehaviorSanitizer, and
+without the parts of the library that can be left out,
 installs the library and builds the examples against it, and checks the
 documentation, the manual pages, the exported symbols and the commit
 messages. GitHub Actions run the same command for every push and pull

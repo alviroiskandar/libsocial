@@ -131,6 +131,106 @@ LIBSOCIAL_API const char *libsocial_client_error(
 LIBSOCIAL_API int64_t libsocial_client_retry_after(
 	const struct libsocial_client *client);
 
+/* Not 0 when the library was built with support for yt-dlp. */
+LIBSOCIAL_API int libsocial_has_ytdlp(void);
+
+/*
+ * Not 0 to let the client run the program yt-dlp, which some platforms
+ * need. The default is 0: then it starts no program.
+ */
+LIBSOCIAL_API int libsocial_client_set_ytdlp(struct libsocial_client *client,
+					     int enable);
+
+/* A path, or a name to look for in PATH. NULL for the default, "yt-dlp". */
+LIBSOCIAL_API int libsocial_client_set_ytdlp_path(
+	struct libsocial_client *client, const char *path);
+
+/*
+ * Any option of yt-dlp, one word per call. They come after the options that
+ * the functions here set. Nothing that comes from someone else may get in
+ * here: yt-dlp can be told to run other programs.
+ */
+LIBSOCIAL_API int libsocial_client_add_ytdlp_argument(
+	struct libsocial_client *client, const char *argument);
+LIBSOCIAL_API int libsocial_client_clear_ytdlp_arguments(
+	struct libsocial_client *client);
+
+/*
+ * A variable of yt-dlp's environment; NULL as the value removes it. The
+ * others are those of the calling program, unless "inherit" is 0.
+ */
+LIBSOCIAL_API int libsocial_client_set_ytdlp_env(
+	struct libsocial_client *client, const char *name, const char *value);
+LIBSOCIAL_API int libsocial_client_set_ytdlp_inherit_env(
+	struct libsocial_client *client, int inherit);
+
+/*
+ * The options --format, --cookies, --proxy, --js-runtimes,
+ * --ffmpeg-location and --cache-dir. NULL leaves the option out.
+ */
+LIBSOCIAL_API int libsocial_client_set_ytdlp_format(
+	struct libsocial_client *client, const char *format);
+LIBSOCIAL_API int libsocial_client_set_ytdlp_cookies(
+	struct libsocial_client *client, const char *file);
+LIBSOCIAL_API int libsocial_client_set_ytdlp_proxy(
+	struct libsocial_client *client, const char *url);
+LIBSOCIAL_API int libsocial_client_set_ytdlp_js_runtime(
+	struct libsocial_client *client, const char *runtime);
+LIBSOCIAL_API int libsocial_client_set_ytdlp_ffmpeg(
+	struct libsocial_client *client, const char *path);
+LIBSOCIAL_API int libsocial_client_set_ytdlp_cache_directory(
+	struct libsocial_client *client, const char *directory);
+
+/* Not 0 to read yt-dlp's configuration files too. The default is 0. */
+LIBSOCIAL_API int libsocial_client_set_ytdlp_use_config(
+	struct libsocial_client *client, int use);
+
+/*
+ * How long yt-dlp may take, 0 for no limit; while a post is saved, the
+ * longest time in which no file grows. The default is 120000.
+ */
+LIBSOCIAL_API int libsocial_client_set_ytdlp_timeout(
+	struct libsocial_client *client, unsigned int milliseconds);
+
+/*
+ * Gets every line that yt-dlp writes to its standard error, with "arg",
+ * during the call that runs it. NULL for none.
+ */
+LIBSOCIAL_API int libsocial_client_set_ytdlp_log(
+	struct libsocial_client *client,
+	void (*log)(void *arg, const char *line), void *arg);
+
+/*
+ * The version of yt-dlp, which belongs to the client and is valid until the
+ * next call of this function. A way to find out whether it can be run.
+ */
+LIBSOCIAL_API int libsocial_ytdlp_version(struct libsocial_client *client,
+					  const char **version);
+
+struct libsocial_ytdlp_result;
+
+/*
+ * Runs yt-dlp with these arguments, which end with NULL, after those of the
+ * client, whether the client may use it or not. When yt-dlp reports a
+ * failure, that is the error. *result is not NULL if it ran, also then, and
+ * is to be freed; "result" itself may be NULL.
+ */
+LIBSOCIAL_API int libsocial_ytdlp_run(struct libsocial_client *client,
+				      const char *const *arguments,
+				      struct libsocial_ytdlp_result **result);
+LIBSOCIAL_API void libsocial_ytdlp_result_free(
+	struct libsocial_ytdlp_result *result);
+
+/* What yt-dlp exited with; -1 when the program ignores SIGCHLD. */
+LIBSOCIAL_API int libsocial_ytdlp_result_status(
+	const struct libsocial_ytdlp_result *result);
+
+/* "size" gets the number of bytes, unless it is NULL. */
+LIBSOCIAL_API const char *libsocial_ytdlp_result_output(
+	const struct libsocial_ytdlp_result *result, size_t *size);
+LIBSOCIAL_API const char *libsocial_ytdlp_result_errors(
+	const struct libsocial_ytdlp_result *result);
+
 struct libsocial_post;
 
 /* On success *post is to be freed with libsocial_post_free(). */

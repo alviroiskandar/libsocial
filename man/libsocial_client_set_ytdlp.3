@@ -1,0 +1,168 @@
+.\" SPDX-License-Identifier: LGPL-2.1-or-later
+.\" Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
+.TH LIBSOCIAL_CLIENT_SET_YTDLP 3 2026-12-28 "libsocial 0.1.0" "Library Functions Manual"
+.SH NAME
+libsocial_client_set_ytdlp, libsocial_client_set_ytdlp_path, libsocial_client_add_ytdlp_argument, libsocial_client_clear_ytdlp_arguments, libsocial_client_set_ytdlp_env, libsocial_client_set_ytdlp_inherit_env, libsocial_client_set_ytdlp_format, libsocial_client_set_ytdlp_cookies, libsocial_client_set_ytdlp_proxy, libsocial_client_set_ytdlp_js_runtime, libsocial_client_set_ytdlp_ffmpeg, libsocial_client_set_ytdlp_cache_directory, libsocial_client_set_ytdlp_use_config, libsocial_client_set_ytdlp_timeout, libsocial_client_set_ytdlp_log, libsocial_has_ytdlp \- let a client use yt\-dlp
+.SH SYNOPSIS
+.nf
+.B #include <libsocial/libsocial.h>
+.PP
+.BI "int libsocial_client_set_ytdlp(struct libsocial_client *" client ", int " enable ");"
+.PP
+.BI "int libsocial_client_set_ytdlp_path(struct libsocial_client *" client ","
+.BI "                                const char *" path ");"
+.PP
+.BI "int libsocial_client_add_ytdlp_argument(struct libsocial_client *" client ","
+.BI "                                const char *" argument ");"
+.PP
+.BI "int libsocial_client_clear_ytdlp_arguments(struct libsocial_client *" client ");"
+.PP
+.BI "int libsocial_client_set_ytdlp_env(struct libsocial_client *" client ","
+.BI "                                const char *" name ", const char *" value ");"
+.PP
+.BI "int libsocial_client_set_ytdlp_inherit_env(struct libsocial_client *" client ","
+.BI "                                int " inherit ");"
+.PP
+.BI "int libsocial_client_set_ytdlp_format(struct libsocial_client *" client ","
+.BI "                                const char *" format ");"
+.PP
+.BI "int libsocial_client_set_ytdlp_cookies(struct libsocial_client *" client ","
+.BI "                                const char *" file ");"
+.PP
+.BI "int libsocial_client_set_ytdlp_proxy(struct libsocial_client *" client ","
+.BI "                                const char *" url ");"
+.PP
+.BI "int libsocial_client_set_ytdlp_js_runtime(struct libsocial_client *" client ","
+.BI "                                const char *" runtime ");"
+.PP
+.BI "int libsocial_client_set_ytdlp_ffmpeg(struct libsocial_client *" client ","
+.BI "                                const char *" path ");"
+.PP
+.BI "int libsocial_client_set_ytdlp_cache_directory("
+.BI "                                struct libsocial_client *" client ","
+.BI "                                const char *" directory ");"
+.PP
+.BI "int libsocial_client_set_ytdlp_use_config(struct libsocial_client *" client ","
+.BI "                                int " use ");"
+.PP
+.BI "int libsocial_client_set_ytdlp_timeout(struct libsocial_client *" client ","
+.BI "                                unsigned int " milliseconds ");"
+.PP
+.BI "int libsocial_client_set_ytdlp_log(struct libsocial_client *" client ","
+.BI "                                void (*log)(void *" arg ", const char *" line "),"
+.BI "                                void *" arg ");"
+.PP
+.BI "int libsocial_has_ytdlp(void);"
+.fi
+.SH DESCRIPTION
+Some platforms are fetched with the help of
+.BR yt\-dlp ,
+a program that has to be installed beside the library.
+These functions decide whether a client may run it, and how.
+.PP
+.BR libsocial_client_set_ytdlp ()
+allows it if
+.I enable
+is not 0.
+By default a client starts no program, and links to those platforms fail
+with
+.BR LIBSOCIAL_ERR_UNSUPPORTED_URL .
+.PP
+.BR libsocial_client_set_ytdlp_path ()
+names the program.
+With a slash in it,
+.I path
+is a path; otherwise it is looked for in the directories of
+.BR PATH .
+The default is "yt\-dlp".
+.SS Options of yt\-dlp
+Each of these stands for an option, which the manual of yt\-dlp describes.
+NULL leaves the option out.
+.TP
+.BR libsocial_client_set_ytdlp_format ()
+.BR \-\-format ,
+such as "ba" for the sound alone.
+By default, a video is taken in H.264 if there is one, which plays
+everywhere, or in the best format after
+.BR libsocial_client_set_largest_video (3).
+.TP
+.BR libsocial_client_set_ytdlp_cookies ()
+.BR \-\-cookies ,
+a file in Netscape's format.
+yt\-dlp writes to it as well, so clients that work side by side need one
+each.
+.TP
+.BR libsocial_client_set_ytdlp_proxy ()
+.BR \-\-proxy .
+Other users of the machine can see the arguments of a program, and with them
+a password in
+.IR url .
+.TP
+.BR libsocial_client_set_ytdlp_js_runtime ()
+.BR \-\-js\-runtimes ,
+such as "node" or "deno:/path/to/deno".
+YouTube needs one, and by itself yt\-dlp looks for deno alone.
+.TP
+.BR libsocial_client_set_ytdlp_ffmpeg ()
+.BR \-\-ffmpeg\-location .
+Without ffmpeg, yt\-dlp cannot join picture and sound, and takes a smaller
+video that has both.
+.TP
+.BR libsocial_client_set_ytdlp_cache_directory ()
+.BR \-\-cache\-dir .
+.TP
+.BR libsocial_client_set_ytdlp_use_config ()
+Unless
+.I use
+is 0, yt\-dlp reads its configuration files too.
+It does not by default, so that they cannot break the library.
+.PP
+.BR libsocial_client_add_ytdlp_argument ()
+adds any other option, one word per call.
+They come after those above, and win over them.
+"\-\-" is not allowed.
+.BR libsocial_client_clear_ytdlp_arguments ()
+removes them all.
+Arguments can make yt\-dlp run other programs and write files, so nothing
+that comes from someone else may get into them.
+.SS The environment
+yt\-dlp gets the variables of the calling program.
+.BR libsocial_client_set_ytdlp_env ()
+sets one of them for yt\-dlp alone, or removes it if
+.I value
+is NULL.
+If
+.BR libsocial_client_set_ytdlp_inherit_env ()
+was called with 0, yt\-dlp gets only those that were set.
+.SS Time and messages
+.BR libsocial_client_set_ytdlp_timeout ()
+sets how long yt\-dlp may take, 0 for no limit.
+While a post is saved, it is the longest time in which no file grows.
+The default is 120000, two minutes.
+.PP
+.BR libsocial_client_set_ytdlp_log ()
+sets a function that gets every line that yt\-dlp writes to its standard
+error, together with
+.IR arg .
+It is called by the thread that called the library, during that call, and
+must not use the client.
+NULL removes it.
+.SH RETURN VALUE
+.BR libsocial_has_ytdlp ()
+returns 1 if the library was built with support for yt\-dlp, and otherwise
+0.
+.PP
+The other functions return 0 on success, or an error of
+.BR libsocial_strerror (3).
+.SH EXAMPLES
+.EX
+libsocial_client_set_ytdlp(client, 1);
+libsocial_client_set_ytdlp_js_runtime(client, "node");
+libsocial_client_add_ytdlp_argument(client, "\-\-retries");
+libsocial_client_add_ytdlp_argument(client, "3");
+.EE
+.SH SEE ALSO
+.BR libsocial (3),
+.BR libsocial_client_new (3),
+.BR libsocial_fetch (3),
+.BR libsocial_ytdlp_run (3)

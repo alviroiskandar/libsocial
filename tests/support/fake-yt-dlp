@@ -1,0 +1,22 @@
+#!/bin/sh
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
+#
+# Stands in for yt-dlp (tests/support/fake_ytdlp.hpp). Notes down what it
+# was given in $FAKE_DIR, "args1" and so on, one argument per line, and does
+# what the file "script" there says. That finds in $output and $info what
+# was given to --output and --load-info-json.
+n=1
+while [ -e "$FAKE_DIR/args$n" ]; do n=$((n + 1)); done
+: >"$FAKE_DIR/args$n"
+env >"$FAKE_DIR/env$n"
+last=
+for a; do
+	printf '%s\n' "$a" >>"$FAKE_DIR/args$n"
+	case $last in
+	--output) output=$a ;;
+	--load-info-json) info=$a ;;
+	esac
+	last=$a
+done
+. "$FAKE_DIR/script"

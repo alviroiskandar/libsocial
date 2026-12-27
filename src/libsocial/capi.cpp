@@ -187,6 +187,217 @@ int libsocial_client_set_http_backend(struct libsocial_client *client,
 	});
 }
 
+int libsocial_has_ytdlp(void)
+{
+	return has_ytdlp();
+}
+
+template <typename F>
+static int set_ytdlp(libsocial_client *c, F change) noexcept
+{
+	return guarded(c, [&]() {
+		change(&c->options.ytdlp);
+		c->client.reset();
+		return error();
+	});
+}
+
+int libsocial_client_set_ytdlp(struct libsocial_client *client, int enable)
+{
+	return set_ytdlp(client, [&](ytdlp_options *o) {
+		o->enabled = enable != 0;
+	});
+}
+
+int libsocial_client_set_ytdlp_path(struct libsocial_client *client,
+				    const char *path)
+{
+	return set_ytdlp(client, [&](ytdlp_options *o) {
+		o->path = path ? path : ytdlp_options().path;
+	});
+}
+
+int libsocial_client_set_ytdlp_format(struct libsocial_client *client,
+				      const char *format)
+{
+	return set_ytdlp(client, [&](ytdlp_options *o) {
+		o->format = format ? format : "";
+	});
+}
+
+int libsocial_client_set_ytdlp_cookies(struct libsocial_client *client,
+				       const char *file)
+{
+	return set_ytdlp(client, [&](ytdlp_options *o) {
+		o->cookies = file ? file : "";
+	});
+}
+
+int libsocial_client_set_ytdlp_proxy(struct libsocial_client *client,
+				     const char *url)
+{
+	return set_ytdlp(client, [&](ytdlp_options *o) {
+		o->proxy = url ? url : "";
+	});
+}
+
+int libsocial_client_set_ytdlp_js_runtime(struct libsocial_client *client,
+					  const char *runtime)
+{
+	return set_ytdlp(client, [&](ytdlp_options *o) {
+		o->js_runtime = runtime ? runtime : "";
+	});
+}
+
+int libsocial_client_set_ytdlp_ffmpeg(struct libsocial_client *client,
+				      const char *path)
+{
+	return set_ytdlp(client, [&](ytdlp_options *o) {
+		o->ffmpeg = path ? path : "";
+	});
+}
+
+int libsocial_client_set_ytdlp_cache_directory(struct libsocial_client *client,
+					       const char *directory)
+{
+	return set_ytdlp(client, [&](ytdlp_options *o) {
+		o->cache_directory = directory ? directory : "";
+	});
+}
+
+int libsocial_client_add_ytdlp_argument(struct libsocial_client *client,
+					const char *argument)
+{
+	if (!argument)
+		return guarded(client, missing_argument);
+	return set_ytdlp(client, [&](ytdlp_options *o) {
+		o->arguments.push_back(argument);
+	});
+}
+
+int libsocial_client_clear_ytdlp_arguments(struct libsocial_client *client)
+{
+	return set_ytdlp(client, [&](ytdlp_options *o) {
+		o->arguments.clear();
+	});
+}
+
+int libsocial_client_set_ytdlp_env(struct libsocial_client *client,
+				   const char *name, const char *value)
+{
+	if (!name)
+		return guarded(client, missing_argument);
+	return set_ytdlp(client, [&](ytdlp_options *o) {
+		if (value) {
+			o->environment[name] = value;
+		} else {
+			o->unset_environment.push_back(name);
+			o->environment.erase(name);
+		}
+	});
+}
+
+int libsocial_client_set_ytdlp_inherit_env(struct libsocial_client *client,
+					   int inherit)
+{
+	return set_ytdlp(client, [&](ytdlp_options *o) {
+		o->inherit_environment = inherit != 0;
+	});
+}
+
+int libsocial_client_set_ytdlp_use_config(struct libsocial_client *client,
+					  int use)
+{
+	return set_ytdlp(client, [&](ytdlp_options *o) {
+		o->use_config = use != 0;
+	});
+}
+
+int libsocial_client_set_ytdlp_timeout(struct libsocial_client *client,
+				       unsigned int milliseconds)
+{
+	return set_ytdlp(client, [&](ytdlp_options *o) {
+		o->timeout = std::chrono::milliseconds(milliseconds);
+	});
+}
+
+int libsocial_client_set_ytdlp_log(struct libsocial_client *client,
+				   void (*log)(void *arg, const char *line),
+				   void *arg)
+{
+	return set_ytdlp(client, [&](ytdlp_options *o) {
+		o->log = nullptr;
+		if (log)
+			o->log = [log, arg](const std::string &line) {
+				log(arg, line.c_str());
+			};
+	});
+}
+
+int libsocial_ytdlp_version(struct libsocial_client *client,
+			    const char **version)
+{
+	return guarded(client, [&]() {
+		if (!version)
+			return missing_argument();
+		*version = "";
+		client->ytdlp_version.clear();
+		if (error e = ytdlp_version(client->options.ytdlp,
+					    &client->ytdlp_version))
+			return e;
+		*version = client->ytdlp_version.c_str();
+		return error();
+	});
+}
+
+int libsocial_ytdlp_run(struct libsocial_client *client,
+			const char *const *arguments,
+			struct libsocial_ytdlp_result **result)
+{
+	return guarded(client, [&]() {
+		auto out = std::make_unique<libsocial_ytdlp_result>();
+		std::vector<std::string> all;
+
+		if (result)
+			*result = nullptr;
+		if (!arguments)
+			return missing_argument();
+		for (; *arguments; arguments++)
+			all.push_back(*arguments);
+
+		error e = run_ytdlp(client->options.ytdlp, all, &out->r);
+
+		/* Without a status it was not run to its end. */
+		if (result && (!e || out->r.status >= 0))
+			*result = out.release();
+		return e;
+	});
+}
+
+void libsocial_ytdlp_result_free(struct libsocial_ytdlp_result *result)
+{
+	delete result;
+}
+
+int libsocial_ytdlp_result_status(const struct libsocial_ytdlp_result *result)
+{
+	return result->r.status;
+}
+
+const char *libsocial_ytdlp_result_output(
+	const struct libsocial_ytdlp_result *result, size_t *size)
+{
+	if (size)
+		*size = result->r.output.size();
+	return result->r.output.c_str();
+}
+
+const char *libsocial_ytdlp_result_errors(
+	const struct libsocial_ytdlp_result *result)
+{
+	return result->r.errors.c_str();
+}
+
 const char *libsocial_client_error(const struct libsocial_client *client)
 {
 	const error &e = client->failure;

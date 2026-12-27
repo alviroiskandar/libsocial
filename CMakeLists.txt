@@ -40,6 +40,7 @@ endif()
 
 option(LIBSOCIAL_BUILD_TESTS "Build the tests" ${libsocial_top_level})
 option(LIBSOCIAL_BUILD_EXAMPLES "Build the examples" ${libsocial_top_level})
+option(LIBSOCIAL_YTDLP "Support platforms that need the program yt-dlp" ON)
 option(LIBSOCIAL_WERROR "Treat warnings as errors" OFF)
 option(LIBSOCIAL_ASAN "Build with AddressSanitizer" OFF)
 option(LIBSOCIAL_UBSAN "Build with UndefinedBehaviorSanitizer" OFF)
@@ -77,10 +78,18 @@ add_library(libsocial_objects OBJECT
 	src/libsocial/util/html.cpp
 	src/libsocial/util/json.cpp
 	src/libsocial/util/json_writer.cpp
-	src/libsocial/util/process.cpp
 	src/libsocial/util/time.cpp
 	src/libsocial/util/url.cpp
 	src/libsocial/version.cpp)
+if (LIBSOCIAL_YTDLP)
+	target_compile_definitions(libsocial_objects PUBLIC LIBSOCIAL_YTDLP)
+	target_sources(libsocial_objects PRIVATE
+		src/libsocial/util/process.cpp
+		src/libsocial/ytdlp/ytdlp.cpp)
+else()
+	target_sources(libsocial_objects PRIVATE
+		src/libsocial/ytdlp/without.cpp)
+endif()
 target_include_directories(libsocial_objects PUBLIC
 	"${PROJECT_SOURCE_DIR}/include"
 	"${PROJECT_BINARY_DIR}/include"
