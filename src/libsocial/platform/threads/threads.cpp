@@ -107,7 +107,7 @@ static error check_page(const url &u)
  * Finds the post that a shared link leads to. The redirect says it, and is
  * not followed: it carries a mark of who shared the link.
  */
-static error resolve_share(const fetch_context &ctx, const std::string &code,
+static error resolve_share(const call_context &ctx, const std::string &code,
 			   threads_link *out)
 {
 	bool found = false;
@@ -257,7 +257,7 @@ static error read_page(std::string_view page, const std::string &code,
 		     "for requests that are not like a browser's");
 }
 
-error threads_module::fetch(const fetch_context &ctx, const url &link,
+error threads_module::fetch(const call_context &ctx, const url &link,
 			    post *out) const
 {
 	threads_link l;
@@ -278,7 +278,8 @@ error threads_module::fetch(const fetch_context &ctx, const url &link,
 	if (error e = ctx.http.get_page(u, ctx.headers, check_page, &p))
 		return e;
 
-	const error e = read_page(p.body, l.code, ctx.largest_video, out);
+	const error e = read_page(p.body, l.code, ctx.options.largest_video,
+				  out);
 
 	/* The address by the code alone leads on if there is such a post. */
 	if (e && parse_link(p.address, &l) && l.user.empty())

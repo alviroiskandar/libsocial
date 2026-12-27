@@ -219,8 +219,7 @@ static bool is_safe_id(const std::string &id)
 }
 
 /* Downloads into a new temporary file. */
-static error download_file(const platform_module &m, fetcher &http,
-			   const std::vector<http_header> &headers,
+static error download_file(const platform_module &m, const call_context &ctx,
 			   const std::string &address, std::int64_t *modified,
 			   temporary_file *out)
 {
@@ -232,7 +231,7 @@ static error download_file(const platform_module &m, fetcher &http,
 			     "a media item without a valid address");
 	if (error e = out->open())
 		return e;
-	if (error e = http.download(u, headers, [&](const url &to) {
+	if (error e = ctx.http.download(u, ctx.headers, [&](const url &to) {
 		return m.check_media(to);
 	}, *out, &res))
 		return e;
@@ -247,8 +246,7 @@ static error download_file(const platform_module &m, fetcher &http,
 	return error();
 }
 
-static error download(const platform_module &m, fetcher &http,
-		      const std::vector<http_header> &headers,
+static error download(const platform_module &m, const call_context &ctx,
 		      const media_item &item, const std::string &directory,
 		      media_file *out)
 {
@@ -256,16 +254,16 @@ static error download(const platform_module &m, fetcher &http,
 
 	out->file = std::make_unique<temporary_file>(directory);
 	if (item.sound_url.empty()) {
-		if (error e = download_file(m, http, headers, item.url,
+		if (error e = download_file(m, ctx, item.url,
 					    &modified, out->file.get()))
 			return e;
 	} else {
 		temporary_file picture(directory), sound(directory);
 
-		if (error e = download_file(m, http, headers, item.url,
+		if (error e = download_file(m, ctx, item.url,
 					    &modified, &picture))
 			return e;
-		if (error e = download_file(m, http, headers, item.sound_url,
+		if (error e = download_file(m, ctx, item.sound_url,
 					    &ignored, &sound))
 			return e;
 		if (error e = out->file->open())
@@ -402,8 +400,7 @@ static error write_file(temporary_file *f, const std::string &content)
 }
 
 /* Downloads the media and writes the text, all under temporary names. */
-static error collect(const platform_module &m, fetcher &http,
-		     const std::vector<http_header> &headers,
+static error collect(const platform_module &m, const call_context &ctx,
 		     const std::string &directory, post_files *files)
 {
 	const post &p = files->p;
@@ -412,8 +409,7 @@ static error collect(const platform_module &m, fetcher &http,
 	for (std::size_t i = 0; i < p.media.size(); i++) {
 		media_file &file = files->media[i];
 
-		if (error e = download(m, http, headers, p.media[i],
-				       directory, &file))
+		if (error e = download(m, ctx, p.media[i], directory, &file))
 			return e;
 		file.name = files->stem + "-" + std::to_string(i + 1) + "." +
 			file.type->extension;
@@ -424,10 +420,9 @@ static error collect(const platform_module &m, fetcher &http,
 	return write_file(files->text.get(), p.text + "\n");
 }
 
-error save_post(const platform_module &m, fetcher &http,
-		const std::vector<http_header> &headers, const post &p,
-		const std::string &directory, const save_options &options,
-		saved_files *out)
+error save_post(const platform_module &m, const call_context &ctx,
+		const post &p, const std::string &directory,
+		const save_options &options, saved_files *out)
 {
 	const std::string stem = std::string(m.name()) + "-" + p.id;
 	post_files own = { p, stem, {}, nullptr };
@@ -442,13 +437,13 @@ error save_post(const platform_module &m, fetcher &http,
 			     "the post has no ID that can be a file name");
 	if (error e = check_directory(directory, stem, options.overwrite))
 		return e;
-	if (error e = collect(m, http, headers, directory, &own))
+	if (error e = collect(m, ctx, directory, &own))
 		return e;
 
 	object_writer about = describe(m, own, "");
 
 	if (p.shared) {
-		if (error e = collect(m, http, headers, directory, &shared))
+		if (error e = collect(m, ctx, directory, &shared))
 			return e;
 		about.raw("shared", describe(m, shared, "  ").str());
 	}

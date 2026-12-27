@@ -11,7 +11,8 @@ A module implements `platform_module`
 
 - `takes(url)`: whether a URL is a link to a post of this platform,
   decided from the URL alone.
-- `fetch(fetcher, url, post)`: get the post.
+- `fetch(context, url, post)`: get the post. The context has the fetcher,
+  the client's options, and what the client remembers of the platform.
 - `check_media(url)`: whether media may be downloaded from a URL.
 - its name, which file names begin with, and its request headers.
 

@@ -56,7 +56,7 @@ static url make_url(const std::string &path_and_query)
  * for all links that lack one, but not for the page that shows a post in
  * other web sites. That page knows IDs of photos only.
  */
-static error resolve(const fetch_context &ctx, const std::string &id,
+static error resolve(const call_context &ctx, const std::string &id,
 		     facebook_embed *out)
 {
 	const std::string photo =
@@ -81,7 +81,7 @@ static error resolve(const fetch_context &ctx, const std::string &id,
  * followed: where it goes may want a login, unlike the address that the
  * module makes of it, and it carries a mark of who shared the link.
  */
-static error resolve_share(const fetch_context &ctx, const std::string &path,
+static error resolve_share(const call_context &ctx, const std::string &path,
 			   facebook_link *out)
 {
 	const auto check = [&](const url &u) {
@@ -117,7 +117,7 @@ static error resolve_share(const fetch_context &ctx, const std::string &path,
  * also for good links, but the page that shows a video in other web sites
  * knows them.
  */
-static error resolve_watch(const fetch_context &ctx, const std::string &code,
+static error resolve_watch(const call_context &ctx, const std::string &code,
 			   std::string *id)
 {
 	const std::string link = "https://fb.watch/" + code + "/";
@@ -131,7 +131,7 @@ static error resolve_watch(const fetch_context &ctx, const std::string &code,
 	return read_facebook_video_embed(p.body, id);
 }
 
-static error fetch_video(const fetch_context &ctx, const std::string &id,
+static error fetch_video(const call_context &ctx, const std::string &id,
 			 post *out)
 {
 	page p;
@@ -139,14 +139,15 @@ static error fetch_video(const fetch_context &ctx, const std::string &id,
 	if (error e = ctx.http.get_page(make_url("reel/" + id), ctx.headers,
 					check_page, &p))
 		return e;
-	return read_facebook_video(p.body, id, ctx.largest_video, out);
+	return read_facebook_video(p.body, id, ctx.options.largest_video,
+				   out);
 }
 
 /*
  * Fetches what the post's page left out of an album. The post is worth
  * having without it, so a failure makes it incomplete and is none.
  */
-static void complete_album(const fetch_context &ctx,
+static void complete_album(const call_context &ctx,
 			   const facebook_album &album, post *out)
 {
 	page p;
@@ -160,7 +161,7 @@ static void complete_album(const fetch_context &ctx,
 }
 
 /* Some lists name a video and not its file, which its own page has. */
-static void complete_videos(const fetch_context &ctx, post *out)
+static void complete_videos(const call_context &ctx, post *out)
 {
 	std::vector<media_item> media;
 
@@ -181,7 +182,7 @@ static void complete_videos(const fetch_context &ctx, post *out)
 }
 
 /* Fetches what the post's page names only, with requests of their own. */
-static void complete(const fetch_context &ctx, const facebook_album &album,
+static void complete(const call_context &ctx, const facebook_album &album,
 		     post *out)
 {
 	if (album.cut())
@@ -194,7 +195,7 @@ static void complete(const fetch_context &ctx, const facebook_album &album,
  * address with the user name, which is not followed. The post is whole
  * without the name, so a failure changes nothing.
  */
-static void find_username(const fetch_context &ctx, post_author *author)
+static void find_username(const call_context &ctx, post_author *author)
 {
 	if (!author->username.empty() || author->id.empty())
 		return;
@@ -219,7 +220,7 @@ static void find_username(const fetch_context &ctx, post_author *author)
 		author->url = make_url(name).str();
 }
 
-static error fetch_link(const fetch_context &ctx, const url &link, post *out)
+static error fetch_link(const call_context &ctx, const url &link, post *out)
 {
 	facebook_embed embed;
 
@@ -269,7 +270,8 @@ static error fetch_link(const fetch_context &ctx, const url &link, post *out)
 			return e;
 		if (is_facebook_video_page(p.body, &video))
 			return fetch_video(ctx, video, out);
-		if (error e = read_facebook_page(p.body, ctx.largest_video,
+		if (error e = read_facebook_page(p.body,
+						 ctx.options.largest_video,
 						 &found, &album,
 						 &shared_album))
 			return e;
@@ -288,16 +290,16 @@ static error fetch_link(const fetch_context &ctx, const url &link, post *out)
 			*out = std::move(found);
 			return error();
 		}
-		std::this_thread::sleep_for(ctx.retry_delay);
+		std::this_thread::sleep_for(ctx.options.retry_delay);
 	}
 }
 
-error facebook_module::fetch(const fetch_context &ctx, const url &link,
+error facebook_module::fetch(const call_context &ctx, const url &link,
 			     post *out) const
 {
 	if (error e = fetch_link(ctx, link, out))
 		return e;
-	if (ctx.find_username) {
+	if (ctx.options.find_username) {
 		find_username(ctx, &out->author);
 		if (out->shared)
 			find_username(ctx, &out->shared->author);

@@ -13,10 +13,9 @@
 
 namespace libsocial {
 
-error save_post(const platform_module &m, fetcher &http,
-		const std::vector<http_header> &headers, const post &p,
-		const std::string &directory, const save_options &options,
-		saved_files *out);
+error save_post(const platform_module &m, const call_context &ctx,
+		const post &p, const std::string &directory,
+		const save_options &options, saved_files *out);
 
 } /* namespace libsocial */
 

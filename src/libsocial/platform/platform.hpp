@@ -18,27 +18,28 @@
 
 namespace libsocial {
 
+/* What a client remembers of a platform from call to call. */
+struct platform_state {
+	/*
+	 * What the platform gave the client to show with its requests, if
+	 * it does that.
+	 */
+	std::string	token;
+
+	request_pacer	pacer;
+};
+
+using platform_states = std::map<platform_id, platform_state>;
+
 /* What a module works with during a call. */
-struct fetch_context {
+struct call_context {
 	fetcher				&http;
 
 	/* Sent with every request. */
 	const std::vector<http_header>	&headers;
 
-	/* client_options::largest_video */
-	bool				largest_video;
-
-	/* client_options::find_username */
-	bool				find_username;
-
-	/* Before a page is asked for again. */
-	std::chrono::milliseconds	retry_delay;
-
-	/*
-	 * What the platform gave the client to show with its requests, if
-	 * it does that. The client keeps it from call to call.
-	 */
-	std::string			&token;
+	const client_options		&options;
+	platform_state			&state;
 };
 
 /* Modules hold no state; one object of each serves all clients. */
@@ -56,7 +57,7 @@ public:
 	 * Fetches the post of a link that it takes. The caller fills
 	 * post::platform and post::source_url.
 	 */
-	virtual error fetch(const fetch_context &ctx, const url &link,
+	virtual error fetch(const call_context &ctx, const url &link,
 			    post *out) const = 0;
 
 	/* Asked before media are requested, redirects included. */
@@ -87,14 +88,6 @@ const platform_module *find_platform(const platform_table &table,
 				     const url &link);
 const platform_module *find_platform(const platform_table &table,
 				     platform_id id);
-
-/* What a client remembers of a platform from call to call. */
-struct platform_state {
-	std::string	token;		/* fetch_context::token */
-	request_pacer	pacer;
-};
-
-using platform_states = std::map<platform_id, platform_state>;
 
 /* client::fetch() with a table of its own, for tests. */
 error fetch_post(const platform_table &table, http_client &http,

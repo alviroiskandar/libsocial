@@ -29,7 +29,7 @@ public:
 		       link.segments().size() == 1;
 	}
 
-	error fetch(const fetch_context &ctx, const url &link,
+	error fetch(const call_context &ctx, const url &link,
 		    post *out) const override
 	{
 		page p;

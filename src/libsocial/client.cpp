@@ -79,9 +79,7 @@ error fetch_post(const platform_table &table, http_client &http,
 	fetcher f(http, limits_of(options), &state.pacer);
 	const std::vector<http_header> headers = headers_of(*m, options);
 
-	if (error e = m->fetch({ f, headers, options.largest_video,
-				  options.find_username, options.retry_delay,
-				  state.token }, u, &p))
+	if (error e = m->fetch({ f, headers, options, state }, u, &p))
 		return e;
 	p.platform = m->id();
 	p.source_url = link;
@@ -112,10 +110,14 @@ error client::save(const post &p, const std::string &directory,
 	if (error e = impl_->prepare())
 		return e;
 
-	fetcher f(*impl_->options.http, limits_of(impl_->options));
+	const std::vector<http_header> headers = headers_of(*m,
+							    impl_->options);
+	platform_state &state = impl_->states[m->id()];
+	fetcher f(*impl_->options.http, limits_of(impl_->options),
+		  &state.pacer);
 
-	return save_post(*m, f, headers_of(*m, impl_->options), p, directory,
-			 options, out);
+	return save_post(*m, { f, headers, impl_->options, state }, p,
+			 directory, options, out);
 }
 
 } /* namespace libsocial */

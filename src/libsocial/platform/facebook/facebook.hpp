@@ -17,7 +17,7 @@ public:
 	const char *name(void) const override { return "facebook"; }
 
 	bool takes(const url &link) const override;
-	error fetch(const fetch_context &ctx, const url &link,
+	error fetch(const call_context &ctx, const url &link,
 		    post *out) const override;
 	error check_media(const url &u) const override;
 };

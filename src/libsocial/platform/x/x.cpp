@@ -326,7 +326,7 @@ static error read_answer(const std::string &body, const std::string &id,
 	return error();
 }
 
-static error get_token(const fetch_context &ctx,
+static error get_token(const call_context &ctx,
 		       std::vector<http_header> headers, std::string *token)
 {
 	json_document doc;
@@ -390,7 +390,7 @@ static url query_url(const std::string &id)
 	return u;
 }
 
-error x_module::fetch(const fetch_context &ctx, const url &link,
+error x_module::fetch(const call_context &ctx, const url &link,
 		      post *out) const
 {
 	std::vector<http_header> headers = ctx.headers;
@@ -403,11 +403,11 @@ error x_module::fetch(const fetch_context &ctx, const url &link,
 		std::vector<http_header> all = headers;
 		page p;
 
-		if (ctx.token.empty()) {
-			if (error e = get_token(ctx, headers, &ctx.token))
+		if (ctx.state.token.empty()) {
+			if (error e = get_token(ctx, headers, &ctx.state.token))
 				return e;
 		}
-		all.push_back({ "x-guest-token", ctx.token });
+		all.push_back({ "x-guest-token", ctx.state.token });
 
 		const error e = ctx.http.get_page(query_url(id), all,
 						  check_api, &p);
@@ -415,7 +415,7 @@ error x_module::fetch(const fetch_context &ctx, const url &link,
 		if (!e)
 			return read_answer(p.body, id, out);
 		if (is_token_expired(p)) {
-			ctx.token.clear();
+			ctx.state.token.clear();
 			if (attempt == 0)
 				continue;
 		}

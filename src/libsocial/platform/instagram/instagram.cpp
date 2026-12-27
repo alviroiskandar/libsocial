@@ -116,7 +116,7 @@ static error read_page(std::string_view page, const std::string &code,
 		     "does for requests that are not like a browser's");
 }
 
-error instagram_module::fetch(const fetch_context &ctx, const url &link,
+error instagram_module::fetch(const call_context &ctx, const url &link,
 			      post *out) const
 {
 	std::string code;
@@ -128,7 +128,7 @@ error instagram_module::fetch(const fetch_context &ctx, const url &link,
 	url::parse(kSite + ("p/" + code + "/"), &u);
 	if (error e = ctx.http.get_page(u, ctx.headers, check_page, &p))
 		return e;
-	return read_page(p.body, code, ctx.largest_video, out);
+	return read_page(p.body, code, ctx.options.largest_video, out);
 }
 
 } /* namespace libsocial */
