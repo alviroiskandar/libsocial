@@ -6,6 +6,9 @@
  */
 #include <libsocial/http.hpp>
 
+#ifdef LIBSOCIAL_ASIO
+#include <libsocial/http/asio_client.hpp>
+#endif
 #ifdef LIBSOCIAL_CRNET
 #include <libsocial/http/crnet_client.hpp>
 #endif
@@ -20,6 +23,9 @@ static const struct {
 	maker		make;
 } kBackends[] = {
 	{ http_backend::curl, make_curl_http_client },
+#ifdef LIBSOCIAL_ASIO
+	{ http_backend::asio, make_asio_http_client },
+#endif
 #ifdef LIBSOCIAL_CRNET
 	{ http_backend::crnet, make_crnet_http_client },
 #endif

@@ -29,6 +29,7 @@ help:
 	@echo "  ci-gcc, ci-clang  build with that compiler, warnings as errors, and test"
 	@echo "  ci-minimal     the same without the parts that can be left out"
 	@echo "  ci-sanitize    the same with AddressSanitizer and UndefinedBehaviorSanitizer"
+	@echo "  ci-asio        the checks of the HTTP client made with Asio, not part of ci"
 	@echo "  ci-crnet       check the build with crnet, which has to be installed; not in ci"
 	@echo "  check-install  install into a scratch directory and build programs against it"
 	@echo "  check-symbols  check what the library exports against its headers"
@@ -73,8 +74,15 @@ CI_ARGS_minimal := -DLIBSOCIAL_YTDLP=OFF
 CI_ARGS_crnet-release := -DLIBSOCIAL_CRNET=ON
 CI_ARGS_crnet-sanitize := -DLIBSOCIAL_CRNET=ON $(CI_ARGS_sanitize)
 
+# Those of "make ci-asio", the HTTP client made with Asio, which takes
+# packages that the rest does without.
+CI_ARGS_asio := -DLIBSOCIAL_ASIO=ON \
+	-DLIBSOCIAL_ASIO_DIR=$(CURDIR)/build-ci/asio-source
+CI_ARGS_asio-gcc := $(CI_ARGS_asio) $(CI_ARGS_gcc)
+CI_ARGS_asio-sanitize := $(CI_ARGS_asio) $(CI_ARGS_sanitize)
+
 CI_BUILDS := ci-gcc ci-clang ci-sanitize ci-minimal \
-	ci-crnet-release ci-crnet-sanitize
+	ci-asio-gcc ci-asio-sanitize ci-crnet-release ci-crnet-sanitize
 
 .PHONY: $(CI_BUILDS)
 $(CI_BUILDS): ci-%:
@@ -83,6 +91,17 @@ $(CI_BUILDS): ci-%:
 	@cmake --build build-ci/$* --parallel $(JOBS)
 	@ctest --test-dir build-ci/$* --parallel $(JOBS) --output-on-failure \
 		--label-exclude live
+
+# check-symbols leaves out weak symbols, as Asio's would be.
+.PHONY: ci-asio
+ci-asio: ci-asio-gcc ci-asio-sanitize
+	@scripts/check-install.sh build-ci/asio-gcc
+	@scripts/check-symbols.py build-ci/asio-gcc/libsocial.so
+	@if nm -D -C --defined-only build-ci/asio-gcc/libsocial.so | \
+		grep -i asio; then \
+		echo "ci-asio: libsocial.so exports Asio's symbols above" >&2; \
+		exit 1; \
+	fi
 
 # Finds crnet with CMAKE_PREFIX_PATH from the environment.
 .PHONY: ci-crnet

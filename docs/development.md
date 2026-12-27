@@ -15,6 +15,8 @@ How to build and test libsocial. The design and its conventions are in
 | [crnet](https://github.com/ammarfaizi2/crnet), at least 0.35, only with `LIBSOCIAL_CRNET` | 0.36.0 with Chromium 155 |
 | the `openssl` program, for a test that is skipped without it | 3.0 |
 | Python 3, groff and man, for the checks | 3.10, 1.22, 2.10 |
+| OpenSSL, at least 3.0, and zlib with their headers, only for `LIBSOCIAL_ASIO` | 3.0, 1.2.11 |
+| Asio, at least 1.18.1, only for `LIBSOCIAL_ASIO`, which downloads it | 1.18.1, 1.40.0 |
 
 On Debian and Ubuntu:
 
@@ -48,11 +50,38 @@ CMAKE_ARGS=-DLIBSOCIAL_ASAN=ON`:
 | `LIBSOCIAL_BUILD_TESTS` | on, off within another project | build the tests |
 | `LIBSOCIAL_BUILD_EXAMPLES` | on, off within another project | build `examples/` |
 | `LIBSOCIAL_SIMDJSON_DIR` | `simdjson/` in the build directory | where simdjson's files are, or are downloaded to |
+| `LIBSOCIAL_ASIO` | off | build the HTTP client made with Asio, see below |
+| `LIBSOCIAL_ASIO_DIR` | `asio/` in the build directory | where Asio's headers are, or where its archive is or is downloaded to |
 | `LIBSOCIAL_YTDLP` | on | support platforms that need the program yt-dlp, which is not needed to build; off, the library cannot start any program |
 | `LIBSOCIAL_CRNET` | off | add the HTTP client made with crnet (The crnet client) |
 | `LIBSOCIAL_WERROR` | off | treat warnings as errors |
 | `LIBSOCIAL_ASAN` | off | build with AddressSanitizer |
 | `LIBSOCIAL_UBSAN` | off | build with UndefinedBehaviorSanitizer |
+
+### The HTTP client made with Asio
+
+`LIBSOCIAL_ASIO` adds a second HTTP client to the library, which a program
+picks with `http_backend::asio`
+([design/04-http.md](design/04-http.md), The Asio backend). It takes
+OpenSSL and zlib, on Debian and Ubuntu:
+
+```bash
+sudo apt install libssl-dev zlib1g-dev
+make build CMAKE_ARGS=-DLIBSOCIAL_ASIO=ON
+```
+
+[Asio](https://think-async.com/Asio/) itself is only headers. The first
+build downloads the archive of one release and checks its SHA-256 sum;
+both are named in `cmake/LibsocialAsio.cmake`. Instead,
+`LIBSOCIAL_ASIO_DIR` can name
+
+- a directory that has that archive, for a build without a network, or
+- a directory that has `asio.hpp`, such as `/usr/include` with the package
+  `libasio-dev`. It is taken as it is.
+
+`make ci-asio` builds and tests the library with this client, once with GCC
+and once with the sanitizers, installs it and checks its symbols. It is not
+part of `make ci`.
 
 ## The crnet client
 

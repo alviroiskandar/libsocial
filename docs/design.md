@@ -35,7 +35,7 @@ changes when the platform does, and is in
 - [1. Overview](design/01-overview.md): what libsocial is, its goals, what it leaves out for now and what the platforms allow.
 - [2. Architecture](design/02-architecture.md): the layers, what happens in a call, the source tree, the dependencies and threads.
 - [3. The public API](design/03-api.md): the C++ and C APIs, posts and their completeness, errors, versions and the ABI.
-- [4. HTTP](design/04-http.md): the client interface that can be replaced, redirects, hosts, limits, the headers sent and the libcurl backend.
+- [4. HTTP](design/04-http.md): the client interface that can be replaced, redirects, hosts, limits, the headers sent and the backends.
 - [5. Platforms](design/05-platforms.md): what a platform module does, how it reads pages, the platforms and adding another.
 - [6. Saving](design/06-saving.md): the files a post becomes, their names and types, writing them safely and the metadata file.
 - [7. Security and limits](design/07-security.md): what is not trusted, what bounds a call, and what a request tells the platform.
@@ -72,6 +72,7 @@ changes when the platform does, and is in
 | 4 | When a platform has had enough | [design/04-http.md](design/04-http.md) |
 | 4 | Request headers | [design/04-http.md](design/04-http.md) |
 | 4 | The libcurl backend | [design/04-http.md](design/04-http.md) |
+| 4 | The Asio backend | [design/04-http.md](design/04-http.md) |
 | 4 | The crnet backend | [design/04-http.md](design/04-http.md) |
 | 5 | Platforms | [design/05-platforms.md](design/05-platforms.md) |
 | 5 | The module | [design/05-platforms.md](design/05-platforms.md) |

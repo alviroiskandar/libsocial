@@ -43,6 +43,13 @@ libsocial_add_test(test_x LABEL unit SOURCES unit/test_x.cpp)
 libsocial_add_test(test_mp4_join LABEL unit SOURCES unit/test_mp4_join.cpp)
 libsocial_add_test(test_dash LABEL unit SOURCES unit/test_dash.cpp)
 
+if (LIBSOCIAL_ASIO)
+	libsocial_add_test(test_asio_answer LABEL unit SOURCES unit/test_asio_answer.cpp)
+	libsocial_add_test(test_asio_proxy LABEL unit SOURCES unit/test_asio_proxy.cpp)
+	libsocial_add_test(test_asio_client LABEL network SOURCES network/test_asio_client.cpp)
+	target_link_libraries(test_asio_client PRIVATE ${CMAKE_DL_LIBS})
+endif()
+
 if (LIBSOCIAL_YTDLP)
 	libsocial_add_test(test_process LABEL unit SOURCES unit/test_process.cpp)
 	libsocial_add_test(test_ytdlp LABEL unit SOURCES unit/test_ytdlp.cpp)
