@@ -72,6 +72,7 @@ changes when the platform does, and is in
 | 4 | When a platform has had enough | [design/04-http.md](design/04-http.md) |
 | 4 | Request headers | [design/04-http.md](design/04-http.md) |
 | 4 | The libcurl backend | [design/04-http.md](design/04-http.md) |
+| 4 | The crnet backend | [design/04-http.md](design/04-http.md) |
 | 5 | Platforms | [design/05-platforms.md](design/05-platforms.md) |
 | 5 | The module | [design/05-platforms.md](design/05-platforms.md) |
 | 5 | Reading a page | [design/05-platforms.md](design/05-platforms.md) |

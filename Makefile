@@ -29,6 +29,7 @@ help:
 	@echo "  ci-gcc, ci-clang  build with that compiler, warnings as errors, and test"
 	@echo "  ci-minimal     the same without the parts that can be left out"
 	@echo "  ci-sanitize    the same with AddressSanitizer and UndefinedBehaviorSanitizer"
+	@echo "  ci-crnet       check the build with crnet, which has to be installed; not in ci"
 	@echo "  check-install  install into a scratch directory and build programs against it"
 	@echo "  check-symbols  check what the library exports against its headers"
 	@echo "  check-man      check the manual pages against the C headers, and with groff"
@@ -68,13 +69,26 @@ CI_ARGS_sanitize := -DCMAKE_BUILD_TYPE=Debug \
 
 CI_ARGS_minimal := -DLIBSOCIAL_YTDLP=OFF
 
-.PHONY: ci-gcc ci-clang ci-sanitize ci-minimal
-ci-gcc ci-clang ci-sanitize ci-minimal: ci-%:
+# Those of "make ci-crnet", which needs more than "make ci" can expect.
+CI_ARGS_crnet-release := -DLIBSOCIAL_CRNET=ON
+CI_ARGS_crnet-sanitize := -DLIBSOCIAL_CRNET=ON $(CI_ARGS_sanitize)
+
+CI_BUILDS := ci-gcc ci-clang ci-sanitize ci-minimal \
+	ci-crnet-release ci-crnet-sanitize
+
+.PHONY: $(CI_BUILDS)
+$(CI_BUILDS): ci-%:
 	@cmake -S . -B build-ci/$* -DLIBSOCIAL_WERROR=ON $(CI_ARGS_$*) \
 		-DLIBSOCIAL_SIMDJSON_DIR=$(CURDIR)/build-ci/simdjson
 	@cmake --build build-ci/$* --parallel $(JOBS)
 	@ctest --test-dir build-ci/$* --parallel $(JOBS) --output-on-failure \
 		--label-exclude live
+
+# Finds crnet with CMAKE_PREFIX_PATH from the environment.
+.PHONY: ci-crnet
+ci-crnet: ci-crnet-release ci-crnet-sanitize
+	@scripts/check-install.sh build-ci/crnet-release
+	@scripts/check-symbols.py build-ci/crnet-release/libsocial.so
 
 # Uses the build of ci-gcc, as check-symbols does too.
 .PHONY: check-install
