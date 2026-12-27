@@ -40,7 +40,8 @@ runs them again with AddressSanitizer and UndefinedBehaviorSanitizer, and
 without the parts of the library that can be left out,
 installs the library and builds the examples against it, and checks the
 documentation, the manual pages, the exported symbols and the commit
-messages. GitHub Actions run the same command for every push and pull
+messages. GitHub Actions run the same command, and `make ci-asio` for the
+Asio backend, for every push and pull
 request, on the oldest and the newest supported Ubuntu, so that what
 fails there fails anywhere. The live tests are not part of it: the
 platforms would see a data center's requests, and a change of theirs

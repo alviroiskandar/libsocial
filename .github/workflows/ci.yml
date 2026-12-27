@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 # Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
 #
-# Runs "make ci", and nothing that it does not run, so that a failure is
-# reproduced with the same command. The platforms are not asked: the live
+# Runs "make ci" and "make ci-asio", and nothing else, so that a failure is
+# reproduced with the same command. "make ci-crnet" is left out, since crnet
+# takes a build of Chromium. The platforms are not asked: the live
 # tests stay with the developers (docs/development.md, Live tests).
 name: ci
 
@@ -38,16 +39,18 @@ jobs:
       # The files are checked against their SHA-256 sums on every use.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: build-ci/simdjson
-          key: simdjson-${{ hashFiles('cmake/LibsocialSimdjson.cmake') }}
+          path: |
+            build-ci/simdjson
+            build-ci/asio-source
+          key: sources-${{ hashFiles('cmake/LibsocialSimdjson.cmake', 'cmake/LibsocialAsio.cmake') }}
 
       # The list of docs/development.md.
       - name: Install packages
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential clang cmake git groff \
-            libcurl4-openssl-dev libgtest-dev man-db openssl pkg-config \
-            python3
+            libcurl4-openssl-dev libgtest-dev libssl-dev man-db openssl \
+            pkg-config python3 zlib1g-dev
 
       - name: make ci
         env:
@@ -66,3 +69,6 @@ jobs:
             range=origin/master..HEAD
           fi
           make -j ci RANGE="$range"
+
+      - name: make ci-asio
+        run: make -j ci-asio

@@ -81,7 +81,7 @@ both are named in `cmake/LibsocialAsio.cmake`. Instead,
 
 `make ci-asio` builds and tests the library with this client, once with GCC
 and once with the sanitizers, installs it and checks its symbols. It is not
-part of `make ci`.
+part of `make ci`, but GitHub runs both.
 
 ## The crnet client
 
@@ -136,8 +136,8 @@ contains nothing of either.
 `make ci` runs all of them, and `make -j ci` side by side. `make help`
 lists the targets. A commit should not go in before it passes.
 
-GitHub runs `make ci` for every push to `master` and `dev` and for every
-pull request, on the oldest and the newest Ubuntu that libsocial is tested
+GitHub runs `make ci` and `make ci-asio` for every push to `master` and `dev`
+and for every pull request, on the oldest and the newest Ubuntu that libsocial is tested
 on (`.github/workflows/ci.yml`).
 
 ## Tests
