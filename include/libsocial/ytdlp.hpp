@@ -66,7 +66,11 @@ struct ytdlp_options {
 	 */
 	std::string				cookies;
 
-	/* --proxy. Other users of the machine can see a password in it. */
+	/*
+	 * What --proxy takes: "socks5h://user:password@host:port". yt-dlp
+	 * gets it in its environment, where other users of the machine
+	 * cannot see the password.
+	 */
 	std::string				proxy;
 
 	/*

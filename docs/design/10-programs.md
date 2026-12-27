@@ -48,7 +48,9 @@ line together in this order, and with yt-dlp the last one wins:
 1. `--ignore-config`, unless configuration files are wanted. They are
    written for a person's own use, and could change what is printed or where
    files go.
-2. The options that have a field of their own.
+2. The options that have a field of their own. The proxy is not among them:
+   it goes into the environment, since every user of the machine can read the
+   arguments of a program, and it may hold a password.
 3. What a module prefers, such as the format.
 4. `ytdlp_options::arguments`.
 5. What a module relies on, such as `--dump-single-json`, and after `--`

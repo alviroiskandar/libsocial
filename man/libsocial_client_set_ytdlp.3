@@ -95,9 +95,10 @@ each.
 .BR \-\-proxy .
 YouTube refuses many addresses of data centers, unless there are cookies or
 a proxy.
-Other users of the machine can see the arguments of a program, and with them
-a password in
-.IR url .
+yt\-dlp gets
+.I url
+in its environment instead, since other users of the machine can see the
+arguments of a program, and with them a password.
 .TP
 .BR libsocial_client_set_ytdlp_js_runtime ()
 .BR \-\-js\-runtimes ,

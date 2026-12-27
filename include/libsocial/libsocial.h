@@ -174,7 +174,8 @@ LIBSOCIAL_API int libsocial_client_set_ytdlp_inherit_env(
 
 /*
  * The options --format, --cookies, --proxy, --js-runtimes,
- * --ffmpeg-location and --cache-dir. NULL leaves the option out.
+ * --ffmpeg-location and --cache-dir. NULL leaves the option out. The proxy
+ * reaches yt-dlp in its environment, where others cannot see a password.
  */
 LIBSOCIAL_API int libsocial_client_set_ytdlp_format(
 	struct libsocial_client *client, const char *format);

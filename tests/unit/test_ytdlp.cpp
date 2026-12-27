@@ -40,9 +40,8 @@ TEST(ytdlp, is_run_with_what_the_options_say)
 	EXPECT_FALSE(run_ytdlp(o, { "x" }, nullptr));
 	EXPECT_EQ(fake.arguments(2), (list{
 		"--color", "never", "--format", "ba", "--cookies", "c.txt",
-		"--proxy", "socks5://127.0.0.1:1", "--js-runtimes", "node",
-		"--ffmpeg-location", "/f", "--cache-dir", "/c", "--retries",
-		"3", "x" }));
+		"--js-runtimes", "node", "--ffmpeg-location", "/f",
+		"--cache-dir", "/c", "--retries", "3", "x" }));
 	EXPECT_EQ(lines, (list{ "WARNING: a", "b" }));
 
 	/* Else what comes after would be taken for links. */
@@ -83,6 +82,35 @@ TEST(ytdlp, gets_the_environment_that_was_asked_for)
 		EXPECT_EQ(run_ytdlp(o, {}, nullptr).code(),
 			  errc::invalid_argument);
 	}
+}
+
+/* Everybody on the machine can read the arguments of a program. */
+TEST(ytdlp, gets_the_proxy_where_others_cannot_see_it)
+{
+	const std::string proxy = "socks5h://user:secret@192.0.2.1:9";
+	fake_ytdlp fake;
+	ytdlp_options o = fake.options();
+
+	setenv("NO_PROXY", "*", 1);
+	setenv("HTTPS_PROXY", "http://192.0.2.2:1", 1);
+	o.proxy = proxy;
+	o.environment["https_proxy"] = "http://192.0.2.3:1";
+	EXPECT_FALSE(run_ytdlp(o, {}, nullptr));
+	for (const std::string &a : fake.arguments(1))
+		EXPECT_EQ(a.find("secret"), std::string::npos) << a;
+	for (const char *name : { "http_proxy", "https_proxy", "all_proxy" })
+		EXPECT_TRUE(fake.had_variable(1, name + ("=" + proxy)));
+	EXPECT_FALSE(fake.had_variable(1, "NO_PROXY=*"));
+	EXPECT_FALSE(fake.had_variable(1, "HTTPS_PROXY=http://192.0.2.2:1"));
+
+	/* Without the option it is the environment's own. */
+	o.proxy = "";
+	o.environment.erase("https_proxy");
+	EXPECT_FALSE(run_ytdlp(o, {}, nullptr));
+	EXPECT_TRUE(fake.had_variable(2, "NO_PROXY=*"));
+	EXPECT_TRUE(fake.had_variable(2, "HTTPS_PROXY=http://192.0.2.2:1"));
+	unsetenv("NO_PROXY");
+	unsetenv("HTTPS_PROXY");
 }
 
 TEST(ytdlp, tells_its_version_or_why_not)
@@ -237,8 +265,9 @@ TEST(ytdlp, can_be_set_up_from_c)
 	libsocial_ytdlp_result_free(result);
 	EXPECT_EQ(fake.arguments(1), (list{
 		"--color", "never", "--format", "f", "--cookies", "c",
-		"--proxy", "p", "--js-runtimes", "j", "--ffmpeg-location", "g",
-		"--cache-dir", "d", "--quiet", "one", "two" }));
+		"--js-runtimes", "j", "--ffmpeg-location", "g", "--cache-dir",
+		"d", "--quiet", "one", "two" }));
+	EXPECT_TRUE(fake.had_variable(1, "https_proxy=p"));
 
 	/* A failure has a result as well, unless there was none. */
 	fake.does("echo 'ERROR: Video unavailable' >&2; exit 1");

@@ -27,9 +27,26 @@ static bool is_name(const std::string &s)
 static error make_environment(const ytdlp_options &o,
 			      std::vector<std::string> *out)
 {
-	const std::vector<std::string> &unset = o.unset_environment;
+	std::map<std::string, std::string> set = o.environment;
+	std::vector<std::string> unset = o.unset_environment;
 
-	for (const auto &[name, value] : o.environment) {
+	/*
+	 * Not with --proxy, since every user of the machine can read the
+	 * arguments of a program, and this may hold a password. It replaces
+	 * all that the environment says about proxies, as --proxy does.
+	 */
+	if (!o.proxy.empty()) {
+		for (const char *name : { "http_proxy", "https_proxy",
+					  "all_proxy" })
+			set[name] = o.proxy;
+		for (const char *name : { "HTTP_PROXY", "HTTPS_PROXY",
+					  "ALL_PROXY", "no_proxy",
+					  "NO_PROXY" }) {
+			set.erase(name);
+			unset.push_back(name);
+		}
+	}
+	for (const auto &[name, value] : set) {
 		if (!is_name(name))
 			return error(errc::invalid_argument, "\"" + name +
 				     "\" is no name of a variable");
@@ -42,7 +59,7 @@ static error make_environment(const ytdlp_options &o,
 		const std::string name = variable.substr(
 			0, variable.find('='));
 
-		if (o.environment.count(name) == 0 &&
+		if (set.count(name) == 0 &&
 		    std::find(unset.begin(), unset.end(), name) == unset.end())
 			out->push_back(variable);
 	}
@@ -56,7 +73,6 @@ static error make_arguments(const ytdlp_call &call,
 	const std::pair<const char *, const std::string &> fields[] = {
 		{ "--format", o.format },
 		{ "--cookies", o.cookies },
-		{ "--proxy", o.proxy },
 		{ "--js-runtimes", o.js_runtime },
 		{ "--ffmpeg-location", o.ffmpeg },
 		{ "--cache-dir", o.cache_directory },
