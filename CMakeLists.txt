@@ -59,6 +59,7 @@ add_library(libsocial_objects OBJECT
 	src/libsocial/capi.cpp
 	src/libsocial/client.cpp
 	src/libsocial/error.cpp
+	src/libsocial/http/backends.cpp
 	src/libsocial/http/curl_client.cpp
 	src/libsocial/http/fetcher.cpp
 	src/libsocial/media/mp4_join.cpp

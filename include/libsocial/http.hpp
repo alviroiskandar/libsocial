@@ -88,6 +88,26 @@ public:
  */
 LIBSOCIAL_API std::unique_ptr<http_client> make_curl_http_client(void);
 
+/*
+ * The clients that the library knows. It always has the one made with
+ * libcurl; the others only if it was built with them (docs/development.md,
+ * Building). The C API has the same numbers, which never change.
+ */
+enum class http_backend {
+	curl = 1,
+	asio = 2,
+	crnet = 3,
+};
+
+/* Whether this library was built with it. */
+LIBSOCIAL_API bool has_http_backend(http_backend b) noexcept;
+
+/*
+ * One of them, for client_options::http. nullptr when the library was built
+ * without it, or it cannot be set up.
+ */
+LIBSOCIAL_API std::unique_ptr<http_client> make_http_client(http_backend b);
+
 } /* namespace libsocial */
 
 #endif /* #ifndef LIBSOCIAL__HTTP__HPP */

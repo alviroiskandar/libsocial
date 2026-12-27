@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 /*
  * Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
+ *
+ * What http_client promises, asked of every client that the library was
+ * built with.
  */
 #include <libsocial/http.hpp>
 
@@ -37,7 +40,7 @@ struct collect : http_sink {
 	bool			throws = false;
 };
 
-class curl_test : public testing::Test {
+class backend_test : public testing::TestWithParam<http_backend> {
 protected:
 	void SetUp(void) override { ASSERT_NE(client, nullptr); }
 
@@ -48,13 +51,55 @@ protected:
 		return client->send(r, sink, &res);
 	}
 
-	std::unique_ptr<http_client>	client = make_curl_http_client();
+	std::unique_ptr<http_client>	client = make_http_client(GetParam());
 	http_request			req;
 	http_response			res;
 	collect				sink;
 };
 
 } /* namespace */
+
+static const struct {
+	http_backend	backend;
+	const char	*name;
+} kNames[] = {
+	{ http_backend::curl, "curl" },
+	{ http_backend::asio, "asio" },
+	{ http_backend::crnet, "crnet" },
+};
+
+static std::vector<http_backend> built(void)
+{
+	std::vector<http_backend> out;
+
+	for (const auto &n : kNames) {
+		if (has_http_backend(n.backend))
+			out.push_back(n.backend);
+	}
+	return out;
+}
+
+static std::string name_of(const testing::TestParamInfo<http_backend> &info)
+{
+	for (const auto &n : kNames) {
+		if (n.backend == info.param)
+			return n.name;
+	}
+	return "unknown";
+}
+
+INSTANTIATE_TEST_SUITE_P(built, backend_test, testing::ValuesIn(built()),
+			 name_of);
+
+TEST(http_backend, is_there_or_says_so)
+{
+	EXPECT_TRUE(has_http_backend(http_backend::curl));
+	for (const auto &n : kNames)
+		EXPECT_EQ(make_http_client(n.backend) != nullptr,
+			  has_http_backend(n.backend)) << n.name;
+	EXPECT_FALSE(has_http_backend(static_cast<http_backend>(0)));
+	EXPECT_EQ(make_http_client(static_cast<http_backend>(99)), nullptr);
+}
 
 static std::string answer(const std::string &body,
 			  const std::string &headers = "")
@@ -63,7 +108,7 @@ static std::string answer(const std::string &body,
 	       std::to_string(body.size()) + "\r\n\r\n" + body;
 }
 
-TEST_F(curl_test, gets_status_headers_and_body)
+TEST_P(backend_test, gets_status_headers_and_body)
 {
 	std::string seen;
 	http_server server([&](const std::string &r, int fd) {
@@ -96,7 +141,7 @@ TEST_F(curl_test, gets_status_headers_and_body)
 	EXPECT_EQ(server.connections(), 1);
 }
 
-TEST_F(curl_test, forgets_the_headers_of_the_request_before)
+TEST_P(backend_test, forgets_the_headers_of_the_request_before)
 {
 	std::string seen;
 	http_server server([&](const std::string &r, int fd) {
@@ -113,7 +158,7 @@ TEST_F(curl_test, forgets_the_headers_of_the_request_before)
 	EXPECT_EQ(seen.find("X-First"), std::string::npos);
 }
 
-TEST_F(curl_test, sends_a_body)
+TEST_P(backend_test, sends_a_body)
 {
 	std::string seen;
 	http_server server([&](const std::string &r, int fd) {
@@ -141,7 +186,7 @@ TEST_F(curl_test, sends_a_body)
 	EXPECT_NE(seen.find("GET / "), std::string::npos);
 }
 
-TEST_F(curl_test, does_not_follow_redirects)
+TEST_P(backend_test, does_not_follow_redirects)
 {
 	http_server server([](const std::string &, int fd) {
 		http_server::send_all(fd, "HTTP/1.1 302 Found\r\nLocation: /b"
@@ -155,7 +200,7 @@ TEST_F(curl_test, does_not_follow_redirects)
 	EXPECT_EQ(*res.header("Location"), "/b");
 }
 
-TEST_F(curl_test, an_error_status_is_an_answer)
+TEST_P(backend_test, an_error_status_is_an_answer)
 {
 	http_server server([](const std::string &, int fd) {
 		http_server::send_all(fd, "HTTP/1.1 404 Not Found\r\n"
@@ -169,7 +214,7 @@ TEST_F(curl_test, an_error_status_is_an_answer)
 	EXPECT_EQ(sink.body, "gone");
 }
 
-TEST_F(curl_test, stops_when_the_sink_does)
+TEST_P(backend_test, stops_when_the_sink_does)
 {
 	http_server server([](const std::string &, int fd) {
 		http_server::send_all(fd, answer(std::string(1 << 20, 'x')));
@@ -187,7 +232,7 @@ TEST_F(curl_test, stops_when_the_sink_does)
 	EXPECT_EQ(sink.body.size(), 1u << 20);
 }
 
-TEST_F(curl_test, reports_a_body_that_is_cut_off)
+TEST_P(backend_test, reports_a_body_that_is_cut_off)
 {
 	http_server server([](const std::string &, int fd) {
 		http_server::send_all(fd, "HTTP/1.1 200 OK\r\n"
@@ -199,7 +244,7 @@ TEST_F(curl_test, reports_a_body_that_is_cut_off)
 	EXPECT_EQ(get(req).code(), errc::network_failed);
 }
 
-TEST_F(curl_test, reports_that_nobody_listens)
+TEST_P(backend_test, reports_that_nobody_listens)
 {
 	{
 		http_server server([](const std::string &, int) {
@@ -211,7 +256,7 @@ TEST_F(curl_test, reports_that_nobody_listens)
 	EXPECT_EQ(get(req).code(), errc::network_failed);
 }
 
-TEST_F(curl_test, gives_up_after_the_total_timeout)
+TEST_P(backend_test, gives_up_after_the_total_timeout)
 {
 	std::atomic<bool> done{false};
 	http_server server([&](const std::string &, int fd) {
@@ -231,7 +276,7 @@ TEST_F(curl_test, gives_up_after_the_total_timeout)
 	done = true;
 }
 
-TEST_F(curl_test, gives_up_on_a_transfer_that_stands_still)
+TEST_P(backend_test, gives_up_on_a_transfer_that_stands_still)
 {
 	http_server server([](const std::string &, int fd) {
 		char c;
@@ -247,7 +292,7 @@ TEST_F(curl_test, gives_up_on_a_transfer_that_stands_still)
 	EXPECT_EQ(get(req).code(), errc::timed_out);
 }
 
-TEST_F(curl_test, speaks_http_only)
+TEST_P(backend_test, speaks_http_only)
 {
 	req.url = "file:///etc/passwd";
 	EXPECT_EQ(get(req).code(), errc::invalid_url);
@@ -255,7 +300,7 @@ TEST_F(curl_test, speaks_http_only)
 }
 
 /* A TLS server whose certificate nobody has signed. */
-TEST_F(curl_test, refuses_a_certificate_it_cannot_check)
+TEST_P(backend_test, refuses_a_certificate_it_cannot_check)
 {
 	char dir[] = "/tmp/libsocial-test-XXXXXX";
 	int out[2];

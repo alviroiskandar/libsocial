@@ -25,6 +25,13 @@ this section hold whichever backend is used, and a backend stays small.
 `client_options::http` takes a backend; without one a client makes a
 libcurl backend of its own.
 
+The library can have more than one. libcurl's is always there; each other
+one is an option of the build that is off by default, so that nobody gets a
+dependency that they do not use. The API is the same in every build:
+`make_http_client()`, in C `libsocial_client_set_http_backend()`, names a
+backend by a number, and `has_http_backend()` tells whether it is there. All
+of them pass the same tests, `tests/network/test_http_backends.cpp`.
+
 ### Redirects
 
 The fetcher (`src/libsocial/http/fetcher.hpp`) follows redirects

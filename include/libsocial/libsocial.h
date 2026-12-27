@@ -101,6 +101,25 @@ LIBSOCIAL_API int libsocial_client_set_find_username(
 LIBSOCIAL_API int libsocial_client_set_request_interval(
 	struct libsocial_client *client, unsigned int milliseconds);
 
+enum libsocial_http_backend {
+	LIBSOCIAL_HTTP_CURL	= 1,
+	LIBSOCIAL_HTTP_ASIO	= 2,
+	LIBSOCIAL_HTTP_CRNET	= 3,
+};
+
+/*
+ * Not 0 when the library was built with that HTTP client. It always has
+ * LIBSOCIAL_HTTP_CURL.
+ */
+LIBSOCIAL_API int libsocial_has_http_backend(int backend);
+
+/*
+ * What sends the client's requests, LIBSOCIAL_HTTP_CURL by default. Fails
+ * with LIBSOCIAL_ERR_INVALID_ARGUMENT for one that the library lacks.
+ */
+LIBSOCIAL_API int libsocial_client_set_http_backend(
+	struct libsocial_client *client, int backend);
+
 /* The message of the client's last call that failed, or "". */
 LIBSOCIAL_API const char *libsocial_client_error(
 	const struct libsocial_client *client);

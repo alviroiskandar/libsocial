@@ -27,7 +27,7 @@ directory that has them already, for builds without a network.
 
 - **unit**: no sockets. The platforms are tested on fixtures, through an
   HTTP client that answers from files and records what it was asked.
-- **network**: the libcurl backend against a server on the loopback
+- **network**: the HTTP backends that were built against a server on the loopback
   interface, on a port the system picks. They work offline.
 - **live**: the platforms themselves, only on request (`make
   test-live`). The links come from environment variables, not from the

@@ -109,6 +109,12 @@ int check_capi(struct libsocial_client *client, const char *directory)
 	CHECK(libsocial_client_set_find_username(client, 1) == 0);
 	CHECK(libsocial_client_set_request_interval(client, 5) == 0);
 	CHECK(libsocial_client_set_user_agent(client, NULL) == 0);
+	CHECK(libsocial_has_http_backend(LIBSOCIAL_HTTP_CURL) == 1);
+	CHECK(libsocial_client_set_http_backend(client,
+						LIBSOCIAL_HTTP_CURL) == 0);
+	CHECK(libsocial_has_http_backend(99) == 0);
+	CHECK(libsocial_client_set_http_backend(client, 99) ==
+	      LIBSOCIAL_ERR_INVALID_ARGUMENT);
 	libsocial_post_free(post);
 
 	libsocial_post_free(NULL);

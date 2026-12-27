@@ -37,6 +37,9 @@ SAME(LIBSOCIAL_PLATFORM_FACEBOOK, platform_id::facebook);
 SAME(LIBSOCIAL_PLATFORM_INSTAGRAM, platform_id::instagram);
 SAME(LIBSOCIAL_PLATFORM_THREADS, platform_id::threads);
 SAME(LIBSOCIAL_PLATFORM_X, platform_id::x);
+SAME(LIBSOCIAL_HTTP_CURL, http_backend::curl);
+SAME(LIBSOCIAL_HTTP_ASIO, http_backend::asio);
+SAME(LIBSOCIAL_HTTP_CRNET, http_backend::crnet);
 SAME(LIBSOCIAL_MEDIA_PHOTO, media_type::photo);
 SAME(LIBSOCIAL_MEDIA_VIDEO, media_type::video);
 
@@ -152,6 +155,32 @@ int libsocial_client_set_request_interval(struct libsocial_client *client,
 	return guarded(client, [&]() {
 		client->options.request_interval =
 			std::chrono::milliseconds(milliseconds);
+		client->client.reset();
+		return error();
+	});
+}
+
+int libsocial_has_http_backend(int backend)
+{
+	return has_http_backend(static_cast<http_backend>(backend));
+}
+
+int libsocial_client_set_http_backend(struct libsocial_client *client,
+				      int backend)
+{
+	return guarded(client, [&]() {
+		const http_backend b = static_cast<http_backend>(backend);
+
+		if (!has_http_backend(b))
+			return error(errc::invalid_argument, "libsocial was "
+				     "built without this HTTP client");
+
+		std::shared_ptr<http_client> http = make_http_client(b);
+
+		if (!http)
+			return error(errc::internal,
+				     "the HTTP client cannot be set up");
+		client->options.http = std::move(http);
 		client->client.reset();
 		return error();
 	});
