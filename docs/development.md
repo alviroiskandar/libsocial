@@ -12,6 +12,7 @@ How to build and test libsocial. The design and its conventions are in
 | CMake, at least 3.22 | 3.22 to 4.2 |
 | libcurl with its headers | 7.81 to 8.18 |
 | GoogleTest, for the tests | 1.11 |
+| [crnet](https://github.com/ammarfaizi2/crnet), at least 0.35, only with `LIBSOCIAL_CRNET` | 0.36.0 with Chromium 155 |
 | the `openssl` program, for a test that is skipped without it | 3.0 |
 | Python 3, groff and man, for the checks | 3.10, 1.22, 2.10 |
 
@@ -47,9 +48,54 @@ CMAKE_ARGS=-DLIBSOCIAL_ASAN=ON`:
 | `LIBSOCIAL_BUILD_TESTS` | on, off within another project | build the tests |
 | `LIBSOCIAL_BUILD_EXAMPLES` | on, off within another project | build `examples/` |
 | `LIBSOCIAL_SIMDJSON_DIR` | `simdjson/` in the build directory | where simdjson's files are, or are downloaded to |
+| `LIBSOCIAL_CRNET` | off | add the HTTP client made with crnet (The crnet client) |
 | `LIBSOCIAL_WERROR` | off | treat warnings as errors |
 | `LIBSOCIAL_ASAN` | off | build with AddressSanitizer |
 | `LIBSOCIAL_UBSAN` | off | build with UndefinedBehaviorSanitizer |
+
+## The crnet client
+
+An HTTP client whose requests look like Chrome's down to the TLS
+handshake (design.md section 4, The crnet backend). With
+`-DLIBSOCIAL_CRNET=ON` the library has it beside libcurl's, and a program
+asks for it with `make_http_client(http_backend::crnet)` or
+`libsocial_client_set_http_backend()`.
+
+It needs crnet, which no distribution has, and which is built from
+Chromium's sources, on x86-64 Linux: about 35 GB to download, 5 GB more
+to build, and one and a half hours of processor time. Take its branch
+`dev`; `master` is an older version that lacks what is needed here.
+
+```bash
+git clone -b dev https://github.com/ammarfaizi2/crnet
+cd crnet
+CRNET_INSTALL_DEPS=1 scripts/fetch-chromium.sh	# uses sudo
+cmake -S . -B build -G Ninja
+cmake --build build
+cmake --install build --prefix ~/crnet
+strip --strip-unneeded ~/crnet/lib/libcrnet.so.0.*.*
+```
+
+What remains is one library, 128 MB large, or 27 MB after `strip`. When it
+runs it needs NSS and GLib, on Debian and Ubuntu `libnss3` and
+`libglib2.0-0`. Then, for libsocial:
+
+```bash
+cmake -S . -B build -DLIBSOCIAL_CRNET=ON -DCMAKE_PREFIX_PATH=~/crnet
+```
+
+`libsocial.so` is not linked to `libcrnet.so`, but loads it when a program
+asks for this client. It looks beside itself, where crnet was when
+libsocial was built, and where the system looks for libraries.
+`make_http_client()` returns `nullptr` when it is not found.
+AddressSanitizer has a `dlopen()` that finds only the last: programs built
+with it need `LD_LIBRARY_PATH`. libsocial's own code can be checked with
+the sanitizers; `libcrnet.so` is a release build that they do not see
+into.
+
+Whoever passes on `libcrnet.so` has to add crnet's license and the notices
+of what Chromium contains; crnet's README says how to get them. libsocial
+contains nothing of either.
 
 ## Checks
 

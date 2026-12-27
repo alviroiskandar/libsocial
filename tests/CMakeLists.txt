@@ -42,3 +42,26 @@ set_tests_properties(test_live PROPERTIES TIMEOUT 600)
 libsocial_add_test(test_x LABEL unit SOURCES unit/test_x.cpp)
 libsocial_add_test(test_mp4_join LABEL unit SOURCES unit/test_mp4_join.cpp)
 libsocial_add_test(test_dash LABEL unit SOURCES unit/test_dash.cpp)
+
+if (LIBSOCIAL_CRNET)
+	libsocial_add_test(test_crnet_client LABEL network SOURCES network/test_crnet_client.cpp)
+	target_compile_definitions(test_crnet_client PRIVATE
+		LIBSOCIAL_CRNET_SONAME="${libsocial_crnet_soname}")
+
+	# As a program has it: linked to libsocial.so and nothing else.
+	add_executable(test_crnet_program network/test_crnet_program.cpp)
+	target_link_libraries(test_crnet_program PRIVATE
+		libsocial libsocial_flags)
+	add_test(NAME test_crnet_program COMMAND test_crnet_program)
+	set_tests_properties(test_crnet_program PROPERTIES
+		LABELS network TIMEOUT 60)
+
+	# AddressSanitizer has a dlopen() of its own, which does not look
+	# where the caller's file says.
+	if (LIBSOCIAL_ASAN)
+		set_tests_properties(
+			test_http_backends test_crnet_client test_crnet_program
+			PROPERTIES ENVIRONMENT
+			"LD_LIBRARY_PATH=${libsocial_crnet_dir}")
+	endif()
+endif()

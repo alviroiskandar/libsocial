@@ -32,7 +32,9 @@ visitor.
 
 By default the headers are a browser's (section 4, Request headers).
 The platforms can still tell that no browser is there: no scripts run,
-and the TLS handshake is libcurl's. libsocial does not try to hide that.
+and the TLS handshake is libcurl's, unless the program chose the crnet
+backend (section 4, The crnet backend). libsocial does not try to hide
+that.
 
 Nothing in libsocial works around a login, a block or a rate limit. A
 platform that asks for a login or to slow down gets its way: the call

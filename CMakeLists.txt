@@ -43,6 +43,7 @@ option(LIBSOCIAL_BUILD_EXAMPLES "Build the examples" ${libsocial_top_level})
 option(LIBSOCIAL_WERROR "Treat warnings as errors" OFF)
 option(LIBSOCIAL_ASAN "Build with AddressSanitizer" OFF)
 option(LIBSOCIAL_UBSAN "Build with UndefinedBehaviorSanitizer" OFF)
+option(LIBSOCIAL_CRNET "Add the HTTP client made with crnet" OFF)
 
 list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
 include(LibsocialFlags)
@@ -109,6 +110,10 @@ set_target_properties(libsocial PROPERTIES
 	OUTPUT_NAME social
 	VERSION ${PROJECT_VERSION}
 	SOVERSION ${LIBSOCIAL_SOVERSION})
+
+if (LIBSOCIAL_CRNET)
+	include(LibsocialCrnet)
+endif()
 
 include(LibsocialInstall)
 

@@ -6,6 +6,10 @@
  */
 #include <libsocial/http.hpp>
 
+#ifdef LIBSOCIAL_CRNET
+#include <libsocial/http/crnet_client.hpp>
+#endif
+
 namespace libsocial {
 
 using maker = std::unique_ptr<http_client> (*)(void);
@@ -16,6 +20,9 @@ static const struct {
 	maker		make;
 } kBackends[] = {
 	{ http_backend::curl, make_curl_http_client },
+#ifdef LIBSOCIAL_CRNET
+	{ http_backend::crnet, make_crnet_http_client },
+#endif
 };
 
 static maker maker_of(http_backend b)

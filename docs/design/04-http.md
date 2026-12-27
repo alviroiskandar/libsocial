@@ -105,3 +105,78 @@ it.
 
 libcurl's global state is set up once per process, by the first
 backend.
+
+### The crnet backend
+
+`http_backend::crnet`, in builds with `LIBSOCIAL_CRNET`
+([development.md](../development.md), The crnet client). It makes its
+requests with [crnet](https://github.com/ammarfaizi2/crnet), the network
+stack of Chromium behind a C API, so that the TLS handshake, HTTP/2 and
+HTTP/3 are those of Chrome. Why it is built as it is, is in a
+[decision](decisions/2026-12-28-crnet-backend.md).
+
+**Headers.** The caller's are sent, in their order. The stack adds what
+the protocol needs, `Accept-Encoding`, and in HTTP/2 and HTTP/3 `priority`,
+and none of the headers that crnet can fill in for a browser. One thing
+is changed: a `User-Agent` that says it is Chrome gets the version of
+the Chrome that crnet is made of, and so does its `sec-ch-ua`, since
+another version would contradict the handshake.
+
+| `client_options::user_agent` | What the platform sees |
+|---|---|
+| not set | the headers of the platform's module, with crnet's version of Chrome, and that Chrome's handshake |
+| a program's own name | that name alone, and still Chrome's handshake, which contradicts it: libcurl's backend is the better one for this |
+| a `User-Agent` of Chrome | that one with crnet's version, and the handshake that belongs to it |
+
+It is not all that Chrome would send: the modules leave out the client
+hints (`sec-ch-ua` and the like), and their order is not Chrome's.
+
+**What Chromium would do by itself.** Its cookies, redirects and cache are
+off, and an answer that asks for a login is passed on like any other.
+Beyond that:
+
+- A certificate can name an address where to fetch another one that the
+  server left out, and Chromium does that before it trusts any of them.
+  Whoever answers in place of a server could so make the program ask any
+  address, those of its own network included, and past a proxy. These
+  requests are led to a proxy that does not exist. A server that leaves
+  out a certificate fails with `tls_failed`, as with libcurl.
+- `http` becomes `https` where Chromium knows that a host wants it, from
+  a list, an earlier answer or the DNS, by a redirect that no server
+  sent. It is not passed on as an answer, but fails with
+  `network_failed`. The fetcher never asks for `http`.
+- HTTP/3 is used where a server offers it, in the DNS or with `Alt-Svc`,
+  as Chrome does, and never through a proxy. `Alt-Svc` may name another
+  address than the host's. The server there has to have the host's
+  certificate.
+- A request on a kept connection that turns out to be closed is sent once
+  more on a new one, as libcurl does.
+
+**Differences to libcurl's backend.** Certificates are checked against
+the Chrome Root Store inside `libcrnet.so`, and against roots that the
+user added to the NSS database in their home directory, not against the
+system's: a root that a company has installed in the system is not known.
+The body of a redirect is not passed on. Ports that Chromium holds to be
+unsafe, such as 25, are refused.
+
+**Proxies** come from the same environment variables, read for each
+request, with `no_proxy` as current versions of curl read it. A SOCKS5
+proxy always gets the name of the host and looks it up itself, also with
+`socks5://`. What crnet cannot do fails with `network_failed`, without
+any connection: `socks4a://`, a user name for SOCKS4, and port 80 for
+other proxies than `http://` ones, which crnet 0.36 mistakes for the
+default port.
+
+**Threads and processes.** crnet has a thread for each client and some
+for the process, which run until it ends. They block all signals, so
+that the program's handlers run on its own threads. The sink is called
+on the thread that called `send()`, which takes the body from a buffer
+of 1 MiB; when that is full, the stack stops reading from the network.
+After a `fork()` the child has none of these threads. There, `send()`
+fails with `internal`, and `make_http_client()` returns `nullptr`; a child
+that starts another program is not concerned.
+
+**What it leaves in the process.** The first client loads `libcrnet.so`
+with `dlopen()`, and it stays loaded. The NSS library in it sets
+`SIGPIPE` to be ignored in the whole process and makes a database in the
+user's home directory, `~/.local/share/pki/nssdb`, if there is none.
