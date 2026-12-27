@@ -1,8 +1,8 @@
 .\" SPDX-License-Identifier: LGPL-2.1-or-later
 .\" Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
-.TH LIBSOCIAL_FETCH 3 2026-12-24 "libsocial 0.1.0" "Library Functions Manual"
+.TH LIBSOCIAL_FETCH 3 2026-12-28 "libsocial 0.1.0" "Library Functions Manual"
 .SH NAME
-libsocial_fetch, libsocial_post_free, libsocial_platform_of, libsocial_platform_name \- fetch the post that a link leads to
+libsocial_fetch, libsocial_post_free, libsocial_platform_of, libsocial_client_platform_of, libsocial_platform_name \- fetch the post that a link leads to
 .SH SYNOPSIS
 .nf
 .B #include <libsocial/libsocial.h>
@@ -13,6 +13,9 @@ libsocial_fetch, libsocial_post_free, libsocial_platform_of, libsocial_platform_
 .BI "void libsocial_post_free(struct libsocial_post *" post ");"
 .PP
 .BI "int libsocial_platform_of(const char *" link ");"
+.PP
+.BI "int libsocial_client_platform_of(const struct libsocial_client *" client ","
+.BI "                                 const char *" link ");"
 .PP
 .BI "const char *libsocial_platform_name(int " platform ");"
 .fi
@@ -49,6 +52,13 @@ or
 when
 .BR libsocial_fetch ()
 does not take the link.
+.PP
+.BR libsocial_client_platform_of ()
+is the same for one client.
+It may also return
+.BR LIBSOCIAL_PLATFORM_YOUTUBE ,
+which only clients have that may use yt\-dlp; see
+.BR libsocial_client_set_ytdlp (3).
 .PP
 .BR libsocial_platform_name ()
 returns the name of a platform in lower case.

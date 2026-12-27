@@ -55,6 +55,13 @@ only one left.
 A media file's modification time is the `Last-Modified` time that the
 server gives for it.
 
+What yt-dlp downloads goes to a temporary directory, since it makes several
+files on the way. The file that it names in the end is treated like the others,
+and the directory is removed with all else in it. While yt-dlp works, the
+library looks at the sizes there a few times a second, and ends it when a file
+is over the limit or none grows any more: yt-dlp only knows the size that a
+server announces.
+
 ### The metadata file
 
 A JSON object with what is known of the post: platform, ID, address,

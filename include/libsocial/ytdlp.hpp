@@ -31,7 +31,7 @@ namespace libsocial {
 struct ytdlp_options {
 	/*
 	 * Whether fetch() and save() may run yt-dlp. Without it they start
-	 * no program, and the platforms that need it are not supported.
+	 * no program, and YouTube is not supported.
 	 */
 	bool					enabled = false;
 

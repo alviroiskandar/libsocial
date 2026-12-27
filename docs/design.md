@@ -36,7 +36,7 @@ changes when the platform does, and is in
 - [2. Architecture](design/02-architecture.md): the layers, what happens in a call, the source tree, the dependencies and threads.
 - [3. The public API](design/03-api.md): the C++ and C APIs, posts and their completeness, errors, versions and the ABI.
 - [4. HTTP](design/04-http.md): the client interface that can be replaced, redirects, hosts, limits, the headers sent and the libcurl backend.
-- [5. Platforms](design/05-platforms.md): what a platform module does, how it reads pages, the four platforms and adding another.
+- [5. Platforms](design/05-platforms.md): what a platform module does, how it reads pages, the platforms and adding another.
 - [6. Saving](design/06-saving.md): the files a post becomes, their names and types, writing them safely and the metadata file.
 - [7. Security and limits](design/07-security.md): what is not trusted, what bounds a call, and what a request tells the platform.
 - [8. Development workflow](design/08-development.md): branches, documentation, the build, the tests and their fixtures.
@@ -79,6 +79,7 @@ changes when the platform does, and is in
 | 5 | Instagram | [design/05-platforms.md](design/05-platforms.md) |
 | 5 | Threads | [design/05-platforms.md](design/05-platforms.md) |
 | 5 | X | [design/05-platforms.md](design/05-platforms.md) |
+| 5 | YouTube | [design/05-platforms.md](design/05-platforms.md) |
 | 5 | Videos in two files | [design/05-platforms.md](design/05-platforms.md) |
 | 5 | Adding a platform | [design/05-platforms.md](design/05-platforms.md) |
 | 6 | Saving | [design/06-saving.md](design/06-saving.md) |

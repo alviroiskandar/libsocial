@@ -148,8 +148,8 @@ TEST(ytdlp, tells_failures_apart)
 		  "Error 429: Too Many Requests", errc::rate_limited, nullptr },
 		{ "ERROR: [youtube] a: Unable to download API page: HTTP "
 		  "Error 500: Oops", errc::http_status, nullptr },
-		{ "ERROR: [youtube] a: Unable to download API page: ('Connection "
-		  "to www.youtube.com timed out",
+		{ "ERROR: [youtube] a: Unable to download API page: "
+		  "('Connection to www.youtube.com timed out",
 		  errc::timed_out, nullptr },
 		{ "ERROR: [youtube] a: Requested format is not available. Use "
 		  "--list-formats for a list", errc::program_failed, nullptr },
@@ -159,14 +159,16 @@ TEST(ytdlp, tells_failures_apart)
 		{ "\nUsage: yt-dlp [OPTIONS] URL [URL...]\n\nyt-dlp: error: no "
 		  "such option: --nonsense\n", errc::invalid_argument,
 		  "yt-dlp: no such option: --nonsense" },
-		{ "Traceback (most recent call last):\n  File \"x\"\nImportError: "
-		  "You are using an unsupported version of Python\n",
+		{ "Traceback (most recent call last):\n  File \"x\"\n"
+		  "ImportError: You are using an unsupported version of "
+		  "Python\n",
 		  errc::program_failed, "yt-dlp failed: ImportError: You are "
 		  "using an unsupported version of Python" },
 		{ "", errc::program_failed,
 		  "yt-dlp failed: it does not say why" },
 		/* After a second try, it is the last that counts. */
-		{ "ERROR: one\nWARNING: trying again\nERROR: Video unavailable\n",
+		{ "ERROR: one\nWARNING: trying again\n"
+		  "ERROR: Video unavailable\n",
 		  errc::unavailable, "yt-dlp: Video unavailable" },
 	};
 
@@ -190,8 +192,15 @@ TEST(ytdlp, can_be_set_up_from_c)
 	std::string said;
 	std::size_t size = 0;
 
+	const char *link = "https://youtu.be/ExampleVid1";
+
 	EXPECT_EQ(libsocial_has_ytdlp(), 1);
+	EXPECT_EQ(libsocial_client_platform_of(&c, link),
+		  LIBSOCIAL_PLATFORM_UNKNOWN);
 	EXPECT_EQ(libsocial_client_set_ytdlp(&c, 1), 0);
+	EXPECT_EQ(libsocial_client_platform_of(&c, link),
+		  LIBSOCIAL_PLATFORM_YOUTUBE);
+	EXPECT_EQ(libsocial_platform_of(link), LIBSOCIAL_PLATFORM_UNKNOWN);
 	EXPECT_EQ(libsocial_client_set_ytdlp_path(&c, LIBSOCIAL_FAKE_YTDLP), 0);
 	EXPECT_EQ(libsocial_client_set_ytdlp_format(&c, "f"), 0);
 	EXPECT_EQ(libsocial_client_set_ytdlp_cookies(&c, "c"), 0);

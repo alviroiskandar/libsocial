@@ -14,6 +14,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <iostream>
 #include <thread>
 
 using namespace libsocial;
@@ -95,6 +96,34 @@ static void check_shared(const post &p, const json_object &want)
 	EXPECT_NE(p.shared->author.name, p.author.name);
 }
 
+/* The client for a post of a platform that needs yt-dlp. */
+static client make_ytdlp_client(const json_object &o, bool large)
+{
+	client_options options;
+	ytdlp_options &y = options.ytdlp;
+	json_array arguments;
+
+	options.largest_video = large;
+	y.enabled = true;
+	if (!json_string(o, "/path").empty())
+		y.path = json_string(o, "/path");
+	y.format = json_string(o, "/format");
+	y.cookies = json_string(o, "/cookies");
+	y.proxy = json_string(o, "/proxy");
+	y.js_runtime = json_string(o, "/js_runtime");
+	y.ffmpeg = json_string(o, "/ffmpeg");
+	y.log = [](const std::string &line) { std::cerr << line << "\n"; };
+	if (json_get(o, "/arguments", &arguments)) {
+		for (const auto &a : arguments) {
+			std::string_view s;
+
+			if (a.get(s) == simdjson::SUCCESS)
+				y.arguments.push_back(std::string(s));
+		}
+	}
+	return client(options);
+}
+
 static void check_post(client *ordinary, client *largest, client *naming,
 		       const json_object &want,
 		       const fs::path &directory)
@@ -111,7 +140,13 @@ static void check_post(client *ordinary, client *largest, client *naming,
 	const std::string username = json_string(want, "/username");
 	client *c = large ? largest :
 		    username.empty() ? ordinary : naming;
+	json_object ytdlp;
+	client apart;
 
+	if (json_get(want, "/ytdlp", &ytdlp)) {
+		apart = make_ytdlp_client(ytdlp, large);
+		c = &apart;
+	}
 	ASSERT_TRUE(json_get(want, "/links", &links));
 	ASSERT_TRUE(json_get(want, "/media", &media));
 	for (const auto &l : links) {
@@ -129,6 +164,7 @@ static void check_post(client *ordinary, client *largest, client *naming,
 
 		ASSERT_FALSE(e) << errc_name(e.code()) << ": " << e.message();
 		EXPECT_EQ(p.id, json_string(want, "/id"));
+		EXPECT_EQ(p.title, json_string(want, "/title"));
 		EXPECT_EQ(p.text, json_string(want, "/text"));
 		EXPECT_EQ(p.complete, complete) << p.missing;
 		EXPECT_GT(p.created_at, 0);

@@ -1,6 +1,6 @@
 .\" SPDX-License-Identifier: LGPL-2.1-or-later
 .\" Copyright (C) 2026  Alviro Iskandar Setiawan <alviro.iskandar@gnuweeb.org>
-.TH LIBSOCIAL 3 2026-12-24 "libsocial 0.1.0" "Library Functions Manual"
+.TH LIBSOCIAL 3 2026-12-28 "libsocial 0.1.0" "Library Functions Manual"
 .SH NAME
 libsocial \- fetch and save social media posts
 .SH SYNOPSIS
@@ -12,7 +12,9 @@ libsocial \- fetch and save social media posts
 .SH DESCRIPTION
 libsocial fetches the public post that a link leads to, with its text,
 author, time, photos and videos, and saves it to a directory.
-It works with links to Facebook, Instagram, Threads and X.
+It works with links to Facebook, Instagram, Threads and X, and with the help
+of the program yt\-dlp to YouTube; see
+.BR libsocial_client_set_ytdlp (3).
 .PP
 A program makes a client with
 .BR libsocial_client_new (3),
@@ -71,6 +73,7 @@ int main(int argc, char **argv)
 .EE
 .SH SEE ALSO
 .BR libsocial_client_new (3),
+.BR libsocial_client_set_ytdlp (3),
 .BR libsocial_fetch (3),
 .BR libsocial_post (3),
 .BR libsocial_save (3),

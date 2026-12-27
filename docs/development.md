@@ -72,6 +72,11 @@ ctest --test-dir build --label-regex unit
 ctest --test-dir build --tests-regex version --verbose
 ```
 
+`test_real_ytdlp` runs the yt-dlp that is installed, or that the environment
+variable `LIBSOCIAL_TEST_YTDLP` names, against a server on the loopback
+interface, and is skipped without one. Run it with a new version of yt-dlp:
+it notices when an option or an output that libsocial relies on has changed.
+
 ## Live tests
 
 `make test-live` fetches real posts. Only it notices when a platform has
@@ -105,6 +110,11 @@ expected to lack something, and `"largest_video": true` for videos in
 more than 720 pixels, whose size is checked too. With a `"username"` the
 post is fetched with `find_username`, and the author has to have that one.
 `"shared"` describes the post that it shares, by `id`, `text` and `media`.
+
+A video on YouTube has a `"title"` as well, and
+`"ytdlp": {"js_runtime": "node", "cookies": "<file>"}` with whatever yt-dlp
+needs to get at it: `path`, `format`, `cookies`, `proxy`, `js_runtime`,
+`ffmpeg` and `arguments` as in `ytdlp_options`.
 
 ## Releases
 

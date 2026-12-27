@@ -56,12 +56,16 @@ enum libsocial_platform {
 	LIBSOCIAL_PLATFORM_INSTAGRAM	= 2,
 	LIBSOCIAL_PLATFORM_THREADS	= 3,
 	LIBSOCIAL_PLATFORM_X		= 4,
+	LIBSOCIAL_PLATFORM_YOUTUBE	= 5,	/* only with yt-dlp */
 };
 
 /* "facebook"; "unknown" for a number that is none. */
 LIBSOCIAL_API const char *libsocial_platform_name(int platform);
 
-/* The platform of a link to a post, without sending a request. */
+/*
+ * The platform of a link to a post, without sending a request. It does not
+ * know those that need yt-dlp; libsocial_client_platform_of() does.
+ */
 LIBSOCIAL_API int libsocial_platform_of(const char *link);
 
 /*
@@ -119,6 +123,10 @@ LIBSOCIAL_API int libsocial_has_http_backend(int backend);
  */
 LIBSOCIAL_API int libsocial_client_set_http_backend(
 	struct libsocial_client *client, int backend);
+
+/* The platform of a link that this client would fetch a post from. */
+LIBSOCIAL_API int libsocial_client_platform_of(
+	const struct libsocial_client *client, const char *link);
 
 /* The message of the client's last call that failed, or "". */
 LIBSOCIAL_API const char *libsocial_client_error(

@@ -7,6 +7,9 @@
 #include <libsocial/platform/platform.hpp>
 #include <libsocial/platform/threads/threads.hpp>
 #include <libsocial/platform/x/x.hpp>
+#ifdef LIBSOCIAL_YTDLP
+#include <libsocial/platform/youtube/youtube.hpp>
+#endif
 
 namespace libsocial {
 
@@ -22,8 +25,14 @@ const platform_table &all_platforms(void)
 	static const instagram_module instagram;
 	static const threads_module threads;
 	static const x_module x;
+#ifdef LIBSOCIAL_YTDLP
+	static const youtube_module youtube;
+#endif
 	static const platform_table table = {
 		&facebook, &instagram, &threads, &x,
+#ifdef LIBSOCIAL_YTDLP
+		&youtube,
+#endif
 	};
 
 	return table;
@@ -73,6 +82,12 @@ std::vector<http_header> platform_module::headers(void) const
 	return browser_headers();
 }
 
+error platform_module::download(const call_context &, const media_item &,
+				const std::string &, std::string *) const
+{
+	return error(errc::internal, "no download without yt-dlp");
+}
+
 error login_wanted(const std::string &platform)
 {
 	return error(errc::login_required, platform + " asks for a login. The "
@@ -95,7 +110,7 @@ const char *platform_name(platform_id p) noexcept
 	return m ? m->name() : "unknown";
 }
 
-platform_id platform_of(const std::string &link)
+platform_id platform_of(const std::string &link, bool with_ytdlp)
 {
 	url u;
 
@@ -104,7 +119,13 @@ platform_id platform_of(const std::string &link)
 
 	const platform_module *m = find_platform(all_platforms(), u);
 
-	return m ? m->id() : platform_id::unknown;
+	return m && (with_ytdlp || !m->needs_ytdlp()) ? m->id() :
+		platform_id::unknown;
+}
+
+platform_id platform_of(const std::string &link)
+{
+	return platform_of(link, false);
 }
 
 } /* namespace libsocial */

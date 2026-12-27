@@ -55,7 +55,7 @@ libsocial_client_set_ytdlp, libsocial_client_set_ytdlp_path, libsocial_client_ad
 .BI "int libsocial_has_ytdlp(void);"
 .fi
 .SH DESCRIPTION
-Some platforms are fetched with the help of
+YouTube is fetched with the help of
 .BR yt\-dlp ,
 a program that has to be installed beside the library.
 These functions decide whether a client may run it, and how.
@@ -64,8 +64,7 @@ These functions decide whether a client may run it, and how.
 allows it if
 .I enable
 is not 0.
-By default a client starts no program, and links to those platforms fail
-with
+By default a client starts no program, and links to YouTube fail with
 .BR LIBSOCIAL_ERR_UNSUPPORTED_URL .
 .PP
 .BR libsocial_client_set_ytdlp_path ()
@@ -94,6 +93,8 @@ each.
 .TP
 .BR libsocial_client_set_ytdlp_proxy ()
 .BR \-\-proxy .
+YouTube refuses many addresses of data centers, unless there are cookies or
+a proxy.
 Other users of the machine can see the arguments of a program, and with them
 a password in
 .IR url .

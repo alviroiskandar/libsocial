@@ -124,7 +124,9 @@ missing then.
 
 `platform_of(link)` returns the platform that a link to a post belongs
 to, or `platform_id::unknown`, without sending a request. A program that
-looks for links in a text can ask it which ones to fetch.
+looks for links in a text can ask it which ones to fetch. It does not know
+YouTube, which not every client takes; `client.platform_of(link)` answers for
+one client, in C `libsocial_client_platform_of()`.
 
 ### Another HTTP client
 
@@ -139,9 +141,9 @@ A class derived from `http_client` (`<libsocial/http.hpp>`) and passed in
 a POST, per call and passes on the answer; redirects, checks of the hosts and limits
 of size are the library's.
 
-### yt-dlp
+### YouTube and yt-dlp
 
-Some platforms are fetched with the help of
+YouTube is fetched with the help of
 [yt-dlp](https://github.com/yt-dlp/yt-dlp), a program that you install
 beside the library. A client uses it only if it is told to:
 
@@ -159,8 +161,13 @@ options.ytdlp.log = [](const std::string &line) {
 };
 ```
 
-`<libsocial/ytdlp.hpp>` describes each field. What to know first:
+`fetch()` and `save()` then take links to videos on YouTube like any others;
+`post.title` is the title and `post.text` the description. `ytdlp.format = "ba"`
+gives the sound alone. `<libsocial/ytdlp.hpp>` describes each field. What to know
+first:
 
+- **YouTube refuses many servers.** From a data center, expect
+  `login_required` ("not a bot") until you give yt-dlp cookies or a proxy.
 - **Keep yt-dlp up to date.** When a platform changes, a new yt-dlp is what
   helps, not a new libsocial.
 - **YouTube wants a JavaScript runtime**: deno, or another one that

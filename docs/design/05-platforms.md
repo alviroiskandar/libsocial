@@ -14,6 +14,9 @@ A module implements `platform_module`
 - `fetch(context, url, post)`: get the post. The context has the fetcher,
   the client's options, and what the client remembers of the platform.
 - `check_media(url)`: whether media may be downloaded from a URL.
+- `needs_ytdlp()` and `download(context, item, directory, path)`: for a
+  platform whose media yt-dlp downloads. Such a module takes links only from
+  clients that may use yt-dlp.
 - its name, which file names begin with, and its request headers.
 
 The table of modules (`platform/registry.cpp`) lists them in an array.
@@ -95,6 +98,20 @@ token, and with it the post
 ([decision](decisions/2026-12-23-x-guest-token.md)). The client keeps the
 token for its next posts, and the module asks for another one when X
 says that it has expired. Any other refusal is final.
+
+### YouTube
+
+The module checks the link, asks yt-dlp to describe the video, and has it
+download the video (section 10, yt-dlp). What reaches yt-dlp of a link is
+the video's ID alone, in an address that the module makes.
+
+yt-dlp's description is kept until the next video is fetched and given back to
+it for the download. That halves the requests to a platform that counts them,
+and the file is the one that `fetch()` described.
+
+`platform_of()` does not know YouTube: programs ask it which links to pass to
+`fetch()`, and one that has not enabled yt-dlp would get an error for each.
+`client::platform_of()` answers for the client.
 
 ### Videos in two files
 

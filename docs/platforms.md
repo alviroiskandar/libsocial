@@ -16,6 +16,7 @@ in the same series as the module.
 - [Instagram](platforms/instagram.md): photo and video posts.
 - [Threads](platforms/threads.md): text, photo and video posts.
 - [X](platforms/x.md): text, photo and video posts.
+- [YouTube](platforms/youtube.md): videos, by way of yt-dlp.
 
 Reddit was looked at and left out
 ([decision](design/decisions/2026-12-24-no-reddit.md)).

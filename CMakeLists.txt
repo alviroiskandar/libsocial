@@ -84,6 +84,7 @@ add_library(libsocial_objects OBJECT
 if (LIBSOCIAL_YTDLP)
 	target_compile_definitions(libsocial_objects PUBLIC LIBSOCIAL_YTDLP)
 	target_sources(libsocial_objects PRIVATE
+		src/libsocial/platform/youtube/youtube.cpp
 		src/libsocial/util/process.cpp
 		src/libsocial/ytdlp/ytdlp.cpp)
 else()

@@ -75,6 +75,11 @@ error fetch_post(const platform_table &table, http_client &http,
 			     "not a link to a post of a supported platform: " +
 			     link);
 
+	if (m->needs_ytdlp() && !options.ytdlp.enabled)
+		return error(errc::unsupported_url, std::string(m->name()) +
+			     " needs yt-dlp, which this client may not use: " +
+			     link);
+
 	platform_state &state = (states ? *states : none)[m->id()];
 	fetcher f(http, limits_of(options), &state.pacer);
 	const std::vector<http_header> headers = headers_of(*m, options);
@@ -87,6 +92,11 @@ error fetch_post(const platform_table &table, http_client &http,
 		p.shared->platform = m->id();
 	*out = std::move(p);
 	return error();
+}
+
+platform_id client::platform_of(const std::string &link) const
+{
+	return libsocial::platform_of(link, impl_->options.ytdlp.enabled);
 }
 
 error client::fetch(const std::string &link, post *out)
@@ -107,6 +117,9 @@ error client::save(const post &p, const std::string &directory,
 	if (!m)
 		return error(errc::invalid_argument,
 			     "not a post that fetch() returned");
+	if (m->needs_ytdlp() && !impl_->options.ytdlp.enabled)
+		return error(errc::invalid_argument, std::string(m->name()) +
+			     " needs yt-dlp, which this client may not use");
 	if (error e = impl_->prepare())
 		return e;
 

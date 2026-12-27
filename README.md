@@ -12,7 +12,9 @@ versions. From C and C++, it fetches and saves
 - Facebook: public posts with a text, photos and videos, also in groups;
 - Instagram: public posts with photos and videos;
 - Threads: public posts with a text, photos and videos;
-- X: public posts with a text, photos and videos.
+- X: public posts with a text, photos and videos;
+- YouTube: public videos, if the program allows it to run
+  [yt-dlp](https://github.com/yt-dlp/yt-dlp), which has to be installed.
 
 How libsocial is built and why is in [docs/design.md](docs/design.md);
 what is left to build is in [docs/TODO.md](docs/TODO.md).

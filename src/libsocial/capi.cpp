@@ -5,6 +5,7 @@
  * The C API over the C++ one. No exception may get out of here.
  */
 #include <libsocial/capi.hpp>
+#include <libsocial/platform/platform.hpp>
 
 #include <new>
 
@@ -37,6 +38,7 @@ SAME(LIBSOCIAL_PLATFORM_FACEBOOK, platform_id::facebook);
 SAME(LIBSOCIAL_PLATFORM_INSTAGRAM, platform_id::instagram);
 SAME(LIBSOCIAL_PLATFORM_THREADS, platform_id::threads);
 SAME(LIBSOCIAL_PLATFORM_X, platform_id::x);
+SAME(LIBSOCIAL_PLATFORM_YOUTUBE, platform_id::youtube);
 SAME(LIBSOCIAL_HTTP_CURL, http_backend::curl);
 SAME(LIBSOCIAL_HTTP_ASIO, http_backend::asio);
 SAME(LIBSOCIAL_HTTP_CRNET, http_backend::crnet);
@@ -89,6 +91,20 @@ int libsocial_platform_of(const char *link)
 	guarded(nullptr, [&]() {
 		if (link)
 			out = static_cast<int>(platform_of(link));
+		return error();
+	});
+	return out;
+}
+
+int libsocial_client_platform_of(const struct libsocial_client *client,
+				 const char *link)
+{
+	int out = LIBSOCIAL_PLATFORM_UNKNOWN;
+
+	guarded(nullptr, [&]() {
+		if (link)
+			out = static_cast<int>(platform_of(
+				link, client->options.ytdlp.enabled));
 		return error();
 	});
 	return out;

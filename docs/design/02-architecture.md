@@ -59,7 +59,9 @@ that talks to an HTTP client.
 `save(post, directory)`:
 
 1. Each media file is downloaded through the fetcher into a temporary
-   file in the directory, its type read from its first bytes.
+   file in the directory, its type read from its first bytes. For a platform
+   that works by way of yt-dlp, that program downloads it into a temporary
+   directory there.
 2. When all of them are there, they get their names, followed by the
    caption and, last, the metadata file.
 
@@ -73,9 +75,10 @@ include/libsocial/       the public headers
 src/libsocial/           client, saving, the C API
 src/libsocial/http/      the fetcher and the libcurl backend
 src/libsocial/platform/  the module interface and the table
-src/libsocial/platform/facebook/, instagram/, threads/, x/
+src/libsocial/platform/facebook/, instagram/, threads/, x/, youtube/
 src/libsocial/platform/meta/  what Instagram and Threads share
 src/libsocial/media/     joining picture and sound
+src/libsocial/ytdlp/     running yt-dlp and reading its errors
 src/libsocial/util/      URLs, HTML, JSON, times, file types, processes
 tests/                   unit/, network/, live/ and fixtures/
 examples/                programs in C and C++
@@ -95,7 +98,8 @@ docs/                    this design, TODO.md, the guides
 | Tests | GoogleTest | packaged everywhere, needed only to build the tests |
 
 libcurl is the only library a program that uses libsocial has to have
-beside the C++ runtime. simdjson is pinned by the hash of its release
+beside the C++ runtime. yt-dlp is a program and not a library, and only
+platforms that the program has to enable need it (section 10). simdjson is pinned by the hash of its release
 files, compiled into `libsocial.so` and not visible outside it. Its notices, in
 `COPYING.simdjson`, are installed with the library; a new version of
 simdjson may need others.

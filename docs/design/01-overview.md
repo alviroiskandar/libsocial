@@ -6,7 +6,8 @@ time and media, and saves them to a directory.
 
 It is written in C++17, built with CMake as a shared library
 (`libsocial.so`), and used through a C++ API or a C API. It
-knows Facebook, Instagram, Threads and X.
+knows Facebook, Instagram, Threads and X, and with the help of yt-dlp
+YouTube.
 
 ### Goals
 

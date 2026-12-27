@@ -18,6 +18,12 @@
 
 namespace libsocial {
 
+/* What yt-dlp said about a video. */
+struct ytdlp_info {
+	std::string	id;
+	std::string	json;
+};
+
 /* What a client remembers of a platform from call to call. */
 struct platform_state {
 	/*
@@ -25,6 +31,9 @@ struct platform_state {
 	 * it does that.
 	 */
 	std::string	token;
+
+	/* Of the last video, so that saving it asks for nothing again. */
+	ytdlp_info	info;
 
 	request_pacer	pacer;
 };
@@ -60,6 +69,20 @@ public:
 	virtual error fetch(const call_context &ctx, const url &link,
 			    post *out) const = 0;
 
+	/*
+	 * Whether it works by way of yt-dlp. Then it takes links only from
+	 * clients that may use it, and its media are for download().
+	 */
+	virtual bool needs_ytdlp(void) const { return false; }
+
+	/*
+	 * Downloads one of the media into a directory that is there for it
+	 * alone, and names the file. What else is in there is thrown away.
+	 */
+	virtual error download(const call_context &ctx, const media_item &item,
+			       const std::string &directory,
+			       std::string *path) const;
+
 	/* Asked before media are requested, redirects included. */
 	virtual error check_media(const url &u) const = 0;
 
@@ -88,6 +111,9 @@ const platform_module *find_platform(const platform_table &table,
 				     const url &link);
 const platform_module *find_platform(const platform_table &table,
 				     platform_id id);
+
+/* The platform that takes a link in a client that may use yt-dlp or not. */
+platform_id platform_of(const std::string &link, bool with_ytdlp);
 
 /* client::fetch() with a table of its own, for tests. */
 error fetch_post(const platform_table &table, http_client &http,

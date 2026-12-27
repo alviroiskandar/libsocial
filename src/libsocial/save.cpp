@@ -16,6 +16,7 @@
 #include <algorithm>
 #include <cerrno>
 #include <cstring>
+#include <filesystem>
 #include <random>
 
 namespace libsocial {
@@ -58,6 +59,9 @@ public:
 	temporary_file &operator=(const temporary_file &) = delete;
 
 	error open(void);
+
+	/* Takes a file that another program has made, in place of open(). */
+	error adopt(const std::string &path);
 	error write(const char *data, std::size_t size) override;
 
 	/* Makes sure that the file is on the disk. */
@@ -76,7 +80,34 @@ private:
 	int			fd_ = -1;
 };
 
+/* A directory of the same kind, gone again with all that is in it. */
+class temporary_directory {
+public:
+	temporary_directory(void) = default;
+
+	~temporary_directory(void)
+	{
+		std::error_code ignored;
+
+		if (!path_.empty())
+			std::filesystem::remove_all(path_, ignored);
+	}
+
+	temporary_directory(const temporary_directory &) = delete;
+	temporary_directory &operator=(const temporary_directory &) = delete;
+
+	error make(const std::string &parent);
+
+	const std::string &path(void) const { return path_; }
+
+private:
+	std::string	path_;
+};
+
 struct media_file {
+	/* Where the file is until it is published, if not beside it. */
+	std::unique_ptr<temporary_directory>	directory;
+
 	std::unique_ptr<temporary_file>	file;
 	const file_type			*type;
 	std::string			name;
@@ -84,15 +115,36 @@ struct media_file {
 
 } /* namespace */
 
-/* Not mkstemp(): its files are the owner's alone, whatever the umask. */
-error temporary_file::open(void)
+static std::string temporary_name(const std::string &directory)
 {
 	std::random_device random;
+
+	return directory + "/.libsocial-" + std::to_string(random()) + ".part";
+}
+
+error temporary_directory::make(const std::string &parent)
+{
 	int err = EEXIST;
 
 	for (int attempt = 0; attempt < 16 && err == EEXIST; attempt++) {
-		const std::string path = directory_ + "/.libsocial-" +
-			std::to_string(random()) + ".part";
+		const std::string path = temporary_name(parent);
+
+		if (mkdir(path.c_str(), 0700) == 0) {
+			path_ = path;
+			return error();
+		}
+		err = errno;
+	}
+	return io_error("cannot create a directory in " + parent, err);
+}
+
+/* Not mkstemp(): its files are the owner's alone, whatever the umask. */
+error temporary_file::open(void)
+{
+	int err = EEXIST;
+
+	for (int attempt = 0; attempt < 16 && err == EEXIST; attempt++) {
+		const std::string path = temporary_name(directory_);
 
 		fd_ = ::open(path.c_str(),
 			     O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0666);
@@ -103,6 +155,27 @@ error temporary_file::open(void)
 		err = errno;
 	}
 	return io_error("cannot create a file in " + directory_, err);
+}
+
+error temporary_file::adopt(const std::string &path)
+{
+	char start[kFileTypeBytes];
+	struct stat st;
+
+	fd_ = ::open(path.c_str(), O_RDWR | O_NOFOLLOW | O_CLOEXEC);
+	if (fd_ < 0 || fstat(fd_, &st) != 0)
+		return io_error("cannot open " + path, errno);
+	if (!S_ISREG(st.st_mode))
+		return error(errc::io_failed, path + " is no file");
+
+	const ssize_t n = pread(fd_, start, sizeof(start), 0);
+
+	if (n < 0)
+		return io_error("cannot read " + path, errno);
+	path_ = path;
+	start_.assign(start, static_cast<std::size_t>(n));
+	size_ = static_cast<std::uint64_t>(st.st_size);
+	return error();
 }
 
 error temporary_file::write(const char *data, std::size_t size)
@@ -246,12 +319,39 @@ static error download_file(const platform_module &m, const call_context &ctx,
 	return error();
 }
 
+/* Has the platform's module download it with a program of its own. */
+static error download_apart(const platform_module &m, const call_context &ctx,
+			    const media_item &item,
+			    const std::string &directory, media_file *out)
+{
+	std::string path;
+
+	out->directory = std::make_unique<temporary_directory>();
+	out->file = std::make_unique<temporary_file>(directory);
+	if (error e = out->directory->make(directory))
+		return e;
+	if (error e = m.download(ctx, item, out->directory->path(), &path))
+		return e;
+	if (error e = out->file->adopt(path))
+		return e;
+	if (out->file->size() > ctx.options.max_media_size)
+		return error(errc::too_large, "a file of " +
+			     std::to_string(out->file->size()) + " bytes");
+	out->type = detect_file_type(out->file->start());
+	if (!out->type)
+		return error(errc::program_failed, "the file that was made "
+			     "for " + item.id + " is of an unknown type");
+	return out->file->finish(0);
+}
+
 static error download(const platform_module &m, const call_context &ctx,
 		      const media_item &item, const std::string &directory,
 		      media_file *out)
 {
 	std::int64_t modified = 0, ignored = 0;
 
+	if (m.needs_ytdlp())
+		return download_apart(m, ctx, item, directory, out);
 	out->file = std::make_unique<temporary_file>(directory);
 	if (item.sound_url.empty()) {
 		if (error e = download_file(m, ctx, item.url,

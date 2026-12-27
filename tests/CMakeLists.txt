@@ -46,4 +46,17 @@ libsocial_add_test(test_dash LABEL unit SOURCES unit/test_dash.cpp)
 if (LIBSOCIAL_YTDLP)
 	libsocial_add_test(test_process LABEL unit SOURCES unit/test_process.cpp)
 	libsocial_add_test(test_ytdlp LABEL unit SOURCES unit/test_ytdlp.cpp)
+	libsocial_add_test(test_youtube LABEL unit SOURCES unit/test_youtube.cpp)
+
+	# Skipped without a yt-dlp (docs/development.md, Tests). It takes
+	# seconds to start, so that its tests run side by side.
+	libsocial_add_test(test_real_ytdlp LABEL network SOURCES network/test_real_ytdlp.cpp)
+	set_tests_properties(test_real_ytdlp PROPERTIES
+		ENVIRONMENT GTEST_FILTER=*.describes_and_downloads_a_video)
+	foreach (name names_picture_and_sound_apart says_why_it_fails)
+		add_test(NAME test_real_ytdlp_${name} COMMAND test_real_ytdlp)
+		set_tests_properties(test_real_ytdlp_${name} PROPERTIES
+			LABELS network TIMEOUT 60
+			ENVIRONMENT GTEST_FILTER=*.${name})
+	endforeach()
 endif()

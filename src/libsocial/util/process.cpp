@@ -277,7 +277,8 @@ static const std::string *find_variable(const std::vector<std::string> &all,
 static bool find_program(const process_request &req, std::string *out)
 {
 	const std::string *path = find_variable(req.environment, "PATH");
-	std::string all = path ? path->substr(5) : "/usr/local/bin:/usr/bin:/bin";
+	std::string all = path ? path->substr(5) :
+		"/usr/local/bin:/usr/bin:/bin";
 
 	if (req.program.find('/') != std::string::npos) {
 		*out = req.program;

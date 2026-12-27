@@ -36,14 +36,15 @@ enum class platform_id {
 	instagram = 2,
 	threads = 3,
 	x = 4,
+	youtube = 5,	/* only with client_options::ytdlp */
 };
 
 /* In lower case, as file names begin with it: "facebook". */
 LIBSOCIAL_API const char *platform_name(platform_id p) noexcept;
 
 /*
- * The platform that a link to a post belongs to; unknown when fetch()
- * would not take the link. Sends no request.
+ * The platform that a link to a post belongs to; unknown when the fetch()
+ * of a client without options would not take the link. Sends no request.
  */
 LIBSOCIAL_API platform_id platform_of(const std::string &link);
 
@@ -228,6 +229,13 @@ public:
 
 	client(client &&other) noexcept;
 	client &operator=(client &&other) noexcept;
+
+	/*
+	 * The platform whose post fetch() would look for. Other than the
+	 * function of that name, it knows the platforms that this client
+	 * has because it may use yt-dlp.
+	 */
+	platform_id platform_of(const std::string &link) const;
 
 	/*
 	 * Fetches the post that a link leads to. Its media are named and
