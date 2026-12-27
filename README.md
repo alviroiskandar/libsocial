@@ -28,7 +28,8 @@ that you may download a post before you do, and expect that a platform
 may block an address that it takes for a program.
 
 libsocial fetches single posts that anybody can see without a login. It
-does not log in, and does not crawl.
+does not log in, and does not crawl. For YouTube, a program can give yt-dlp
+the cookies of an account.
 
 ## Quick start
 

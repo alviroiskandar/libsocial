@@ -18,6 +18,10 @@ is trusted.
   UndefinedBehaviorSanitizer.
 - **File names** are built from a checked ID and a counter (section 6,
   Files and names), and existing files are not replaced.
+- **Other programs** are run only if the calling program allows it, without a
+  shell, and with nothing of a link but the checked ID (section 10). What
+  yt-dlp does by itself is out of the library's hands: the hosts it asks are
+  not checked.
 
 Certificates are always checked. There is no option to turn that off.
 
@@ -34,8 +38,11 @@ By default the headers are a browser's (section 4, Request headers).
 The platforms can still tell that no browser is there: no scripts run,
 and the TLS handshake is libcurl's. libsocial does not try to hide that.
 
-Nothing in libsocial works around a login, a block or a rate limit. A
-platform that asks for a login or to slow down gets its way: the call
-fails and says so. The only requests repeated are those of section 5,
-Facebook, a few and with a pause between them, and one with a new token
-when X says that the old one has expired.
+A module may pass a check that a platform puts before programs, as yt-dlp
+does with YouTube's scripts
+([decision](decisions/2026-12-28-passing-checks.md)). What it cannot pass is
+reported as it is: a login page or a request to slow down makes the call fail
+and say so, because only the program can know what to do about that. The only
+requests repeated are those of section 5, Facebook, a few and with a pause
+between them, one with a new token when X says that the old one has expired,
+and one for a video on YouTube whose addresses have expired.
