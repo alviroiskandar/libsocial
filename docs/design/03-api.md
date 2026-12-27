@@ -18,7 +18,7 @@ if (libsocial::error e = c.save(p, "downloads"))
   the identity it shows (section 4, Request headers) and the HTTP
   client it uses.
 - `post` holds the platform, the post's ID and address, its author,
-  text and time, its media, and whether it is complete. It is a plain
+  title, text and time, its media, and whether it is complete. It is a plain
   struct.
 - `platform_of(link)` tells which platform a link belongs to, without a
   request, for a program that looks for links it can handle.

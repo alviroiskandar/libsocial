@@ -15,10 +15,12 @@ static void show(const struct libsocial_post *post)
 	const struct libsocial_post *shared = libsocial_post_shared(post);
 	size_t i;
 
-	printf("%s\n%s (%s)\n\n%s\n", libsocial_post_url(post),
+	printf("%s\n%s (%s)\n\n", libsocial_post_url(post),
 	       libsocial_post_author_name(post),
-	       libsocial_post_author_username(post),
-	       libsocial_post_text(post));
+	       libsocial_post_author_username(post));
+	if (*libsocial_post_title(post))
+		printf("%s\n\n", libsocial_post_title(post));
+	printf("%s\n", libsocial_post_text(post));
 	for (i = 0; i < libsocial_post_media_count(post); i++)
 		printf("%s: %s\n",
 		       libsocial_post_media_type(post, i) ==

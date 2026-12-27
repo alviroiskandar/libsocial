@@ -7,7 +7,7 @@
 | File | Content |
 |---|---|
 | `<platform>-<id>-<n>.<ext>` | the media, `<n>` counting from 1 in the post's order |
-| `<platform>-<id>.txt` | the text, when there is any |
+| `<platform>-<id>.txt` | the text, when there is any, without a title |
 | `<platform>-<id>-shared-<n>.<ext>`, `<platform>-<id>-shared.txt` | the same of the post that it shares |
 | `<platform>-<id>.json` | the metadata, of both |
 
@@ -57,7 +57,7 @@ server gives for it.
 ### The metadata file
 
 A JSON object with what is known of the post: platform, ID, address,
-the link it was fetched by, author, text, time, whether it is complete and what is missing, the links
+the link it was fetched by, author, title, text, time, whether it is complete and what is missing, the links
 that it shows, and for each media file its name, type, size in
 pixels and bytes, and the platform's description of it. The post that it
 shares is an object of the same form in `shared`. Times are in

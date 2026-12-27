@@ -99,6 +99,7 @@ TEST_F(save_test, writes_media_text_and_metadata)
 	p.media[0].height = 600;
 	p.media[0].id = "41";
 	p.links = {{ "https://example.com/", "A page" }};
+	p.title = "A title";
 
 	const error e = save();
 
@@ -126,6 +127,7 @@ TEST_F(save_test, writes_media_text_and_metadata)
 	EXPECT_EQ(json_string(o, "/id"), "42");
 	EXPECT_EQ(json_string(o, "/source_url"), "https://fb.com/41");
 	EXPECT_EQ(json_string(o, "/author/name"), "A \"B\"");
+	EXPECT_EQ(json_string(o, "/title"), "A title");
 	EXPECT_EQ(json_string(o, "/text"), p.text);
 	EXPECT_EQ(json_string(o, "/created_at"), "2026-06-09T12:30:56Z");
 	EXPECT_EQ(json_string(o, "/links/0/url"), "https://example.com/");
@@ -146,6 +148,8 @@ TEST_F(save_test, a_text_alone_needs_no_request)
 	p.media.clear();
 	ASSERT_FALSE(save());
 	EXPECT_EQ(names(), (list{ "facebook-42.json", "facebook-42.txt" }));
+	EXPECT_EQ(content("facebook-42.json").find("title"),
+		  std::string::npos) << "it has none";
 	EXPECT_TRUE(http.requests.empty());
 }
 

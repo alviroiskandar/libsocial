@@ -51,6 +51,7 @@ int check_capi(struct libsocial_client *client, const char *directory)
 	CHECK(!strcmp(libsocial_post_id(post), "ExampleCod1"));
 	CHECK(!strcmp(libsocial_post_url(post), link));
 	CHECK(!strcmp(libsocial_post_source_url(post), link));
+	CHECK(!strcmp(libsocial_post_title(post), ""));
 	CHECK(!strncmp(libsocial_post_text(post), "Line one", 8));
 	CHECK(libsocial_post_created_at(post) == 1700000000);
 	CHECK(!strcmp(libsocial_post_author_id(post), "3000000001"));

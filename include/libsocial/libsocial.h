@@ -144,6 +144,9 @@ LIBSOCIAL_API const char *libsocial_post_id(const struct libsocial_post *post);
 LIBSOCIAL_API const char *libsocial_post_url(const struct libsocial_post *post);
 LIBSOCIAL_API const char *libsocial_post_source_url(
 	const struct libsocial_post *post);
+/* "" for a post without one, as those of most platforms are. */
+LIBSOCIAL_API const char *libsocial_post_title(
+	const struct libsocial_post *post);
 LIBSOCIAL_API const char *libsocial_post_text(
 	const struct libsocial_post *post);
 

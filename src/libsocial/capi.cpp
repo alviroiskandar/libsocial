@@ -252,6 +252,11 @@ const char *libsocial_post_source_url(const struct libsocial_post *post)
 	return post->p.source_url.c_str();
 }
 
+const char *libsocial_post_title(const struct libsocial_post *post)
+{
+	return post->p.title.c_str();
+}
+
 const char *libsocial_post_text(const struct libsocial_post *post)
 {
 	return post->p.text.c_str();

@@ -100,6 +100,12 @@ struct post {
 	std::string		source_url;
 
 	post_author		author;
+
+	/*
+	 * Of its own, as videos on YouTube have one; most platforms' posts
+	 * have none, and then it is empty. It is not repeated in the text.
+	 */
+	std::string		title;
 	std::string		text;	/* UTF-8 */
 
 	/* Unix time; 0 when it is not known. */

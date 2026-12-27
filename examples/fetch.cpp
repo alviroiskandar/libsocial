@@ -13,7 +13,10 @@
 static void show(const libsocial::post &post)
 {
 	std::cout << post.url << "\n" << post.author.name << " ("
-		  << post.author.username << ")\n\n" << post.text << "\n";
+		  << post.author.username << ")\n\n";
+	if (!post.title.empty())
+		std::cout << post.title << "\n\n";
+	std::cout << post.text << "\n";
 	for (const libsocial::media_item &m : post.media)
 		std::cout << (m.type == libsocial::media_type::video ?
 			      "video: " : "photo: ") << m.url << "\n";

@@ -359,6 +359,7 @@ static object_writer describe(const platform_module &m,
 	o.text("url", p.url);
 	o.text("source_url", p.source_url);
 	o.raw("author", author.str());
+	o.text("title", p.title);
 	o.text("text", p.text);
 	if (p.created_at != 0)
 		o.text("created_at", format_time(p.created_at));
